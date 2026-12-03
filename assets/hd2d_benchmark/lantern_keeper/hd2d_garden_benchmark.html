@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HD-2D Pixel Art Benchmark — Lantern Keeper & Golden Firefly</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #142214; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* Subtle HD-2D tilt-shift vignette & warm sun haze (keeps center character 100% razor sharp!) */
+  .hd2d-atmo {
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 75% 68% at 50% 52%, transparent 58%, rgba(10, 18, 12, 0.34) 100%),
+      linear-gradient(180deg, rgba(255, 240, 200, 0.10) 0%, transparent 22%, transparent 84%, rgba(12, 20, 14, 0.24) 100%);
+  }
+</style>
+</head>
+<body>
+<div class="hd2d-atmo"></div>
+<script src="../../../js/vendor/three.min.js"></script>
+<script>
+"use strict";
+const T = THREE;
+
+// =========================================================================
+// 1. RENDERER & HD-2D CAMERA (Matches js/three-view.js architecture!)
+// =========================================================================
+const W = window.innerWidth || 1280;
+const H = window.innerHeight || 720;
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+window.addEventListener("resize", () => {
+  const nw = window.innerWidth || 1280, nh = window.innerHeight || 720;
+  camera.aspect = nw / nh;
+  camera.updateProjectionMatrix();
+  renderer.setSize(nw, nh, false);
+});
+
+const scene = new T.Scene();
+scene.background = new T.Color("#697d4d");
+scene.fog = new T.FogExp2("#7f8c58", 0.00045);
+
+// Telephoto-leaning HD-2D camera (FOV 28 deg matching js/three-view.js HD_FOV = 28!)
+const HD_FOV = 28;
+const camera = new T.PerspectiveCamera(HD_FOV, W / H, 20, 5000);
+// Elevated three-quarter garden path angle matching warm golden-afternoon RPG reference!
+let camZoom = 1.0;
+function applyCam(hx = 0, hz = 34) {
+  camera.position.set(hx * 0.4, 290 * camZoom, (hz - 34) * 0.5 + 360 * camZoom);
+  camera.lookAt(hx * 0.35, 28, (hz - 34) * 0.4 - 14);
+}
+applyCam();
+window.addEventListener("wheel", (e) => {
+  camZoom = Math.max(0.55, Math.min(1.45, camZoom * Math.exp(e.deltaY * 0.001)));
+  applyCam();
+}, { passive: true });
+
+// Cozy warm golden-afternoon sunlight + soft earthy fill (ZERO overexposure! Matches reference tone!)
+const hemi = new T.HemisphereLight("#ffe8c2", "#3b4522", 0.62);
+scene.add(hemi);
+
+const sun = new T.DirectionalLight("#ffdfa8", 1.18);
+sun.position.set(-340, 440, 220);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 1.2;
+Object.assign(sun.shadow.camera, { left: -460, right: 460, top: 460, bottom: -460, near: 60, far: 1600 });
+scene.add(sun);
+
+// =========================================================================
+// 2. HANDCRAFTED PIXEL-ART ENVIRONMENT TEXTURES (NearestFilter + Crisp Clusters)
+// =========================================================================
+function makeCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  return [c, c.getContext("2d")];
+}
+function pxTex(canvas, rx = 1, ry = 1, mip = true) {
+  const t = new T.CanvasTexture(canvas);
+  t.colorSpace = T.SRGBColorSpace;
+  t.magFilter = T.NearestFilter;
+  t.minFilter = mip ? T.LinearMipmapLinearFilter : T.NearestFilter;
+  t.generateMipmaps = mip;
+  if (mip && renderer.capabilities.getMaxAnisotropy) {
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  }
+  if (rx !== 1 || ry !== 1) {
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(rx, ry);
+  }
+  t.needsUpdate = true;
+  return t;
+}
+function hash2(x, y, s = 1) {
+  let n = Math.imul(x + s * 37, 374761393) + Math.imul(y + s * 17, 668265263);
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+// Warm golden-afternoon olive meadow + cozy ochre-amber dirt garden path (matched to uploaded_media_1796321855806.jpg!)
+const terrainTex = (() => {
+  const [c, g] = makeCanvas(512, 512);
+  const grassRamp = ["#334a1c", "#425e22", "#53732a", "#678732", "#7c9b3d"];
+  const dirtRamp  = ["#8f5c30", "#a66d3a", "#ba7e45", "#c78d52"];
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const wx = (x / 512 - 0.5) * 1040;
+      const wz = (y / 512 - 0.5) * 1040;
+      const n1 = hash2(x >> 2, y >> 2, 11) * 0.6 + hash2(x >> 1, y >> 1, 23) * 0.4;
+      // Central winding cozy ochre-amber dirt road + organic branching trails
+      const centerCurve = Math.sin(wz * 0.010) * 16;
+      const mainRoad = Math.abs(wx - centerCurve) < (66 + n1 * 14) && wz > -260;
+      const trailL = Math.abs(wx + 148 + Math.sin(wz * 0.014) * 28) < (20 + n1 * 14) && wz < 40 && wz > -360;
+      const trailR = Math.abs(wx - 152 + Math.cos(wz * 0.013) * 26) < (20 + n1 * 14) && wz < 30 && wz > -360;
+      const isDirt = mainRoad || trailL || trailR;
+      const h = hash2(x >> 1, y >> 1, 17) * 0.6 + hash2(x, y, 29) * 0.4;
+      if (isDirt && h > 0.14) {
+        g.fillStyle = dirtRamp[Math.min(3, Math.floor(h * 4))];
+      } else {
+        const sunPatch = Math.sin(wx * 0.011 + wz * 0.008) * 0.16 + Math.cos(wx * 0.019 - wz * 0.015) * 0.10;
+        const gi = Math.max(0, Math.min(4, Math.floor((h + sunPatch) * 4.6)));
+        g.fillStyle = grassRamp[gi];
+      }
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  // Subtle pebbles & warm grass tufts
+  for (let i = 0; i < 800; i++) {
+    const x = Math.floor(hash2(i, 1, 5) * 510);
+    const y = Math.floor(hash2(i, 2, 9) * 510);
+    g.fillStyle = "#2b3e17"; g.fillRect(x, y + 1, 2, 1);
+    g.fillStyle = "#8ca846"; g.fillRect(x + 1, y, 1, 2);
+  }
+  return pxTex(c, 1, 1, true);
+})();
+
+// Warm olive meadow grassTex for raised side terraces
+const grassTex = (() => {
+  const [c, g] = makeCanvas(64, 64);
+  const ramp = ["#334a1c", "#425e22", "#53732a", "#678732", "#7c9b3d"];
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const h = hash2(x >> 1, y >> 1, 11) * 0.6 + hash2(x, y, 23) * 0.4;
+      g.fillStyle = ramp[Math.min(4, Math.floor(h * 5))];
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  return pxTex(c, 5, 5, true);
+})();
+
+// Warm earthen garden dirt path texture (64x64)
+const dirtTex = (() => {
+  const [c, g] = makeCanvas(64, 64);
+  const ramp = ["#5c4028", "#6e4d30", "#825c39", "#946c44"];
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const h = hash2(x >> 1, y >> 1, 41) * 0.65 + hash2(x, y, 55) * 0.35;
+      g.fillStyle = ramp[Math.min(3, Math.floor(h * 4))];
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = Math.floor(hash2(i, 3, 7) * 62);
+    const y = Math.floor(hash2(i, 4, 7) * 62);
+    g.fillStyle = "#a88054"; g.fillRect(x, y, 2, 1);
+  }
+  return pxTex(c, 5, 5, true);
+})();
+
+// Handcrafted mossy stepped stone pathway texture (64x64) matching the reference staircase/path!
+const stonePathTex = (() => {
+  const [c, g] = makeCanvas(64, 64);
+  g.fillStyle = "#2b332f"; g.fillRect(0, 0, 64, 64); // dark mortar crevices
+  const rows = [
+    [0, 16, [0, 22, 42, 64]],
+    [16, 32, [0, 14, 38, 64]],
+    [32, 48, [0, 26, 48, 64]],
+    [48, 64, [0, 18, 40, 64]],
+  ];
+  for (let r = 0; r < rows.length; r++) {
+    const [y0, y1, xs] = rows[r];
+    for (let k = 0; k < xs.length - 1; k++) {
+      const x0 = xs[k] + 1, x1 = xs[k + 1] - 1;
+      const shade = hash2(k, r, 73);
+      const base = shade > 0.6 ? "#788580" : shade > 0.3 ? "#6a7672" : "#5e6966";
+      const hi = "#9aa6a0", sh = "#46504d";
+      g.fillStyle = base; g.fillRect(x0, y0 + 1, x1 - x0, y1 - y0 - 2);
+      g.fillStyle = hi; g.fillRect(x0, y0 + 1, x1 - x0, 2);
+      g.fillStyle = hi; g.fillRect(x0, y0 + 1, 1, y1 - y0 - 3);
+      g.fillStyle = sh; g.fillRect(x0, y1 - 2, x1 - x0, 1);
+      // Pixel moss creeping along crevices!
+      if (hash2(k + 5, r + 2, 91) > 0.45) {
+        g.fillStyle = "#4d8a35"; g.fillRect(x0, y0 + 1, 5, 2);
+        g.fillStyle = "#76b848"; g.fillRect(x0 + 1, y0 + 1, 3, 1);
+      }
+      if (hash2(k + 9, r + 6, 99) > 0.55) {
+        g.fillStyle = "#3f752b"; g.fillRect(x1 - 5, y1 - 3, 4, 2);
+      }
+    }
+  }
+  return pxTex(c, 2, 6, true);
+})();
+
+// Warm weathered cedar wood texture (for garden fence & wishing well roof)
+const woodTex = (() => {
+  const [c, g] = makeCanvas(32, 32);
+  const ramp = ["#5c4228", "#755533", "#8f6a40", "#ab8250"];
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      const grain = hash2(x >> 2, y, 15);
+      g.fillStyle = ramp[Math.min(3, Math.floor(grain * 4))];
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  return pxTex(c, 1, 1, true);
+})();
+
+// Handcrafted Pixel-Art Cherry Blossom Foliage Cluster Card (48x48 transparent)
+function makeFoliageTex(pal, seed) {
+  const [c, g] = makeCanvas(48, 48);
+  const blobs = [
+    [24, 24, 15], [13, 21, 11], [35, 21, 11], [19, 13, 11], [29, 13, 11],
+    [16, 31, 10], [32, 31, 10], [24, 34, 9], [24, 9, 8]
+  ];
+  for (let y = 0; y < 48; y++) {
+    for (let x = 0; x < 48; x++) {
+      let inside = false;
+      for (const [bx, by, br] of blobs) {
+        const d = Math.hypot(x - bx, y - by);
+        if (d < br - hash2(x >> 1, y >> 1, seed) * 2.2) { inside = true; break; }
+      }
+      if (!inside) continue;
+      // Top-left sunlit pixel leaf clustering
+      const light = (1 - y / 48) * 0.65 + (1 - x / 48) * 0.25 + hash2(x >> 1, y >> 1, seed + 17) * 0.35;
+      const idx = Math.max(0, Math.min(pal.length - 1, Math.floor(light * pal.length)));
+      g.fillStyle = pal[idx];
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  // Crisp sunlit blossom/needle accent dots
+  for (let i = 0; i < 36; i++) {
+    const x = 8 + Math.floor(hash2(i, 1, seed + 33) * 32);
+    const y = 6 + Math.floor(hash2(i, 2, seed + 44) * 22);
+    if (g.getImageData(x, y, 1, 1).data[3] > 0) {
+      g.fillStyle = pal[pal.length - 1];
+      g.fillRect(x, y, 2, 2);
+    }
+  }
+  return pxTex(c, 1, 1, false);
+}
+const sakuraTex = makeFoliageTex(["#73395a", "#a3537d", "#cc7ca3", "#e8a8c4", "#f7d4e3"], 101);
+const pineTex   = makeFoliageTex(["#263b19", "#385420", "#4d7029", "#698c35", "#88a846"], 202);
+
+// Soft radial ground contact shadow texture (reusing js/three-view.js style!)
+const contactTex = (() => {
+  const [c, g] = makeCanvas(64, 64);
+  const r = g.createRadialGradient(32, 32, 4, 32, 32, 30);
+  r.addColorStop(0, "rgba(10, 16, 12, 0.72)");
+  r.addColorStop(0.55, "rgba(10, 16, 12, 0.34)");
+  r.addColorStop(1, "rgba(10, 16, 12, 0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new T.CanvasTexture(c);
+})();
+
+// Warm golden lantern / firefly additive glow sprite
+const glowTex = (() => {
+  const [c, g] = makeCanvas(64, 64);
+  const r = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  r.addColorStop(0, "rgba(255, 250, 200, 0.95)");
+  r.addColorStop(0.35, "rgba(255, 200, 75, 0.50)");
+  r.addColorStop(1, "rgba(255, 160, 30, 0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  return t;
+})();
+
+// =========================================================================
+// 3. BUILD LUSH 3D GARDEN PATH ENVIRONMENT (INSPIRED BY REFERENCE IMAGE!)
+// =========================================================================
+// Main lush green meadow & organic winding dirt paths ground
+const ground = new T.Mesh(
+  new T.PlaneGeometry(1040, 1040),
+  new T.MeshLambertMaterial({ map: terrainTex })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Raised grassy garden terrace embankments flanking the upper garden (real 3D terrain depth!)
+function addTerrace(x, y, z, w, h, d, mat) {
+  const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y + h / 2, z);
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const grassBankMat = new T.MeshLambertMaterial({ map: grassTex });
+const dirtEdgeMat  = new T.MeshLambertMaterial({ map: dirtTex });
+addTerrace(-305, 0, -245, 290, 24, 240, [dirtEdgeMat, dirtEdgeMat, grassBankMat, grassBankMat, dirtEdgeMat, dirtEdgeMat]);
+addTerrace( 310, 0, -255, 280, 24, 240, [dirtEdgeMat, dirtEdgeMat, grassBankMat, grassBankMat, dirtEdgeMat, dirtEdgeMat]);
+
+// Central Stepped Mossy Stone Garden Pathway (real 3D stone slabs + stone side curbs!)
+const pathMat = new T.MeshLambertMaterial({ map: stonePathTex });
+const plazaStoneTex = stonePathTex.clone();
+plazaStoneTex.needsUpdate = true;
+plazaStoneTex.repeat.set(4, 2);
+const plazaMat = new T.MeshLambertMaterial({ map: plazaStoneTex });
+const curbMat = new T.MeshLambertMaterial({ map: pxTex((() => {
+  const [c, g] = makeCanvas(16, 16);
+  g.fillStyle = "#596662"; g.fillRect(0, 0, 16, 16);
+  g.fillStyle = "#8a9690"; g.fillRect(0, 0, 16, 3);
+  g.fillStyle = "#488532"; g.fillRect(2, 0, 5, 3);
+  g.fillStyle = "#36403d"; g.fillRect(0, 13, 16, 3);
+  return c;
+})(), 1, 8, true) });
+
+// Scattered weathered mossy stepping stones along the warm ochre garden dirt path!
+for (let i = 0; i < 12; i++) {
+  const z = 190 - i * 32;
+  const x = Math.sin(z * 0.010) * 16 + ((i % 2 === 0) ? -12 : 14);
+  const st = new T.Mesh(new T.BoxGeometry(36 + (i % 3) * 6, 3.2, 22), curbMat);
+  st.position.set(x, 1.4, z);
+  st.rotation.y = (hash2(i, 9, 41) - 0.5) * 0.16;
+  st.receiveShadow = true; st.castShadow = true;
+  scene.add(st);
+}
+
+// Stepped upper stone plaza leading to the garden well (using clean-aspect plazaMat!)
+const upperSteps = [
+  [0, 4, -172, 122, 6, 24, plazaMat],
+  [0, 9, -196, 126, 6, 24, plazaMat],
+  [0, 12, -245, 224, 8, 96, plazaMat],
+];
+for (const [x, y, z, w, h, d, mat] of upperSteps) {
+  const st = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+  st.position.set(x, y, z);
+  st.receiveShadow = true; st.castShadow = true;
+  scene.add(st);
+}
+
+// Cozy Bamboo / Cedar Garden Fence around the upper sanctuary well (like the reference!)
+const woodMat = new T.MeshLambertMaterial({ map: woodTex });
+function addFenceRun(x0, z0, x1, z1, yBase = 17) {
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  const posts = Math.max(2, Math.round(len / 34) + 1);
+  for (let i = 0; i < posts; i++) {
+    const t = i / (posts - 1);
+    const px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t;
+    const p = new T.Mesh(new T.CylinderGeometry(3.5, 4, 34, 6), woodMat);
+    p.position.set(px, yBase + 17, pz);
+    p.castShadow = true; p.receiveShadow = true;
+    scene.add(p);
+  }
+  const midX = (x0 + x1) / 2, midZ = (z0 + z1) / 2;
+  const ang = Math.atan2(x1 - x0, z1 - z0);
+  for (const ry of [12, 24]) {
+    const rail = new T.Mesh(new T.BoxGeometry(4, 4, len), woodMat);
+    rail.position.set(midX, yBase + ry, midZ);
+    rail.rotation.y = ang;
+    rail.castShadow = true;
+    scene.add(rail);
+  }
+}
+addFenceRun(-118, -292,  118, -292, 16);
+addFenceRun(-118, -292, -118, -195, 16);
+addFenceRun( 118, -292,  118, -195, 16);
+addFenceRun(-118, -195,  -55, -195, 16);
+addFenceRun(  55, -195,  118, -195, 16);
+
+// Rustic Covered Stone Wishing Well at top of path (centerpiece landmark from reference!)
+const wellGroup = new T.Group();
+wellGroup.position.set(0, 17, -252);
+const wellBase = new T.Mesh(new T.CylinderGeometry(24, 26, 22, 10), curbMat);
+wellBase.position.y = 11; wellBase.castShadow = true; wellBase.receiveShadow = true;
+wellGroup.add(wellBase);
+const wellWater = new T.Mesh(new T.CylinderGeometry(19, 19, 2, 10), new T.MeshLambertMaterial({ color: "#2d6a88" }));
+wellWater.position.y = 20.5; wellGroup.add(wellWater);
+for (const px of [-20, 20]) {
+  const post = new T.Mesh(new T.BoxGeometry(5, 56, 5), woodMat);
+  post.position.set(px, 28, 0); post.castShadow = true; wellGroup.add(post);
+}
+const roofL = new T.Mesh(new T.BoxGeometry(62, 5, 28), woodMat);
+roofL.position.set(0, 62, -9); roofL.rotation.x = 0.42; roofL.castShadow = true; wellGroup.add(roofL);
+const roofR = new T.Mesh(new T.BoxGeometry(62, 5, 28), woodMat);
+roofR.position.set(0, 62,  9); roofR.rotation.x = -0.42; roofR.castShadow = true; wellGroup.add(roofR);
+scene.add(wellGroup);
+
+// Twin glowing stone garden lanterns flanking the upper steps
+const ironMat = new T.MeshLambertMaterial({ color: "#332c28" });
+for (const lx of [-66, 66]) {
+  const post = new T.Mesh(new T.CylinderGeometry(3.2, 4.5, 42, 6), ironMat);
+  post.position.set(lx, 26, -155); post.castShadow = true; scene.add(post);
+  const head = new T.Mesh(new T.BoxGeometry(11, 13, 11), new T.MeshBasicMaterial({ color: "#ffe078" }));
+  head.position.set(lx, 50, -155); scene.add(head);
+  const cap = new T.Mesh(new T.ConeGeometry(10, 8, 4), ironMat);
+  cap.position.set(lx, 60, -155); cap.rotation.y = Math.PI / 4; scene.add(cap);
+  const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.72 }));
+  gl.position.set(lx, 50, -155); gl.scale.set(48, 48, 1); scene.add(gl);
+}
+
+// =========================================================================
+// 4. LUSH 3D CHERRY BLOSSOM & PINE TREES (LAYERED PIXEL-ART FOLIAGE CARDS!)
+// =========================================================================
+const barkMat = new T.MeshLambertMaterial({ color: "#523c32" });
+const treeCanopies = [];
+
+function buildHD2DTree(x, y, z, type = "sakura", scale = 1.0) {
+  const g = new T.Group();
+  g.position.set(x, y, z);
+
+  // Sculpted gnarled 3D trunk & boughs tucked cleanly underneath canopy clouds
+  const trunk = new T.Mesh(new T.CylinderGeometry(7.5 * scale, 12.5 * scale, 70 * scale, 7), barkMat);
+  trunk.position.y = 35 * scale; trunk.castShadow = true; trunk.receiveShadow = true;
+  g.add(trunk);
+
+  for (const [bx, by, bz, rz, rx] of [
+    [-16, 56, 2, 0.50, 0.12],
+    [ 16, 58, -4, -0.48, -0.14],
+  ]) {
+    const br = new T.Mesh(new T.CylinderGeometry(3.8 * scale, 6.0 * scale, 32 * scale, 6), barkMat);
+    br.position.set(bx * scale, by * scale, bz * scale);
+    br.rotation.set(rx, 0, rz); br.castShadow = true;
+    g.add(br);
+  }
+
+  // Lush layered 3D cloud of camera-tilted handcrafted pixel-art foliage cards!
+  const tex = type === "sakura" ? sakuraTex : pineTex;
+  const fMat = new T.MeshLambertMaterial({ map: tex, alphaTest: 0.45, side: T.DoubleSide });
+  fMat.emissive.set(type === "sakura" ? "#4a2438" : "#183614");
+  const depthMat = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+
+  const clusters = [
+    [0, 106, 0, 96], [-42, 92, 16, 78], [44, 94, 12, 80],
+    [-28, 114, -22, 76], [30, 112, -24, 76], [0, 88, 36, 74],
+    [-54, 78, -10, 64], [52, 80, -8, 66], [0, 126, 6, 70],
+    [-22, 82, 26, 64], [24, 84, 24, 62],
+  ];
+  for (let i = 0; i < clusters.length; i++) {
+    const [cx, cy, cz, sz] = clusters[i];
+    const card = new T.Mesh(new T.PlaneGeometry(sz * scale, sz * scale), fMat);
+    card.position.set(cx * scale, cy * scale, cz * scale);
+    card.rotation.x = -0.52;
+    card.rotation.z = (hash2(i, 7, 13) - 0.5) * 0.35;
+    card.castShadow = true;
+    card.receiveShadow = true;
+    card.customDepthMaterial = depthMat;
+    g.add(card);
+    treeCanopies.push(card);
+  }
+
+  // Ground shadow beneath trunk
+  const sh = new T.Mesh(
+    new T.PlaneGeometry(140 * scale, 110 * scale),
+    new T.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: 0.55, depthWrite: false })
+  );
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.6;
+  g.add(sh);
+
+  scene.add(g);
+  return g;
+}
+
+// Frame the garden pathway just like the reference image!
+buildHD2DTree(-195, 0,   12, "sakura", 1.22);  // Left foreground/mid cherry blossom tree!
+buildHD2DTree( 195, 0,   92, "pine",   1.18);  // Right foreground lush sunlit pine!
+buildHD2DTree( 185, 22, -240, "sakura", 1.02); // Distant right cherry blossom tree!
+buildHD2DTree(-220, 24, -230, "pine",   0.95); // Distant left pine!
+
+// =========================================================================
+// 5. INSTANCED 3D SWAYING GRASS BLADES & GARDEN WILDFLOWERS
+// =========================================================================
+const grassBlades = (() => {
+  const geo = new T.BufferGeometry();
+  const pos = new Float32Array([-1.8, 0, 0, 1.8, 0, 0, -1.0, 7, 0, 1.0, 7, 0, 0, 14, 0]);
+  const col = new Float32Array([
+    0.20, 0.30, 0.11,  0.20, 0.30, 0.11,
+    0.34, 0.48, 0.16,  0.34, 0.48, 0.16,
+    0.54, 0.66, 0.24
+  ]);
+  geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new T.BufferAttribute(col, 3));
+  geo.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
+  geo.computeVertexNormals();
+  const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  const count = 4200;
+  const inst = new T.InstancedMesh(geo, mat, count);
+  const dummy = new T.Object3D();
+  const tint = new T.Color();
+  let placed = 0;
+  for (let i = 0; i < count * 2 && placed < count; i++) {
+    const x = (hash2(i, 1, 301) - 0.5) * 760;
+    const z = (hash2(i, 2, 307) - 0.5) * 680 - 30;
+    // Keep stone path clear!
+    if (Math.abs(x) < 74 && z > -290 && z < 260) continue;
+    const y = (z < -105 && Math.abs(x) > 155) ? 24 : 0;
+    dummy.position.set(x, y, z);
+    dummy.rotation.y = hash2(i, 3, 311) * Math.PI;
+    dummy.scale.setScalar(0.75 + hash2(i, 4, 313) * 0.85);
+    dummy.updateMatrix();
+    inst.setMatrixAt(placed, dummy.matrix);
+    const v = 0.82 + hash2(i, 5, 317) * 0.32;
+    tint.setRGB(v, v * 1.04, v * 0.92);
+    inst.setColorAt(placed, tint);
+    placed++;
+  }
+  inst.count = placed;
+  inst.receiveShadow = true;
+  scene.add(inst);
+  return inst;
+})();
+
+// Cute pixel wildflower tufts & scattered sakura petals on the stone path & grass!
+const flowerColors = ["#ffe44d", "#ff9ec4", "#ffffff", "#ffd2e8"];
+for (let i = 0; i < 85; i++) {
+  const x = (hash2(i, 11, 501) - 0.5) * 520;
+  const z = (hash2(i, 12, 509) - 0.5) * 440 - 20;
+  const onPath = Math.abs(x) < 62 && z > -170 && z < 250;
+  const col = onPath ? "#ffb8d8" : flowerColors[i % flowerColors.length];
+  const pet = new T.Mesh(
+    new T.PlaneGeometry(onPath ? 5.5 : 8.5, onPath ? 4.5 : 8.5),
+    new T.MeshBasicMaterial({ color: col, side: T.DoubleSide })
+  );
+  pet.rotation.x = -Math.PI / 2;
+  pet.rotation.z = hash2(i, 13, 521) * Math.PI;
+  pet.position.set(x, onPath ? 5.4 : 1.8, z);
+  scene.add(pet);
+}
+
+// Drifting 3D Cherry Blossom Petals
+const driftingPetals = [];
+const petalGeo = new T.PlaneGeometry(5.5, 4.0);
+const petalMat = new T.MeshBasicMaterial({ color: "#ffcce6", side: T.DoubleSide });
+for (let i = 0; i < 28; i++) {
+  const p = new T.Mesh(petalGeo, petalMat);
+  p.userData = {
+    x0: (hash2(i, 1, 701) - 0.5) * 420,
+    y0: 20 + hash2(i, 2, 709) * 140,
+    z0: (hash2(i, 3, 719) - 0.5) * 340,
+    sp: 0.7 + hash2(i, 4, 727) * 0.9,
+    ph: hash2(i, 5, 733) * Math.PI * 2,
+  };
+  scene.add(p);
+  driftingPetals.push(p);
+}
+
+// =========================================================================
+// 6. HD-2D DIRECTIONAL PIXEL-ART SPRITE SYSTEM (LANTERN KEEPER & FIREFLY)
+// =========================================================================
+const DIRS = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+
+// Embedded data-URI fallback so direct file:// double-click works without WebGL CORS taint!
+const INLINE_SPRITES = {
+  "./sprites/lantern_keeper_idle_8dir.png": "data:image/png;base64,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",
+  "./sprites/lantern_keeper_walk_8dir.png": "data:image/png;base64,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",
+  "./sprites/golden_firefly_flight.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAYAAACm53kpAAAArklEQVR42mNgGAWjYBSMAiiINBb5j4yJlRs2nv+0zfb//y97wTQIwzwKk0OWxxYIQzoAkT2JLwDQ5QgFIAwTE4CDLgvgw8QEIBhfrcEqTkwAkJpiqJoC4R6CeoBUB4OwtrgeWC+IJtUBpNpP9RSIzQOUlCm0DkCqp0ByPECJfmwxiI9PTCFMSQqkOABIzcO4YhA9AIiNQWq4n4He1RYlhTBNAmA4NexGm7mjADsAAC4KEqFGxG5KAAAAAElFTkSuQmCC"
+};
+function loadPixelSheet(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const tex = new T.Texture(img);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.magFilter = T.NearestFilter;
+      tex.minFilter = T.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.wrapS = T.ClampToEdgeWrapping;
+      tex.wrapT = T.ClampToEdgeWrapping;
+      tex.needsUpdate = true;
+      resolve(tex);
+    };
+    img.onerror = () => {
+      if (INLINE_SPRITES[url] && img.src !== INLINE_SPRITES[url]) {
+        img.src = INLINE_SPRITES[url];
+      } else {
+        reject(new Error("Failed to load " + url));
+      }
+    };
+    img.src = (location.protocol === "file:" && INLINE_SPRITES[url]) ? INLINE_SPRITES[url] : url;
+  });
+}
+
+// Harmonious HD-2D pixel sprite material — receives warm sunlight & shadows naturally (ZERO blown-out white glow!)
+function makeHD2DSpriteMat(map) {
+  const mat = new T.MeshLambertMaterial({ map, alphaTest: 0.5, side: T.DoubleSide });
+  mat.emissive.setScalar(0.24);
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      "#include <emissivemap_fragment>",
+      "#include <emissivemap_fragment>\n totalEmissiveRadiance *= diffuseColor.rgb;"
+    );
+  };
+  return mat;
+}
+
+// Map world facing vector (fx, fz) -> one of 8 compass row indices matching camera view!
+// Camera looks along -Z, so:
+//   facing +Z (toward camera) = South (0)
+//   facing +X (right)         = East  (2)
+//   facing -Z (away)          = North (4)
+//   facing -X (left)          = West  (6)
+function dirIndexFromFacing(fx, fz) {
+  // Angle where 0 = South (+Z), +pi/2 = East (+X), pi = North (-Z), -pi/2 = West (-X)
+  const ang = Math.atan2(fx, fz);
+  const norm = ((ang / (Math.PI * 2)) + 1) % 1;
+  return Math.round(norm * 8) % 8;
+}
+
+// Global controllable state for deterministic screenshot & walking GIF capture!
+window.HD2D_READY = false;
+window.setBenchmarkState = null;
+
+Promise.all([
+  loadPixelSheet("./sprites/lantern_keeper_idle_8dir.png"),
+  loadPixelSheet("./sprites/lantern_keeper_walk_8dir.png"),
+  loadPixelSheet("./sprites/golden_firefly_flight.png"),
+]).then(([idleTex, walkTex, ffTex]) => {
+  // Configure UV slicing for 8-row directional sprite sheets (row 0 = top = South!)
+  idleTex.repeat.set(1 / 4, 1 / 8);
+  walkTex.repeat.set(1 / 6, 1 / 8);
+  ffTex.repeat.set(1 / 4, 1);
+
+  // ---- Lantern Keeper Vertical HD-2D Billboard (Pure 2D Handcrafted 48x48 Pixel Art!) ----
+  // Compensate elevated camera foreshortening (cos(39 deg - 22 deg) ~ 0.95) so pixels render 1:1 square & slender!
+  const SPR_W = 78, SPR_H = 86;
+  const heroGroup = new T.Group();
+  const alignedGeo = new T.PlaneGeometry(SPR_W, SPR_H);
+  alignedGeo.translate(0, SPR_H * 0.5 - SPR_H * (3.5 / 48), 0);
+
+  const heroMat = makeHD2DSpriteMat(idleTex);
+  const heroDepthMat = new T.MeshDepthMaterial({
+    depthPacking: T.RGBADepthPacking,
+    map: idleTex,
+    alphaTest: 0.5,
+  });
+  const heroMesh = new T.Mesh(alignedGeo, heroMat);
+  // Tilted -0.34 rad toward elevated camera (exact js/three-view.js SPR_TILT = -0.34!) -> zero vertical squash!
+  heroMesh.rotation.x = -0.34;
+  heroMesh.castShadow = true;
+  heroMesh.customDepthMaterial = heroDepthMat;
+  heroGroup.add(heroMesh);
+
+  // Crisp soft oval ground contact shadow directly beneath her boots!
+  const heroShadow = new T.Mesh(
+    new T.PlaneGeometry(38, 22),
+    new T.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: 0.62, depthWrite: false })
+  );
+  heroShadow.rotation.x = -Math.PI / 2;
+  heroShadow.position.y = 0.5;
+  heroGroup.add(heroShadow);
+
+  // Cozy gentle amber lantern bounce light (warm, NEVER overexposed!)
+  const lanternLight = new T.PointLight("#ffa93b", 0.72, 160, 1.5);
+  lanternLight.position.set(16, 22, 10);
+  heroGroup.add(lanternLight);
+
+  // Soft golden lantern halo
+  const lanternGlow = new T.Sprite(
+    new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.34 })
+  );
+  lanternGlow.position.set(16, 18, 6);
+  lanternGlow.scale.set(24, 24, 1);
+  heroGroup.add(lanternGlow);
+
+  heroGroup.position.set(0, 1.2, 34);
+  scene.add(heroGroup);
+
+  // ---- Golden Firefly Animated 2D Pixel-Art Sprite Companion (16x16 crisp pixel art!) ----
+  const ffGeo = new T.PlaneGeometry(24, 24);
+  const ffMat = new T.MeshBasicMaterial({ map: ffTex, alphaTest: 0.5, side: T.DoubleSide });
+  const ffMesh = new T.Mesh(ffGeo, ffMat);
+  ffMesh.rotation.x = -0.24;
+  const ffHalo = new T.Sprite(
+    new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.45 })
+  );
+  ffHalo.scale.set(26, 26, 1);
+  const ffLight = new T.PointLight("#ffd654", 0.45, 95, 1.6);
+  const ffGroup = new T.Group();
+  ffGroup.add(ffMesh, ffHalo, ffLight);
+  scene.add(ffGroup);
+
+  // Second tiny ambient golden firefly drifting near the blossoms
+  const ff2Group = new T.Group();
+  const ff2Tex = ffTex.clone();
+  ff2Tex.needsUpdate = true;
+  ff2Tex.repeat.set(1 / 4, 1);
+  const ff2Mesh = new T.Mesh(new T.PlaneGeometry(18, 18), new T.MeshBasicMaterial({ map: ff2Tex, alphaTest: 0.5, side: T.DoubleSide }));
+  ff2Mesh.rotation.x = -0.24;
+  const ff2Halo = new T.Sprite(
+    new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.38 })
+  );
+  ff2Halo.scale.set(20, 20, 1);
+  ff2Group.add(ff2Mesh, ff2Halo);
+  scene.add(ff2Group);
+
+  function setFrame(mode, dirIdx, frameIdx) {
+    const tex = mode === "walk" ? walkTex : idleTex;
+    const cols = mode === "walk" ? 6 : 4;
+    if (heroMat.map !== tex) {
+      heroMat.map = tex;
+      heroDepthMat.map = tex;
+      heroMat.needsUpdate = true;
+      heroDepthMat.needsUpdate = true;
+    }
+    const f = ((frameIdx % cols) + cols) % cols;
+    // PNG row 0 (South) is at TOP of image -> Three.js UV y = 1 - (row+1)/8!
+    tex.offset.set(f / cols, 1 - (dirIdx + 1) / 8);
+  }
+
+  function updateSceneAt(tSec, opts = {}) {
+    const mode = opts.mode || "idle";
+    const hx = opts.x !== undefined ? opts.x : 0;
+    const hz = opts.z !== undefined ? opts.z : 34;
+    const hy = opts.y !== undefined ? opts.y : 1.0;
+    const dirIdx = opts.dirIdx !== undefined ? opts.dirIdx : dirIndexFromFacing(opts.fx || 0, opts.fz !== undefined ? opts.fz : 1);
+    const frameIdx = opts.frameIdx !== undefined ? opts.frameIdx : Math.floor(tSec * (mode === "walk" ? 9 : 4));
+
+    heroGroup.position.set(hx, hy, hz);
+    setFrame(mode, dirIdx, frameIdx);
+
+    // Move lantern glow smoothly based on facing direction
+    const ang = (dirIdx / 8) * Math.PI * 2;
+    lanternGlow.position.set(Math.cos(ang) * 14, 22 + Math.sin(tSec * 4) * 1.2, Math.sin(ang) * 8 + 4);
+    lanternLight.position.set(Math.cos(ang) * 16, 28, Math.sin(ang) * 10 + 8);
+    lanternLight.intensity = 0.68 + Math.sin(tSec * 6.5) * 0.12;
+
+    // Orbit Golden Firefly gracefully around Lantern Keeper (clear of her face & lantern at t=0!)
+    const ffAng = tSec * 1.65 - 0.35;
+    ffGroup.position.set(
+      hx + Math.cos(ffAng) * 52,
+      hy + 60 + Math.sin(tSec * 3.8) * 6,
+      hz + Math.sin(ffAng) * 28 - 4
+    );
+    const ffFrame = Math.floor(tSec * 10) % 4;
+    ffTex.offset.set(ffFrame / 4, 0);
+
+    const ff2Ang = -tSec * 1.15 + 2.2;
+    ff2Group.position.set(
+      hx - 58 + Math.cos(ff2Ang) * 28,
+      hy + 44 + Math.cos(tSec * 3.1) * 8,
+      hz - 26 + Math.sin(ff2Ang) * 20
+    );
+    ff2Tex.offset.set(((ffFrame + 2) % 4) / 4, 0);
+
+    // Gentle camera tracking if requested
+    if (opts.followCam) {
+      camera.position.set(hx * 0.45, 415, hz + 463);
+      camera.lookAt(hx * 0.35, 26, hz - 62);
+    }
+
+    // Drift cherry blossom petals
+    for (const p of driftingPetals) {
+      const u = p.userData;
+      const cycle = ((tSec * u.sp * 16 + u.y0) % 160);
+      p.position.set(
+        u.x0 + Math.sin(tSec * 1.4 + u.ph) * 26 + tSec * 14 % 200 - 40,
+        160 - cycle,
+        u.z0 + Math.cos(tSec * 1.1 + u.ph) * 18
+      );
+      p.rotation.set(tSec * 1.6 + u.ph, tSec * 1.2, u.ph);
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.setBenchmarkState = updateSceneAt;
+  window.HD2D_READY = true;
+
+  // Live animation loop + interactive WASD / Arrow-key 8-directional walk controls!
+  const keys = new Set();
+  let manualCtrl = false;
+  let px = 0, pz = 34, pDir = 0;
+  window.addEventListener("keydown", (e) => {
+    if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {
+      keys.add(e.code);
+      manualCtrl = true;
+    }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code));
+
+  let start = performance.now(), last = start;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!window.HD2D_MANUAL) {
+      const t = (now - start) / 1000;
+      if (manualCtrl) {
+        let vx = 0, vz = 0;
+        if (keys.has("KeyA") || keys.has("ArrowLeft")) vx -= 1;
+        if (keys.has("KeyD") || keys.has("ArrowRight")) vx += 1;
+        if (keys.has("KeyW") || keys.has("ArrowUp")) vz -= 1;
+        if (keys.has("KeyS") || keys.has("ArrowDown")) vz += 1;
+        if (vx !== 0 || vz !== 0) {
+          const len = Math.hypot(vx, vz);
+          vx /= len; vz /= len;
+          px = Math.max(-52, Math.min(52, px + vx * 92 * dt));
+          pz = Math.max(-145, Math.min(180, pz + vz * 92 * dt));
+          pDir = dirIndexFromFacing(vx, vz);
+          updateSceneAt(t, { mode: "walk", x: px, z: pz, dirIdx: pDir });
+        } else {
+          updateSceneAt(t, { mode: "idle", x: px, z: pz, dirIdx: pDir });
+        }
+      } else {
+        const cycle = t % 12;
+        if (cycle < 3) {
+          updateSceneAt(t, { mode: "idle", x: 0, z: 34, dirIdx: 0 });
+        } else {
+          const u = (cycle - 3) / 9;
+          const a = u * Math.PI * 2;
+          const rx = Math.sin(a) * 34, rz = 48 - Math.cos(a) * 78;
+          const vx = Math.cos(a) * 34, vz = Math.sin(a) * 78;
+          updateSceneAt(t, { mode: "walk", x: rx, z: rz, fx: vx, fz: vz });
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  updateSceneAt(0.15, { mode: "idle", x: 0, z: 34, dirIdx: 0 });
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

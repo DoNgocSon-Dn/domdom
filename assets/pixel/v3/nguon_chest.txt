@@ -1,0 +1,59 @@
+=== chest_a 24 20
+palette: .=trong suốt k=#161320 r=#6a7e94 w=#6b4c39 m=#4e3529 d=#33221d i=#5a5661 u=#704332 s=#37343f b=#a88444 o=#6e5329 g=#5d7d47 e=#344b2f
+........................
+........................
+........................
+....kkkkkkkkkkkkkkkk....
+...krrrrrrrrrrrrrrrrk...
+..krwiuwwwwwwwwwwiggek..
+..kwmiuwwwwwwwwwwiugek..
+..kddisddddddddddsimek..
+..kmmiummmmmmmmmmuimdk..
+..kiiuiiisbbbbsiiuiisk..
+..kddsuddkbkkbkddusddk..
+..kwmiuwmkbkkokmwiumdk..
+..kmmismmkooookmmsimdk..
+..kddsiddddddddddisddk..
+..kgmiummmmmmmmmmuimdk..
+..kgggummmmmmmmmdisddk..
+.kggeesddddddddddsuddk..
+.kgeesiddddddddddisddk..
+.keeessssssssssssssssk..
+..kkkkkkkkkkkkkkkkkkk...
+=== end
+
+=== chest_b 24 20
+palette: .=trong suốt k=#161320 r=#6a7e94 w=#6b4c39 m=#4e3529 d=#33221d i=#5a5661 u=#704332 s=#37343f b=#a88444 o=#6e5329 g=#5d7d47 e=#344b2f y=#f4d056 a=#c9852b f=#d6ff57
+...kkkkkkkkkkkkkkkkkk...
+..krrrrrrrrrrrrrrrrrrk..
+..kmdisddddbbddddsigmk..
+..kmdssddddddddddssdmk..
+..kmdisdfgmmmmmmmsidmk..
+..kmdssddaaaaagfdssdmk..
+..kwaaayyyyyyyyyyaaawk..
+..kwaayyaybyyfyyabyawk..
+..kwaboyboybyboybboawk..
+..kwauiaasbbbbsaauiawk..
+..kddsuddkbkkbkddusddk..
+..kwmiuwmkbkkokmwiumdk..
+..kmmismmkooookmmsimdk..
+..kddsiddddddddddisddk..
+..kgmiummmmmmmmmmuimdk..
+..kgggummmmmmmmmdisddk..
+.kggeesddddddddddsuddk..
+.kgeesiddddddddddisddk..
+.keeessssssssssssssssk..
+..kkkkkkkkkkkkkkkkkkk...
+=== end
+
+=== coin_a 8 8
+palette: .=trong suốt k=#161320 r=#7d94a8 h=#c4a259 b=#9c7a3c d=#6e5227 o=#47331c
+..kkkk..
+.krrrrk.
+khhddbbk
+khb..bdk
+kbb..ddk
+kbdbbdok
+.kdoook.
+..kkkk..
+=== end

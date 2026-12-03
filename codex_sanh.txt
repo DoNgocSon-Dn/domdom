@@ -1,0 +1,11 @@
+Game "Hầm Đom Đóm" (thư mục này). Phần mô phỏng nằm ở js/main.js, js/flow.js, js/input.js, js/state.js, js/config.js, index.html. Phần 3D ở js/three-view.js: KHÔNG sửa file đó, Claude sẽ làm phần hình. Hãy làm menu và sảnh chọn anh hùng, theo phong cách riêng của game:
+1. MENU CHÍNH thay cho màn #intro hiện tại: tiêu đề "Hầm Đom Đóm", nút "Chơi". Bấm Chơi thì sang màn CHỌN CHẾ ĐỘ, có 2 nút: "Ngoại tuyến" (vào game) và "Trực tuyến" (hiện dòng "Sắp có — đang phát triển" và không vào game). Có nút "Quay lại". Điều khiển được bằng chuột và bàn phím (Enter, Esc, phím mũi tên hoặc Tab). Giao diện gọn, hợp tông game tối: nền tối trong suốt, chữ sáng, nút màu vàng-xanh đom đóm như nút "Chơi lại" hiện có.
+2. SẢNH ANH HÙNG: đảo đầu tiên (room 0, chưa có quái) chính là sảnh. Thêm C.heroes vào config.js gồm 3 anh hùng, mỗi người có id, name, mô tả 1 câu và chỉ số riêng. Các chỉ số này ghi đè thông số gốc khi chọn:
+   - "den": "Người Gác Đèn" (nữ), cân bằng, dùng thông số hiện tại.
+   - "suong": "Phù Thủy Sương" (nữ), 4 tim, đi chậm hơn (150), 8 đom đóm, tốc biến hồi lâu hơn (1,2 giây).
+   - "gio": "Kiếm Khách Gió" (nữ), 2 tim, đi nhanh (200), 5 đom đóm, tốc biến hồi nhanh (0,6 giây), lướt xa hơn (150).
+   Mỗi anh hùng có vị trí đứng cố định trong sảnh: C.heroSpots = [[x,y],...], đặt gần chỗ xuất phát C.start, tránh các cột của C.island.pillars. Khi người chơi đứng trong vòng 40px quanh một anh hùng thì hiện gợi ý "E: chọn <tên>". Bấm E thì chọn anh hùng đó: lưu vào biến selectedHero (id), áp chỉ số ngay (số tim, tốc độ, số đóm, tốc biến), và nhớ lựa chọn khi chơi lại hoặc thua. Mặc định là "den".
+   Phần hình đọc được: selectedHero, C.heroes, C.heroSpots. Thêm biến heroPrompt (id của anh hùng đang đứng gần, hoặc null) để phần hình vẽ gợi ý.
+   HUD (#wave hoặc thêm phần tử mới) hiện tên anh hùng đang chọn.
+3. Bỏ dòng hướng dẫn cũ trong #intro, nhưng thêm "E: chọn anh hùng" vào #hint.
+Kiểm tra: `node --check` các file đã sửa. `node kiem-tra-m2.cjs` phải vẫn in "Thắng ..." (cập nhật bài kiểm tra cho luồng menu mới nếu cần, và thêm vài kiểm tra cho việc chọn anh hùng áp đúng chỉ số). Viết tóm tắt ngắn vào codex_ketqua.md.

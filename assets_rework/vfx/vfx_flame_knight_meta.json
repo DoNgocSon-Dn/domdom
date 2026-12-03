@@ -1,0 +1,33 @@
+{
+  "id": "vfx_flame_knight",
+  "heroId": "lua",
+  "frameSize": [
+    48,
+    48
+  ],
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "blendMode": "additive_or_alpha",
+  "effects": {
+    "fire_shield": {
+      "row": 0,
+      "frames": 6,
+      "durationMs": 80,
+      "loop": false
+    },
+    "flame_impact": {
+      "row": 1,
+      "frames": 6,
+      "durationMs": 75,
+      "loop": false
+    },
+    "rising_embers": {
+      "row": 2,
+      "frames": 6,
+      "durationMs": 90,
+      "loop": true
+    }
+  }
+}

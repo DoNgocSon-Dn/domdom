@@ -1,0 +1,247 @@
+=== player 16 16
+palette: .=trong suốt o=#11161c s=#1b222b a=#21382d b=#365943 c=#558258 d=#82b372 e=#2b2421 f=#d9a97c g=#bd7524 h=#f7c543 i=#fff6c4
+....oooo........
+...oddddo.......
+..odccccdo......
+.oocbbbbcco.....
+.ocbeeeebco.....
+.obbeffebboooo..
+.oabccccbcfgggo.
+.oabbbbbbcohiho.
+.oabbbbbccohiho.
+.oaabbbbccogggo.
+.oaabbbbbboooo..
+..oaabbbbao.....
+..oaaaaaaao.....
+...oeeoeeo......
+..ssoooooss.....
+...sssssss......
+=== end
+=== chaser 16 16
+palette: .=trong suốt o=#14121d s=#1c1926 a=#332d45 b=#4f4669 c=#736891 d=#a096bf e=#d5cef0 f=#f2d8ff
+................
+....oooooooo....
+...oddddddddo...
+..odccdeedccdo..
+.oocbccccccbcoo.
+oabcbbaaaabbcbao
+.oobbbbbbbbbboo.
+oabbbccccccbbbao
+.oobaaabbaabboo.
+oaabafaaaafabaao
+.oocbaaaaaabcoo.
+.ocedoooooodeco.
+..ooeeo..oeeoo..
+...sooossooos...
+..ssssssssssss..
+....ssssssss....
+=== end
+=== shooter 16 16
+palette: .=trong suốt o=#1c1210 s=#21191a a=#70321b b=#a64c24 c=#d97532 d=#f5aa4c e=#ffe699 f=#2e1918
+................
+......oooo......
+.....oeffeo.....
+.....ocddco.....
+....oobccboo....
+...odccccccdo...
+..odccbbbbccdo..
+.oocbbccccbbcoo.
+oedcbbfeefbbcdeo
+.oacbbfeefbbcao.
+..oabbaffabbao..
+...oabbbbbbao...
+....oaaaaaao....
+...ssooooooss...
+...ssssssssss...
+.....ssssss.....
+=== end
+=== boss_moth 32 32
+palette: .=trong suốt o=#13101c s=#1c1826 a=#332b45 b=#51466b c=#756894 d=#a396c2 e=#cfc5e6 f=#b87324 g=#f2c138 h=#fff2a6
+................................
+..........ooo......ooo..........
+.........odddo....odddo.........
+..ooooo...oedo....odeo...ooooo..
+.odddddooo.oaooooooao.ooodddddo.
+oddccccdddoooeeeeeeooodddccccddo
+odcccccccdddoceeeecodddcccccccdo
+occcboooobccoceeeecoccboooobccco
+occboghhgobboccccccobboghhgobcco
+ocboghoogfobobccccbobofgoohgobco
+obbofgoogfobobcbbcbobofgoogfobbo
+.obbofggfobaobbbbbboabofggfobbo.
+..obboooobbaoabbbbaoabboooobbo..
+..oabbbbbbaaoaccccaoaabbbbbbao..
+...oaaaabbaaoabbbbaoaabbaaaao...
+....oooobbbaoabbbbaoabbboooo....
+.....oobccbaoaccccaoabccboo.....
+....obccbbbaoabbbbaoabbbccbo....
+....obbfgfbaoabbbbaoabfgfbbo....
+....obbfgfbaoaccccaoabfgfbbo....
+.....oabbbaaoabbbbaoaabbbao.....
+.....oaaabaaoaabbaaoaabaaao.....
+......oaaaao.oabbao.oaaaao......
+.......oooo..oaaaao..oooo.......
+..............oaao..............
+...............oo...............
+................................
+................................
+........ssssssssssssssss........
+......ssssssssssssssssssss......
+.......ssssssssssssssssss.......
+..........ssssssssssss..........
+=== end
+=== floor_a 16 16
+palette: .=trong suốt a=#1a2026 b=#242c33 c=#2e3840 d=#3c4852 e=#4c5b66
+aaaaabaaaaaaabaa
+ddddbadeddddbadd
+ccccbaccccccbacc
+ccdccaccccdccacc
+cbcccacccbcccacb
+ccccbaccccccbacc
+bcccbacccccbbacc
+bbbbbabbbbbbbabb
+abaaaaaaabaaaaaa
+badeddddbaddeddd
+baccccccbacccccc
+caccdccccacccdcc
+caccccbccacbccbc
+baccccccbacccccc
+bacccbccbacccbcc
+babbbbbbbabbbbbb
+=== end
+=== floor_b 16 16
+palette: .=trong suốt a=#1a2026 b=#242c33 c=#2e3840 d=#3c4852 e=#4c5b66 f=#12161b
+aaaaabaaaaaaabaa
+ddddbadeddddbadd
+ccccbaccfdccbacc
+ccdccaccdfdccacc
+cbcccacccffdcacb
+ccccbaccfdfcbacc
+bcccbaccfccbbacc
+bbbbbabbfbbbbabb
+abaaaaaaabaaaaaa
+badeddddbaddeddd
+bacccfdcbacccccc
+caccffcccacccdcc
+cacfdbcbcacbccbc
+baccfdccbacccccc
+bacccfccbacccbcc
+babbbbbbbabbbbbb
+=== end
+=== floor_c 16 16
+palette: .=trong suốt a=#1a2026 b=#242c33 c=#2e3840 d=#3c4852 e=#4c5b66 f=#21382e g=#355942 h=#558257
+aaaaabaaaaaaabaa
+ddddbadeddddbadd
+ccccbaccccccbacc
+ccdccaccccdccacc
+cbccfgfccbcccacb
+cccffghgfcccbacc
+bcccfghgfccbbacc
+bbbbbggfggfbbabb
+abaaafghggfaaaaa
+badeddfgfgfdeddd
+bacccccffgfccccc
+caccdccccfghfccc
+caccccbccafgfcbc
+baccccccbacffccc
+bacccbccbacccbcc
+babbbbbbbabbbbbb
+=== end
+=== wall 16 16
+palette: .=trong suốt a=#13181d b=#27313a c=#3d4b57 d=#586a78 e=#798e9c f=#203b2f g=#396348 h=#61915d
+aaaaaabaaaaaabaa
+ddeeedadghhedade
+ccdddcafghgdcacd
+bccccbafgfgcbacc
+bccbcbacffbcbabc
+bbccbbabcfbbbabb
+bbbbbaabbbbbaabb
+aabaaaaaaabaaaaa
+ddadghheedadeeed
+ccafghgddcacdddc
+bcafgfgccbaccccb
+ccacffbccbaccbcb
+bbabcfbbbbabccbb
+bbabbbbbbbabbbbb
+baabbbbbbaabbbbb
+baabbaabbaabbbab
+=== end
+=== rock 16 16
+palette: .=trong suốt a=#161c24 b=#2b3642 c=#435363 d=#61768a e=#88a0b5 f=#b3cadb
+aaaabaaaaaaabaaa
+eeedafeeedddafee
+dddcadfedddcadde
+dccbadedcccbaded
+cccbadcccccbaddc
+ccbbacccccbbaccc
+cbbbaccbccbbaccb
+bbbbabbbbbbbabbb
+abaaaaaaabaaaaaa
+dafeeedddafeeedd
+cadfedddcadfeddd
+badedcccbadedccc
+badcccccbadccccc
+baccccbbbaccccbb
+baccbbbbbacccbbb
+babbbbbbbabbbbbb
+=== end
+=== puddle 16 16
+palette: .=trong suốt a=#17222b b=#213747 c=#335870 d=#5b8ea6 e=#a6d8e8 f=#f7e8a4
+................
+................
+.....aaaaa......
+...aabbbccaa....
+..abbcdeeccba...
+.abbcdeffccba...
+.abbccddcccbaa..
+.abbbccccccbba..
+..abbbbccddcbba.
+...aabbbccdecba.
+....aabbbbccbaa.
+..aa..aabbbbba..
+.acda...aaaaa...
+..aa............
+................
+................
+=== end
+=== mushroom 8 8
+palette: .=trong suốt o=#152424 a=#335952 b=#548c7c c=#54b898 d=#8ef0c9 e=#d4fff0
+.oooo...
+odeeco..
+odccco..
+.oabooo.
+.oabodeo
+.oabocco
+.oabooao
+..oooooo
+=== end
+=== root 16 16
+palette: .=trong suốt s=#161b21 a=#261b16 b=#4a3428 c=#73533d d=#9c7758 e=#3f6948
+................
+..aaa...........
+.adcca..........
+.acbbca.........
+..asbcca........
+...asbdca..aaa..
+....asbdcaadca..
+.....asbcdccba..
+....aaasbecbbaa.
+..aadcccbbccba..
+.adcbbasabbcdca.
+.abaaa..asbbcca.
+..sss....asbbca.
+..........asbaa.
+...........sss..
+................
+=== end
+=== pebbles 8 8
+palette: .=trong suốt a=#192026 b=#333e47 c=#4f5e6b d=#758999
+........
+..dc....
+.cba....
+..aa.dc.
+.....cb.
+.dc..aa.
+dcba....
+.aaa....
+=== end

@@ -1,0 +1,33 @@
+{
+  "id": "vfx_frost_witch",
+  "heroId": "suong",
+  "frameSize": [
+    48,
+    48
+  ],
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "blendMode": "additive_or_alpha",
+  "effects": {
+    "snowflake_ring": {
+      "row": 0,
+      "frames": 6,
+      "durationMs": 80,
+      "loop": false
+    },
+    "frost_explosion": {
+      "row": 1,
+      "frames": 6,
+      "durationMs": 75,
+      "loop": false
+    },
+    "ice_crystals": {
+      "row": 2,
+      "frames": 6,
+      "durationMs": 90,
+      "loop": true
+    }
+  }
+}

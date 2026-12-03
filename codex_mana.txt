@@ -1,0 +1,8 @@
+Game "Hầm Đom Đóm" (thư mục này). KHÔNG sửa js/three-view.js. Làm 2 việc trong phần mô phỏng (js/*.js trừ three-view, index.html, kiem-tra-m2.cjs):
+1. MANA: C.mana={max:100,orb:10,big:25,sweep:5}. Mỗi anh hùng có skill.cost: den 25, suong 40, gio 30. Q chỉ dùng được khi đủ mana và hết hồi chiêu; trừ mana khi dùng. Quái thường chết rơi 1 hạt mana (pickup loại "mana", tự hút về người chơi trong 60px, +10); golem và trùm +25. Một cú gọi đàn về trúng ≥3 quái cộng thẳng +5. Sang phòng mới hồi đầy mana. Biến toàn cục mana và mảng manaOrbs [{x,y}] để phần hình vẽ. HUD: thanh mana xanh lam dưới tim (DOM).
+2. BUFF/DEBUFF theo môi trường (room 1=Lá Thu, 2=Tuyết, 3=Hang; sảnh 0 không có). C.seasons[room]={name,buff,debuff,text}:
+ - Lá Thu: buff tốc độ phóng và bay về của đóm +20%; debuff người chơi chạy chậm 15% khi có đóm đang ở xa (không ở trạng thái orbit).
+ - Tuyết: buff đóm bay về gây sát thương +25% (dùng hệ số, sát thương có thể lẻ); debuff là sàn băng trơn hiện có (giữ nguyên).
+ - Hang: buff chiêu Q tốn ít hơn 20% mana; debuff ánh sáng tối đa giảm 25% (C.light hiệu dụng).
+ Khi vào phòng hiện dòng chữ to 2 giây ở giữa màn hình "<tên>: ▲ buff  ▼ debuff" và giữ dòng nhỏ trong HUD. Không làm thay đổi thông số gốc vĩnh viễn (tính theo room hiện tại).
+Cập nhật kiem-tra-m2.cjs kiểm tra: thiếu mana thì Q không chạy, hạt mana cộng đúng, mỗi buff/debuff có tác dụng ở đúng phòng. node --check mọi file, node kiem-tra-m2.cjs phải qua (chỉnh mô phỏng tự chơi nếu cần nhưng giữ thắng được). Tóm tắt tiếng Việt ngắn.

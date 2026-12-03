@@ -1,0 +1,66 @@
+﻿### Art Review: Living Pixel Art Hero Sanctuary (Garden & Tree Pass)
+
+Replacing smooth 9-lobe 3D foliage meshes and native-resolution rendering is required to unify the scene into a cohesive 2.5D pixel-art hub (authentic hand-clustered silhouettes + 3D depth/lighting only). Below are concrete corrections for **scale**, **grounding**, **edge sampling**, and **readability at gameplay zoom**.
+
+---
+
+### 1. Replace Smooth 9-Lobe Trees with Layered Pixel Cards (`p_sakura_big`, `oak3`)
+* **Problem:** Nine smooth mesh lobes produce continuous Phong/PBR specular gradients and sub-pixel silhouette curves that clash against hand-clustered pixel art, making nearby sprites read like glued-on stickers.
+* **Correction:**
+  * Remove the 9-lobe smooth geometry completely. Build each hero tree from `p_sakura_big` and `oak3` as upright (or lightly camera-tilted ~15°–25° toward the gameplay pitch) **pixel-art billboards / layered sprite planes** (trunk + 2–3 depth-stepped canopy layers separated along Z/depth by 0.15–0.35 world units to preserve 3D parallax without smooth spheres).
+  * Disable glossy/specular highlights (`roughness = 1.0`, `metalness = 0.0`, matte Lambert or stepped 2–3 band cel-lit diffuse) so 3D light affects **value and warmth**, never shiny primitive curvature.
+  * Keep wind motion subtle: sway the upper canopy card pivot or shear UVs in whole-texel increments (never smooth high-frequency sine warping).
+
+---
+
+### 2. Scale & Texel-Density Lock
+* **Problem:** Mixing arbitrary 3D mesh scales with differently sized sprites (`p_sakura_big` vs `oak3` vs hero/props) causes "mixels" (mismatched pixel sizes on screen).
+* **Correction:**
+  * **Lock a single Pixels-Per-Unit (PPU)** across the entire sanctuary (e.g., `16 PPU` or `24 PPU` consistently for ground tiles, hero, props, `p_sakura_big`, and `oak3`). Every world texel must project to the exact same screen pixel size at gameplay zoom.
+  * **Cozy hub proportion targets (relative to 1H = hero height):**
+    * **Hero:** `1.0H` (clear focal silhouette).
+    * **Standard garden oak (`oak3`):** `2.6H–3.2H` tall, canopy width `2.2H–2.6H` — frames walkways and reading nooks without swallowing the camera.
+    * **Landmark sakura (`p_sakura_big`):** `3.4H–4.2H` tall, canopy spread `3.0H–3.8H` — reserve for 1–2 focal sanctuary anchors (plaza, shrine/fountain) so it reads as a living centerpiece rather than visual clutter.
+    * **Trunks & walkways:** Trunk visual width `0.45H–0.7H` at base; leave at least `2.0H–2.5H` clear walkable lane width between trunks/hedges (Soul Knight hub readability).
+  * Never stretch `p_sakura_big` or `oak3` non-uniformly; scale only in integer or PPU-locked uniform ratios so pixel clusters stay square.
+
+---
+
+### 3. Grounding (Eliminating the "Floating Sticker" Look)
+* **Problem:** Flat sprite cards intersecting a smooth or un-anchored ground plane create a sharp straight seam, exposing the quad plane and making trees feel pasted onto the floor.
+* **Correction:**
+  * **Pivot & burial:** Place the sprite pivot at the center of the trunk base (2–4 texels *above* the bottom-most root pixels) and sink the root bottom slightly into a small ground skirt/tuft layer so the contact line is organic, never a straight horizontal quad cut.
+  * **Two-part contact shadow:**
+    1. A tight, dark **root AO ellipse** (pixel-dithered or stepped-alpha dark cool olive/indigo, ~55–65% opacity) hugging the trunk base.
+    2. A wider, softer **dappled canopy ground shadow** projected by the 3D directional sun (tinted cool blue-violet/slate in the shadow, never muddy pure black) using the sprite's alpha mask (`castShadow` via alpha cutout) so the 3D light physically ties the tree into the garden grass and stone paths.
+  * **Collar dressing:** Anchor every `p_sakura_big` and `oak3` trunk base with 2–3 hand-clustered pixel collar details matching the ground palette: curved cobblestone curb rings, mossy root rocks, fallen sakura petals (`p_sakura_big`), or low clover/fern tufts (`oak3`).
+  * **Warm bounce & bottom darkening:** Apply a subtle vertical vertex-color gradient on tree sprites—slightly cooler/darker (85–90% value) at the lower 15% of the trunk where it meets the ground, lifting toward warm sunlight at the upper crown.
+
+---
+
+### 4. Edge Sampling & Anti-Sticker Rendering Rules
+* **Problem:** Native-resolution 3D rendering creates razor-sharp sub-pixel polygon edges and smooth diagonals next to blocky sprite pixels, while bilinear filtering or mipmapping blurs sprite clusters and creates dark/white alpha halos.
+* **Correction:**
+  * **Texture sampling:** Force **Nearest-Neighbor (`NearestFilter`)** for both minification and magnification on `p_sakura_big`, `oak3`, ground tiles, and props. **Disable mipmaps** (`generateMipmaps = false`) and anisotropic filtering on all pixel art textures.
+  * **Alpha cutout over soft alpha:** Use strict **alpha-test cutout** (`alphaTest = 0.5`, `transparent = false` for solid foliage/trunk pixels) with premultiplied or color-bled RGB into transparent border pixels (bleed edge pixel color outward 2px in the PNG) to eliminate white/black fringe outlines.
+  * **Low-res virtual render target (no native-res 3D):** Render the 3D scene to a fixed low-resolution offscreen buffer matching your pixel art scale (e.g., `480×270` or `640×360` at 16:9, integer-scaled `3×` or `4×` to 1080p/1440p with `NearestFilter`). Disable MSAA/FXAA on the 3D pass. This automatically quantizes 3D perspective edges, shadows, and lighting into the exact same pixel grid as the sprites.
+  * **Pixel-grid camera snapping:** Snap camera world translation (in camera-local XY space) to whole texel increments (`1 / PPU`) so pixel edges do not crawl or shimmer during pan/walk. Keep UI/dialogue crisp on a separate overlay pass if desired.
+
+---
+
+### 5. Pixel Readability at Gameplay Zoom
+* **Problem:** High-frequency 1px leaf noise, over-contrasted ground textures, or mid-tone blending between hero and garden foliage make the hub feel noisy and tiring at gameplay zoom.
+* **Correction:**
+  * **Value & saturation hierarchy (3 distinct bands):**
+    1. **Ground (grass, stone path, soil):** Lowest contrast, calm muted mid-values (keep local value delta ≤ 15% across tiles so the floor stays readable and never fights characters).
+    2. **Foliage & structures (`oak3`, `p_sakura_big`, walls):** Medium-high contrast using **large 3×3 to 6×6 hand-clustered leaf masses** (light crown clusters, mid-tone body, cool shaded underside)—remove isolated 1px "confetti" noise pixels except for intentional highlights or falling petal particles.
+    3. **Hero, NPCs & interactive hub stations:** Highest contrast, crisper dark-colored outlines (tinted deep plum/navy/umber—avoid pure `#000000`), and brightest specular/rim accents so gameplay targets pop instantly even under a sakura canopy.
+  * **Canopy silhouette & translucency:** When the hero walks behind `p_sakura_big` or `oak3`, use a crisp **pixel-dithered (Bayer 4×4) fade mask** rather than smooth 50% alpha opacity—keeps the authentic pixel-art aesthetic while maintaining Soul Knight-level spatial clarity.
+  * **Warm-key / cool-shadow harmony (Aurevale garden mood):** Push sunlit leaf tips and stone highlights toward warm cream/golden-peach, and shift canopy undersides and cast shadows toward cool sage-blue/lavender; keep at most 4–5 tonal ramp steps per foliage material so clusters remain chunky and legible at `1×` gameplay zoom.
+
+---
+
+### Quick Verification Checklist (Gameplay Zoom)
+1. **Pixel Uniformity Test:** Screenshot at gameplay zoom and inspect at 400%—ground, hero, `oak3`, `p_sakura_big`, and cast shadows all share the exact same screen-pixel grid with zero smooth sub-pixel edges.
+2. **Squint Silhouette Test:** At 50% scale, the hero and hub doorways read first, tree canopies read as 3–4 clear sunlit/shaded clusters (not salt-and-pepper noise), and paths form clear bright ribbons.
+3. **Seam Check:** Trunk bases show organic root-to-grass contact, a dark tight root AO + directional canopy shadow, and zero straight quad lines or bright/dark alpha fringes.

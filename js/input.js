@@ -1,0 +1,173 @@
+// Xử lý bàn phím, chuột và cung cấp công cụ kiểm tra trạng thái.
+"use strict";
+
+function press(id){
+  if(mode!=="play"||triggers.has(id))return;
+  if(!triggers.size){
+    launchFly();
+    cooldown=C.interval
+  }
+  triggers.add(id);
+}
+
+function release(id){if(triggers.delete(id)&&!triggers.size)recall()}
+
+function movementAxis(positive,arrowPositive,negative,arrowNegative){
+  return Number(keys.has(positive)||keys.has(arrowPositive))-Number(keys.has(negative)||keys.has(arrowNegative));
+}
+
+function faceMovement(){
+  const dx=movementAxis("KeyD","ArrowRight","KeyA","ArrowLeft"),dy=movementAxis("KeyS","ArrowDown","KeyW","ArrowUp");
+  const length=Math.hypot(dx,dy);
+  if(length){p.dx=dx/length;p.dy=dy/length}
+}
+
+function dash(){
+  if(mode!=="play"||p.dashCd>0||p.windHits)return;
+  faceMovement();
+  p.dashT=C.dash.duration;
+  p.dashCd=C.dash.cooldown;
+  p.dashAt=time;
+  p.safe=Math.max(p.safe,p.dashT+C.dash.grace);
+  p.vx=p.vy=0;
+}
+
+function useSkill(){
+  if(mode!=="play"||skillCd>0||mana<skillCost())return;
+  skillCd=skillMax;
+  setMana(mana-skillCost());
+  const fx={kind:skill.kind,x:p.x,y:p.y,x2:p.x,y2:p.y,r:skill.radius??C.playerRadius,at:time};
+  skillFx.push(fx);
+  if(skill.kind==="shield"){p.shieldT=skill.duration;orbit();return}
+  if(castHeroSkill(fx))return;
+  if(skill.kind==="wind"){
+    faceMovement();
+    const reach=room?Math.min(skill.distance,flightLength(p,C.playerRadius)):skill.distance;
+    fx.x2+=p.dx*reach;
+    fx.y2+=p.dy*reach;
+    p.windHits=new Set();
+    p.dashT=skill.duration;
+    p.dashAt=time;
+    p.vx=p.vy=0;
+    return;
+  }
+  if(!room)hitDummies(p.x,p.y,p.x,p.y,skill.radius,skill.damage??0);
+  for(const e of enemies.slice()){
+    if(e.hp<=0||dist(p,e)>skill.radius)continue;
+    if(skill.kind==="flash")e.stun=e.type==="boss"?skill.bossDuration:skill.duration;
+    else{
+      e.slow=skill.duration;
+      e.slowFactor=skill.slowFactor;
+      damageEnemy(e,skill.damage);
+    }
+  }
+}
+
+function clearInput(){
+  keys.clear();
+  triggers.clear();
+  if(mode==="play")recall()
+}
+const movement=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"];
+async function toggleFull(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{el("full").title="Trình duyệt chưa cho phép toàn màn hình"}
+}
+el("full").onclick=toggleFull;
+el("full").addEventListener("pointerdown",e=>e.stopPropagation());
+document.addEventListener("fullscreenchange",()=>{
+  el("full").setAttribute("aria-label",document.fullscreenElement?"Thoát toàn màn hình":"Bật toàn màn hình");
+});
+function showMenu(modes){
+  el("intro-title").textContent=modes?"Chọn chế độ":"Hầm Đom Đóm";
+  el("play").hidden=modes;
+  el("modes").hidden=!modes;
+  el("online-note").textContent="";
+  el(modes?"offline":"play").focus();
+}
+el("play").onclick=()=>showMenu(true);
+el("back").onclick=()=>showMenu(false);
+el("offline").onclick=begin;
+el("online").onclick=()=>{el("online-note").textContent="Sắp có — đang phát triển"};
+window.addEventListener("keydown",e=>{
+  if(e.code==="KeyF"){e.preventDefault();if(!e.repeat)toggleFull();return}
+  if(mode==="dialog"){
+    if(dialog?.choices){
+      e.preventDefault();if(e.repeat)return;
+      const buttons=Array.from(el("hub-actions").children).filter(b=>!b.disabled);
+      const i=buttons.indexOf(document.activeElement);
+      if(e.code==="Escape")closePanel();
+      else if(e.code.startsWith("Arrow")||e.code==="Tab"){
+        const back=["ArrowUp","ArrowLeft"].includes(e.code)||e.shiftKey;buttons[(i+(back?-1:1)+buttons.length)%buttons.length].focus();
+      }else if(["KeyE","Space","Enter"].includes(e.code))(buttons[i]||buttons[0]).click();
+      return;
+    }
+    if(["KeyE","Enter","Space","Escape"].includes(e.code)){e.preventDefault();if(!e.repeat)dialogPage(e.code==="Escape")}
+    return;
+  }
+  if(e.target===el("full")&&["Space","Enter"].includes(e.code))return;
+  if(mode==="intro"){
+    const buttons=el("modes").hidden?[el("play")]:["offline","online","back"].map(el);
+    const index=buttons.indexOf(document.activeElement);
+    if(e.code==="Escape"){e.preventDefault();showMenu(false)}
+    else if(e.code==="Tab"||e.code.startsWith("Arrow")){
+      e.preventDefault();
+      const reverse=e.code==="ArrowUp"||e.code==="ArrowLeft"||(e.code==="Tab"&&e.shiftKey);
+      buttons[(index+(reverse?-1:1)+buttons.length)%buttons.length].focus();
+    }else if(e.code==="Enter"){
+      e.preventDefault();
+      if(!e.repeat)(buttons[index]??buttons[0]).click();
+    }
+    return
+  }
+  if(mode==="slide"&&e.code==="Space"){
+    e.preventDefault();
+    return
+  }
+  if(mode==="play"&&(e.code==="ShiftLeft"||e.code==="ShiftRight")){
+    e.preventDefault();if(!e.repeat)dash();return
+  }
+  if(mode==="play"&&e.code==="KeyI"&&!e.repeat){stationMenu("inventory");return}
+  if(e.code==="KeyH"&&!e.repeat)useHerb();
+  if(e.code==="KeyQ"&&!e.repeat)useSkill();
+  if(mode==="play"&&!room&&e.code==="KeyE"&&!e.repeat)interactHub();
+  if(e.code==="KeyR"&&!e.repeat){
+    if(room)settleRun(false);
+    start(0,true);
+    return
+  }
+  if(mode!=="play"&&e.target.tagName==="BUTTON"&&!movement.includes(e.code))return;
+  if(e.code==="Space"||movement.includes(e.code)){
+    e.preventDefault();
+    if(movement.includes(e.code))keys.add(e.code);
+    else if(mode==="play"&&!e.repeat)press("space");
+  }
+});
+window.addEventListener("keyup",e=>{
+  keys.delete(e.code);
+  if(e.code==="Space")release("space")
+});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+canvas.addEventListener("pointerdown",e=>{
+  if(e.button===2)dash();
+  if(e.button===0&&mode==="play"){
+    canvas.setPointerCapture(e.pointerId);
+    press("mouse")
+  }
+});
+function checkMouseRelease(e){
+  if(triggers.has("mouse")&&(e.buttons&1)===0)release("mouse");
+}
+window.addEventListener("pointerup",checkMouseRelease);
+window.addEventListener("pointermove",checkMouseRelease);
+canvas.addEventListener("lostpointercapture",()=>release("mouse"));
+window.addEventListener("pointercancel",()=>release("mouse"));
+window.addEventListener("blur",clearInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInput()});
+el("retry").onclick=()=>start(0,true);
+window.debug={demo(){rainDemo()},state(){
+  const boss=enemies.find(e=>e.type==="boss");
+  return {room,doorOpen,pickups:pickups.length,wave:Math.min(wave+1,roomData(room).waves.length),bossHp:boss?.hp??null,bossState:boss?.phase??null};
+},goRoom(n){if(Number.isInteger(n)&&n>=0&&n<=floor.cells.length)enterRoom(n,true)},newFloor(seed,biome){start(0,false,seed,biome);return floor}};

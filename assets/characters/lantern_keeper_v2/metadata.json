@@ -1,0 +1,85 @@
+{
+  "character": {
+    "id": "den",
+    "displayName": "Người Gác Đèn (Lantern Keeper)",
+    "version": "v2",
+    "status": "benchmark_pending_visual_approval",
+    "scope": "lantern_keeper_only",
+    "v1Preserved": true,
+    "v1Toggle": "?den_v1=1 or debug3d.setDenVersion('v1')"
+  },
+  "existingGameInspection": {
+    "engine": "Three.js HD-2D hybrid renderer (js/three-view.js)",
+    "internalBuffer": "Pixel-locked framebuffer (pixelSize = round(min(cw/480, ch/320)); 640x360 at 1280x720 scaled 2x pixelated)",
+    "camera": {
+      "fovDegrees": 28,
+      "elevationPitchDegrees": 53.6,
+      "defaultGameplayZoom": 0.72,
+      "spriteTiltRadians": -0.34
+    },
+    "v1Implementation": {
+      "inGameModel": "sculptHero('den') procedural 40x40x28 voxel doll (preserved untouched)",
+      "legacy2DSprites": "assets/pixel/v4/hero7_den_{down,side,up}_{a,b}.png (preserved untouched)",
+      "worldHeightUnits": 76
+    },
+    "v2Implementation": {
+      "renderingMethod": "Camera-tilted HD-2D pixel-art sprite plane (PlaneGeometry 62x82, SPR_TILT = -0.34) with NearestFilter, customDepthMaterial for crisp alpha-tested cast shadows, existing contact shadow, alpha-tested occlusion ghost & dash trail",
+      "worldScale": { "width": 62, "height": 82, "footAnchorOffsetPx": 3.5 },
+      "collisionFootprint": "Unchanged (exact same gameplay hitbox & movement speed)"
+    }
+  },
+  "resolutionEvaluation": {
+    "candidates": ["48x64", "64x80", "64x96"],
+    "selected": "48x64",
+    "rationale": "At 1280x720 (640x360 internal pixel buffer, default zoom 0.72), the hero occupies ~46-56 internal pixels vertically. 48x64 renders near 1:1 texel density with existing Royal Castle tiles, carpets, candelabras, and Snowy Island rocks/trees without sub-pixel shimmer, while providing ample resolution for expressive anime-style eyes, layered silver-lavender hair locks, crimson bow ribbon, gold dress embroidery, leather belt, white underskirt, brown boots, and ornate golden lantern. 64x80 and 64x96 are finer than surrounding world textures at default gameplay zoom."
+  },
+  "proportionsAndIdentity": {
+    "headToBodyRatio": "~2.9 heads (head ~14px, torso ~13px, layered skirt ~14px, legs/boots ~12px inside 48x64 frame)",
+    "preservedElements": [
+      "Silver-lavender hair with layered locks & long ponytail",
+      "Vibrant crimson bow ribbon",
+      "Navy blue fantasy dress with gold embroidery & visible fabric folds",
+      "White ruffled underskirt",
+      "Brown leather belt with gold buckle & brown leather boots",
+      "Ornate golden handheld lantern with warm emissive core",
+      "Golden fireflies (existing gameplay orbit & launch mechanics preserved)"
+    ]
+  },
+  "lightingIntegration": {
+    "royalCastle": "Maintains rich navy, gold, silver-lavender, and crimson readability against dark blue stone floors, red carpets, and warm golden candlelight via selective emissive floor (0.44 * diffuseColor.rgb).",
+    "snowyIsland": "Prevents white lighting hotspots on bright snow via shader luminance clamp (outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.12)) while preserving cool ambient tint and dark shadow grounding.",
+    "fireflyReadability": "Orbit firefly additive halo gently trimmed (1.25x / 0.34 opacity for V2) so golden fireflies illuminate cleanly without obscuring the character silhouette."
+  },
+  "spriteSheets": {
+    "frameWidth": 48,
+    "frameHeight": 64,
+    "footAnchor": { "x": 24, "y": 60 },
+    "filtering": "NearestFilter (no mipmaps, crisp pixel edges, clean alpha transparency)",
+    "directions": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+    "animations": {
+      "idle": {
+        "file": "sprites/lantern_keeper_v2_idle.png",
+        "sheetSize": { "width": 192, "height": 512 },
+        "columns": 4,
+        "rows": 8,
+        "fps": 4.5,
+        "secondaryMotion": ["breathing bob", "subtle ponytail sway", "ribbon flutter", "gentle lantern glow pulse"]
+      },
+      "walk": {
+        "file": "sprites/lantern_keeper_v2_walk.png",
+        "sheetSize": { "width": 288, "height": 512 },
+        "columns": 6,
+        "rows": 8,
+        "fps": 10.0,
+        "secondaryMotion": ["6-frame stride cycle", "ponytail swing", "crimson ribbon bounce", "layered dress sway", "ornate golden lantern swing"]
+      }
+    }
+  },
+  "validationAssets": {
+    "environmentsComparison": "previews/v1_vs_v2_environments.png",
+    "directionsComparison": "previews/v1_vs_v2_directions.png",
+    "enlargedNearestPreview": "previews/enlarged_nearest_v2.png",
+    "rawCapturesV1": "validation/v1/",
+    "rawCapturesV2": "validation/v2/"
+  }
+}

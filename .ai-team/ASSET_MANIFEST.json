@@ -1,0 +1,67 @@
+{
+  "frame": [
+    48,
+    64
+  ],
+  "grid": [
+    4,
+    11
+  ],
+  "assets": [
+    {
+      "id": "den",
+      "sheet": "assets/pixel/v5/roster_den.png",
+      "sha256": "35f366448d473f19e0f40281409789b84d4ff87c22618f39338d3bcc8bd79cdf"
+    },
+    {
+      "id": "suong",
+      "sheet": "assets/pixel/v5/roster_suong.png",
+      "sha256": "a726cbaefae3faf94f6c1b0c94b2ba01708e923c9a956e4cd0afc02154e0b202"
+    },
+    {
+      "id": "gio",
+      "sheet": "assets/pixel/v5/roster_gio.png",
+      "sha256": "935204f2a87c6ba9a5d57366e3369069b973a284c9bb36d2ba182372c86bd1b8"
+    },
+    {
+      "id": "lua",
+      "sheet": "assets/pixel/v5/roster_lua.png",
+      "sha256": "203add106c6aadce0db9e480a543cf7ba666adfd1a30b725385c0e3c36afa94e"
+    },
+    {
+      "id": "kysu",
+      "sheet": "assets/pixel/v5/roster_kysu.png",
+      "sha256": "0438f00040bd7a4d41279ec26a699aa59d1930de72edfddd82fc4e20bc082c79"
+    },
+    {
+      "id": "ninja",
+      "sheet": "assets/pixel/v5/roster_ninja.png",
+      "sha256": "0a6eff55a243bf33d0ca3662ae82acf3bf90652482fc2ae085d030528f0788b9"
+    },
+    {
+      "id": "cung",
+      "sheet": "assets/pixel/v5/roster_cung.png",
+      "sha256": "aec6bb4b5f0086ee1af96df94ecad5e7b942f272a4dc841d49b2a61e1026285c"
+    },
+    {
+      "id": "hon",
+      "sheet": "assets/pixel/v5/roster_hon.png",
+      "sha256": "21c9cbb704deb556405c7a93e9eb66bbc813f7a3ac523bc094e4da8eba43a685"
+    },
+    {
+      "id": "kim",
+      "sheet": "assets/pixel/v5/roster_kim.png",
+      "sha256": "fb3cc842d8aa11dfe105055780d86dc2153846afbff1d3e8928559916b936aa0"
+    },
+    {
+      "id": "nguyet",
+      "sheet": "assets/pixel/v5/roster_nguyet.png",
+      "sha256": "da089bdee2a22db106abbe96059759c7be1997c84ecac822c04cd36a36e12052"
+    },
+    {
+      "id": "mech",
+      "sheet": "assets/pixel/v5/roster_mech.png",
+      "sha256": "fc908dbf1049848a4d7ce123cfcea583d76f136f9c4648e3ab8adc74e8efe76f"
+    }
+  ]
+}

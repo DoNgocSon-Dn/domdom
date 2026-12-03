@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Hầm Đom Đóm</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070a10;color:#edf2e8;font:14px "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}body{display:grid;place-items:center}main{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+header,#hint,#full{position:absolute;background:linear-gradient(180deg,rgba(14,22,30,.92),rgba(9,15,22,.90));color:#f2f0e4;border:1px solid rgba(212,175,106,.34);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,210,.08)}header{top:10px;left:10px;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:clamp(11px,1.15vw,13px);letter-spacing:.01em;pointer-events:none}#hp{color:#ff8a7a;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.7)}#hint{bottom:10px;left:10px;margin:0;padding:6px 12px;font-size:12px;color:#d6dece;pointer-events:none}#full{top:10px;right:10px;z-index:2;padding:6px 10px;line-height:1}
+#intro,#cover{position:absolute;inset:0;background:#071414ca;display:grid;place-content:center;text-align:center;padding:16px}#cover[hidden],#intro[hidden]{display:none}h2{margin:0;font-size:clamp(22px,4vw,38px)}button{border:0;border-radius:6px;padding:10px;background:#d8ee93;color:#14251a;cursor:pointer;font:inherit}button:focus-visible{outline:2px solid white}
+#hero-prompt{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:8px;border:1px solid rgba(226,192,118,.55);color:#fff6d6;font-weight:600;letter-spacing:.02em;background:linear-gradient(180deg,rgba(18,28,38,.94),rgba(10,17,24,.94));box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none}
+#vitals{display:grid;gap:2px;min-width:4.5em}#mana{width:100%;height:.55em;accent-color:#4ba3ff}#season-banner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;margin:0;padding:.7em 1.2em;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;background:rgba(10,18,26,.94);border:1px solid rgba(212,175,106,.45);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}header{max-width:calc(100% - 60px);flex-wrap:wrap}#season:not(:empty){flex-basis:100%}
+#map-panel{position:absolute;right:10px;top:48px;width:clamp(88px,14vw,140px);margin:0;padding:5px;background:rgba(12,19,26,.92);border:1px solid rgba(212,175,106,.32);text-align:center;pointer-events:none;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45)}#map-panel canvas{height:auto;image-rendering:pixelated}header{max-width:calc(100% - clamp(110px,16vw,166px))}
+/* Menu chính: đêm sâu, đom đóm bay lơ lửng, tiêu đề phát sáng. */
+#intro{z-index:3;background:radial-gradient(ellipse at 50% 60%,#1d3b2acc,#060d10f2 70%),#04080a;overflow:hidden}
+#intro::before,#intro::after{content:"";position:absolute;inset:-20%;pointer-events:none;background-image:radial-gradient(6px 6px at 12% 30%,#eaff9a,transparent),radial-gradient(4px 4px at 28% 72%,#d8f27a,transparent),radial-gradient(6px 6px at 44% 18%,#fff2a0,transparent),radial-gradient(4px 4px at 61% 64%,#eaff9a,transparent),radial-gradient(6px 6px at 77% 36%,#d8f27a,transparent),radial-gradient(4px 4px at 88% 80%,#fff2a0,transparent),radial-gradient(4px 4px at 6% 88%,#eaff9a,transparent),radial-gradient(6px 6px at 52% 92%,#d8f27a,transparent);filter:drop-shadow(0 0 6px #e8ff9a) drop-shadow(0 0 14px #d8f27a);animation:dom-bay 18s linear infinite}
+#intro::after{transform:scale(1.4) rotate(40deg);opacity:.6;animation-duration:27s;animation-direction:reverse}
+@keyframes dom-bay{0%{translate:0 0;opacity:.5}25%{opacity:1}50%{translate:3% -6%;opacity:.6}75%{opacity:1}100%{translate:0 0;opacity:.5}}
+.menu-card{position:relative;z-index:1;width:min(92vw,400px);padding:34px 30px 26px;border:1px solid #e8ff9a40;border-radius:18px;background:linear-gradient(180deg,#10241fe6,#08131ae6);box-shadow:0 0 0 1px #0008,0 20px 60px #000a,inset 0 1px 0 #ffffff14}
+.menu-card [hidden]{display:none!important}
+.menu-card h2{font:800 clamp(28px,4.4vw,42px)/1.15 "Palatino Linotype","Book Antiqua","Segoe UI",serif;white-space:nowrap;letter-spacing:.02em;margin-bottom:26px;background:linear-gradient(180deg,#fffbd6,#d8f27a 60%,#8fbf4a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #d8f27a88);animation:tieu-de 3.2s ease-in-out infinite}
+@keyframes tieu-de{50%{filter:drop-shadow(0 0 22px #e8ff9acc)}}
+.menu-card button{display:block;width:100%;margin:10px 0;padding:13px;border-radius:999px;font-size:16px;font-weight:700;letter-spacing:.04em;background:linear-gradient(180deg,#eefcb0,#bfe06a);color:#13230f;box-shadow:0 4px 0 #6f8f2a,0 8px 22px #b8e05a33;transition:transform .12s,box-shadow .12s}
+.menu-card button:hover,.menu-card button:focus-visible{background:linear-gradient(180deg,#fbffd8,#d4f07c);transform:translateY(-2px);box-shadow:0 6px 0 #6f8f2a,0 10px 30px #e8ff9a66}
+.menu-card button:active{transform:translateY(2px);box-shadow:0 2px 0 #6f8f2a}
+.menu-card #online{background:linear-gradient(180deg,#b9d4ff,#7fa6e6);box-shadow:0 4px 0 #3b5f9a,0 8px 22px #7fa6e633}
+.menu-card #back{background:transparent;color:#cfdcbf;box-shadow:none;font-weight:600}.menu-card #back:hover,.menu-card #back:focus-visible{background:#ffffff12;box-shadow:none}
+#online-note:empty{display:none}#online-note{margin:6px 0 0;color:#cfe0ff;font-style:italic}
+.menu-card::after{content:"Gọi đàn đom đóm · quét sạch bóng đêm";display:block;margin-top:18px;font-size:12px;color:#9fb58a;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){#intro::before,#intro::after,.menu-card h2{animation:none}}
+#hub-dialog{position:absolute;z-index:3;bottom:7%;left:50%;transform:translateX(-50%);width:min(76vw,520px);padding:18px 24px;background:#132332f5;border:2px solid #bd9a59;color:#fff4d4;box-shadow:0 6px 28px #000a}#hub-dialog h2{margin:0;font: bold 20px "Palatino Linotype","Book Antiqua",serif}#hub-dialog small{color:#c5cebb}
+#hub-dialog{border-radius:16px;max-height:84dvh;overflow:auto;background:linear-gradient(#142d32,#0a1926)}#hub-actions{display:grid;gap:6px;margin:12px 0}#hub-actions button{border-radius:14px;text-align:left}#hub-actions button:disabled{opacity:.65;cursor:default}
+</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><h2 id="hub-title"></h2><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div><small>↑↓ chọn · E / Enter đồng ý · Esc đóng</small></section><p id="hint">I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><section class="menu-card"><h2 id="intro-title">Hầm Đom Đóm</h2><button id="play">Chơi</button><div id="modes" hidden><button id="offline">Chơi đơn</button><button id="online">Chơi cùng bạn (co-op)</button><p id="online-note" role="status"></p><button id="back">Quay lại</button></div></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
+<script src="js/config.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/floor.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/swarm.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/input.js"></script>
+<script src="js/lighting.js"></script>
+<script src="js/render.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/pixdata.js"></script>
+<script src="js/vendor/models.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/hero-skills.js"></script>
+<script src="js/hero-life.js"></script>
+<script src="js/main.js"></script>
+<script src="js/hd2d-textures.js"></script>
+<script src="js/hd2d-hub.js"></script>
+<script src="js/three-view.js"></script>
+</html>

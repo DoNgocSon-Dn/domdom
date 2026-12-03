@@ -1,0 +1,358 @@
+// Di chuyển, tìm đường, xử lý va chạm và đòn đánh của quái, trùm.
+"use strict";
+
+function move(a,dx,dy,r){
+  for(const [axis,delta] of [["x",dx],["y",dy]]){
+    const horizontal=axis==="x", max=horizontal?C.width:C.height;
+    let lo=C.wall+r,hi=max-C.wall-r;
+    if(!horizontal&&a.type==="boss")lo=C.realism.bossTop;
+    if(a===p&&doorOpen){
+      const gap=C.door.width/2-r;
+      const across=horizontal?a.y:a.x,span=horizontal?C.height:C.width;
+      if(Math.abs(across-span/2)<=gap){
+        if(doorTarget(room,horizontal?"w":"n")!==null)lo=0;
+        if(doorTarget(room,horizontal?"e":"s")!==null)hi=max;
+      }
+      if(across<C.wall+r||across>span-C.wall-r){lo=max/2-gap;hi=max/2+gap}
+    }
+    let v=clamp(a[axis]+delta,lo,hi);
+    for(const [x,y,w,h] of roomData(room).pillars){
+      const lo=(horizontal?x:y)-r,hi=(horizontal?x+w:y+h)+r;
+      const across=horizontal?a.y:a.x;
+      if(across<=(horizontal?y:x)-r||across>=(horizontal?y+h:x+w)+r)continue;
+      if(delta>0&&a[axis]<hi&&v>lo)v=lo;
+      if(delta<0&&a[axis]>lo&&v<hi)v=hi;
+    }
+    a[axis]=v;
+  }
+}
+
+function buildPaths(){
+  groundPaths=pathGraph(C.enemyRadius);
+  golemPaths=pathGraph(C.golem.radius);
+}
+
+function pathGraph(radius){
+  const boxes=roomData(room).pillars.map(([x,y,w,h])=>[x-radius,y-radius,x+w+radius,y+h+radius]);
+  const corners=boxes.flatMap(([l,t,r,b])=>[[l-1,t-1],[r+1,t-1],[r+1,b+1],[l-1,b+1]].map(([x,y])=>({x,y})));
+  const paths=corners.map(a=>corners.map(b=>clearPath(a,b,boxes)?dist(a,b):Infinity));
+  for(let k=0;k<corners.length;k++)for(let i=0;i<corners.length;i++)for(let j=0;j<corners.length;j++)
+    paths[i][j]=Math.min(paths[i][j],paths[i][k]+paths[k][j]);
+  return {boxes,corners,paths};
+}
+
+function clearPath(a,b,obstacles){
+  return !obstacles.some(([l,t,r,bt])=>{
+    let enter=0,leave=1;
+    for(const [v,d,lo,hi] of [[a.x,b.x-a.x,l,r],[a.y,b.y-a.y,t,bt]]){
+      if(!d){
+        if(v<=lo||v>=hi)return false;
+        continue
+      }
+      const v1=(lo-v)/d,v2=(hi-v)/d;
+      enter=Math.max(enter,Math.min(v1,v2));
+      leave=Math.min(leave,Math.max(v1,v2));
+    }
+    return enter<leave;
+  });
+}
+
+function waypoint(e){
+  const {boxes:obstacles,corners:nodes,paths:costs}=e.type==="golem"?golemPaths:groundPaths;
+  let target=p;
+  // Khi người chơi áp cột, nhắm tới điểm gần nhất mà tâm quái có thể tới.
+  for(const [l,t,r,b] of obstacles){
+    if(p.x<=l||p.x>=r||p.y<=t||p.y>=b)continue;
+    const gap=Math.min(p.x-l,r-p.x,p.y-t,b-p.y);
+    target={x:p.x,y:p.y};
+    if(gap===p.x-l)target.x=l;else if(gap===r-p.x)target.x=r;
+    else if(gap===p.y-t)target.y=t;else target.y=b;
+    break;
+  }
+  if(clearPath(e,target,obstacles))return target;
+  let best=Infinity,goal=target;
+  nodes.forEach((a,i)=>{if(dist(e,a)>1e-6&&clearPath(e,a,obstacles))nodes.forEach((b,j)=>{
+    const cost=dist(e,a)+costs[i][j]+dist(b,target);
+    if(cost<best&&clearPath(b,target,obstacles)){
+        best=cost;
+        goal=a
+      }
+  })});
+  return goal;
+}
+
+function damageEnemy(e,damage){
+  if(e.hp<=0)return;
+  e.hp-=damage=moonDamage(damage);
+  if(e.hp<=0&&e.hazard)hazards=hazards.filter(h=>h!==e.hazard);
+  if(e.hp<=0&&e.type!=="boss")coinDrops.push({x:e.x,y:e.y,value:1});
+  if(e.hp<=0)manaOrbs.push({type:"mana",x:e.x,y:e.y,value:e.type==="golem"||e.type==="boss"?C.mana.big:C.mana.orb});
+  if(e.hp<=0&&C.seasons[roomBiome(room)]?.buff.extraOrb)manaOrbs.push({type:"mana",x:e.x+3,y:e.y,value:C.mana.orb});
+  if(e.hp<=0&&e.type==="boss"&&cellOf(room)?.type==="boss"){
+    earnCoins(45); // Phòng trùm cũng nhận 5 xu dọn phòng.
+    cellOf(room).cleared=doorOpen=true;
+    finish(true);
+    return;
+  }
+  e.lit=.12;
+  e.hitFrame=true;
+  e.hitAt=time;
+  if(e.type==="boss"&&!e.summoned&&e.hp<=C.boss.hp*(runNight?1.1:1)*C.boss.reinforceAt){
+    e.summoned=true;
+    const formation=C.boss.reinforcements.map(([x,y])=>dist(p,{x,y})<C.door.clearance
+      ? [x<C.width/2?820:197,y] : [x,y]);
+    enemies.push(...spawn(formation.map(([x,y],i)=>[x,y,C.biomeFoes[floor.biome][i%C.biomeFoes[floor.biome].length]]),C.warning));
+  }
+}
+
+function hurt(){
+  if(p.safe)return;
+  if(cellOf(room)?.type==="boss")bossHit=true;
+  p.safe=C.immunity;
+  p.hurtAt=time;
+  p.hitFrame=true;
+  if(--p.hp===0)finish(false);
+}
+
+function batStep(e,dt){
+  const b=C.bat;
+  if(e.phase==="dive"){
+    const step=Math.min(e.left,b.diveSpeed*e.speedScale*dt);
+    e.left-=step;
+    if(!advance(e,step,e.r)||e.left<=0){e.phase="fly";e.timer=b.period*e.periodScale}
+    return;
+  }
+  e.timer-=dt;
+  if(e.phase==="warn"){
+    if(e.timer<=0)e.phase="dive";
+    return;
+  }
+  aim(e);
+  const distance=dist(e,p);
+  if(e.timer<=0){
+    e.phase="warn";e.timer=b.warning;e.left=distance+b.overshoot;
+    return;
+  }
+  const inward=clamp((distance-b.orbit)/b.orbit,-1,1);
+  const side=Math.sin(e.timer*b.wobble+e.y*.005);
+  const speed=b.speed*e.speedScale*dt/Math.max(1,Math.hypot(inward,side));
+  move(e,(inward*e.dx-side*e.dy)*speed,(inward*e.dy+side*e.dx)*speed,e.r);
+}
+
+function golemStep(e,dt){
+  const g=C.golem;
+  e.timer=Math.max(0,e.timer-dt);
+  if(e.phase==="warn"){
+    if(!e.timer){e.phase="slam";e.timer=g.slamTime;e.slamR=0}
+  }else if(e.phase==="slam"){
+    const previous=e.slamR,d=dist(e,p);
+    e.slamR=g.slamRadius*(1-e.timer/g.slamTime);
+    if(d+C.playerRadius>=previous&&d-C.playerRadius<=e.slamR)hurt();
+    if(!e.timer){
+      e.phase=e.repeatSlam?"warn":"walk";
+      e.timer=e.repeatSlam?g.warning:g.period*e.periodScale;
+      e.repeatSlam=false;
+    }
+  }else if(!e.timer&&dist(e,p)<=g.range){
+    e.repeatSlam=e.level>=3;
+    e.phase="warn";e.timer=g.warning;e.slamR=0;
+  }else{
+    const goal=waypoint(e),d=dist(e,goal)||1;
+    const k=Math.min(g.speed*e.speedScale*dt,d)/d;
+    move(e,(goal.x-e.x)*k,(goal.y-e.y)*k,e.r);
+  }
+}
+
+function biomeEnemyStep(e,dt){
+  const c=C[e.type],cooldown=c.period*e.periodScale;
+  const beetle=e.type==="beetle",frog=e.type==="frog",spider=e.type==="spider";
+  e.timer=Math.max(0,e.timer-dt);
+  if(e.state==="warn"||e.state==="aim"){
+    if(frog)e.hazard.warn=e.timer;
+    if(e.timer)return;
+    if(frog){
+      e.hazard.active=true;
+      if(inHazard(e.hazard,p))hurt();
+      e.state="blast";e.timer=.18;
+    }else if(spider){
+      shots.push({x:e.x,y:e.y,dx:e.dx,dy:e.dy,speed:c.shotSpeed,slowOnHit:true});
+      e.state="walk";e.timer=cooldown;
+    }else{
+      e.state=beetle?"roll":"lunge";e.left=c.lunge;
+    }
+    return;
+  }
+  if(e.state==="blast"||e.state==="stun"){
+    if(e.timer)return;
+    if(frog){hazards=hazards.filter(h=>h!==e.hazard);e.hazard=null}
+    e.state="walk";e.timer=cooldown;
+    return;
+  }
+  if(e.state==="roll"||e.state==="lunge"||e.state==="hop"){
+    const speed=beetle?c.rollSpeed:frog?c.speed:c.lungeSpeed;
+    const travel=Math.min(e.left??Infinity,speed*e.speedScale*dt);
+    if(e.left!==undefined)e.left-=travel;
+    if(!advance(e,travel,e.r)||e.left===0){
+      e.state=beetle?"stun":"walk";e.timer=beetle?c.stun:frog?c.rest:cooldown;
+    }
+    return;
+  }
+  const d=dist(e,p),visible=clearPath(e,p,groundPaths.boxes);
+  if(!e.timer&&visible&&d<=c.range+(spider?20:0)){
+    aim(e);e.a=Math.atan2(e.dy,e.dx);
+    e.state=spider?"aim":"warn";e.timer=c.warning;
+    if(frog){
+      e.hazard={kind:"circle",frog:true,x:e.x,y:e.y,r:c.blastRadius,warn:c.warning,active:false};
+      hazards.push(e.hazard);
+    }
+    return;
+  }
+  if(frog&&e.timer)return;
+  const goal=waypoint(e),distance=dist(e,goal);
+  if(!distance)return;
+  e.a=Math.atan2(goal.y-e.y,goal.x-e.x);
+  e.dx=Math.cos(e.a);e.dy=Math.sin(e.a);
+  if(frog){
+    e.state="hop";e.left=Math.min(distance,c.speed*e.speedScale*c.hopTime);
+  }else{
+    const travel=Math.min(c.speed*e.speedScale*dt,distance);
+    const step=spider&&visible?clamp(d-c.range,-travel,travel):travel;
+    move(e,e.dx*step,e.dy*step,e.r);
+  }
+}
+
+function enemyStep(e,dt){
+  if(e.state&&e.type!=="slug")return biomeEnemyStep(e,dt);
+  if(e.type==="bat")return batStep(e,dt);
+  if(e.type==="golem")return golemStep(e,dt);
+  if(e.type==="slug"){
+    const s=C.slug;
+    if(e.state==="lunge"){
+      const travel=Math.min(e.left,s.lungeSpeed*e.speedScale*dt);
+      e.left-=travel;
+      if(!advance(e,travel,e.r)||!e.left){e.state="walk";e.timer=s.period*e.periodScale}
+      return;
+    }
+    e.timer-=dt;
+    if(e.state==="warn"){
+      if(e.timer<=0)e.state="lunge";
+      return;
+    }
+    if(e.timer<=0&&dist(e,p)<=s.lunge+e.r+C.playerRadius&&clearPath(e,p,groundPaths.boxes)){
+      aim(e);e.left=Math.min(s.lunge,flightLength(e,e.r));
+      e.tx=e.x+e.dx*e.left;e.ty=e.y+e.dy*e.left;
+      e.state="warn";e.timer=s.warning;
+      return;
+    }
+  }
+  const goal=waypoint(e),d=dist(e,goal)||1;
+  let speed=C.enemySpeed;
+  if(e.type==="shooter"){
+    const s=C.shooter;
+    speed=s.speed*(!groundPaths.corners.includes(goal)?Math.sign(dist(e,p)-s.distance):1);
+    e.timer-=dt;
+    if(!e.lock&&e.timer<=s.warning){
+      aim(e);e.lock={x:p.x,y:p.y,a:Math.atan2(e.dy,e.dx)};
+      e.phase="warn";e.timer=s.warning;
+    }
+    if(e.phase==="warn"){
+      if(e.timer>0)return;
+      e.phase="burst";e.left=s.burst;e.gap=0;
+      e.timer=s.period*e.periodScale;
+    }
+    if(e.left>0&&(e.gap-=dt)<=0){
+      for(const offset of e.level>=3?[-.24,0,.24]:[0]){
+        const a=e.lock.a+offset;
+        shots.push({x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a)});
+      }
+      e.left--;e.gap=s.burstGap;
+      if(!e.left){e.phase="orbit";e.lock=null}
+      return;
+    }
+  }
+  const k=Math.min(speed*e.speedScale*dt,d)/d;
+  move(e,(goal.x-e.x)*k,(goal.y-e.y)*k,e.r);
+}
+
+function bossHazard(e){
+  const base={x:e.x,y:e.y,a:Math.atan2(e.dy,e.dx),r:0,w:0,len:0,warn:.8,active:false};
+  switch(e.bossKind){
+    case "scarecrow": return {...base,kind:"cone",r:160,w:Math.PI/2};
+    case "walrus": return {...base,kind:"line",w:30,len:300};
+    case "mothqueen": return {...base,kind:"circle",r:e.r,warn:.9};
+    case "toad": return {...base,kind:"circle",x:p.x,y:p.y,r:50,warn:.9};
+  }
+}
+
+function inHazard(h,target){
+  const x=target.x-h.x,y=target.y-h.y;
+  if(h.kind==="circle")return Math.hypot(x,y)<=h.r;
+  const along=x*Math.cos(h.a)+y*Math.sin(h.a),side=y*Math.cos(h.a)-x*Math.sin(h.a);
+  if(h.kind==="line")return along>=0&&along<=h.len&&Math.abs(side)<=h.w/2;
+  return Math.hypot(x,y)<=h.r&&Math.abs(Math.atan2(side,along))<=h.w/2;
+}
+
+function specialStep(e,dt){
+  for(let i=hazards.length-1;i>=0;i--){
+    const h=hazards[i];
+    if(h.frog)continue;
+    if(h.active){
+      h.life-=dt;
+      if(h.life<=0)hazards.splice(i,1);
+      continue;
+    }
+    h.warn=Math.max(0,h.warn-dt);
+    if(h.warn>0)continue;
+    h.active=true;h.life=.18;
+    if(e.bossKind==="mothqueen"){
+      for(let j=0;j<8;j++){
+        const a=h.a+j*tau/8;
+        shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),speed:90});
+      }
+    }else if(inHazard(h,p))hurt();
+  }
+  if(e.bubbles>0&&(e.timer-=dt)<=0){
+    hazards.push(bossHazard(e));e.bubbles--;e.timer+=.3;
+  }
+  if(!hazards.some(h=>!h.frog)){e.phase="stun";e.timer=C.boss.stun}
+}
+
+function bossStep(e,dt){
+  const b=C.boss;
+  if(e.phase==="special")return specialStep(e,dt);
+  if(e.phase==="dash"){
+    const remaining=flightLength(e,e.r);
+    if(b.dash*dt<remaining){
+      e.x+=e.dx*b.dash*dt;
+      e.y+=e.dy*b.dash*dt;
+    }else{
+      // Tính khoảng lùi từ vị trí trước va chạm để tránh sai số ngay sát mặt cột.
+      const behind=flightLength({...e,dx:-e.dx,dy:-e.dy},e.r);
+      const travel=remaining-Math.min(b.rebound,remaining+behind);
+      e.x+=e.dx*travel;
+      e.y+=e.dy*travel;
+      e.phase="stun";
+      e.timer=b.stun;
+    }
+    return;
+  }
+  e.timer-=dt*(e.phase==="orbit"&&e.hp<b.hp*(runNight?1.1:1)/2?1.25:1);
+  if(e.phase==="orbit"){
+    aim(e);
+    move(e,-e.dy*b.speed*dt,e.dx*b.speed*dt,e.r);
+    if(e.timer<=0){
+      aim(e);
+      if(e.nextSpecial){
+        e.phase="special";hazards.push(bossHazard(e));
+        e.bubbles=e.bossKind==="toad"?2:0;e.timer=.3;
+      }else{e.phase="warn";e.timer=b.warning}
+      e.nextSpecial=!e.nextSpecial;
+    }
+  }else if(e.timer<=0){
+    if(e.phase==="warn")e.phase="dash";
+    else {
+      e.phase="orbit";
+      e.timer=b.period
+    }
+  }
+}

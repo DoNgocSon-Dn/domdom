@@ -1,0 +1,8 @@
+Game "Hầm Đom Đóm" (thư mục này). Mô phỏng: js/main.js, js/flow.js, js/input.js, js/state.js, js/config.js, js/enemies.js. KHÔNG sửa js/three-view.js (Claude làm phần hình).
+Thêm CHIÊU RIÊNG cho mỗi anh hùng, bấm phím Q (chỉ khi mode==="play" và room>0 hoặc cả sảnh cũng được để thử). Thông số để trong C.heroes[i].skill.
+1. den "Đèn Bừng Sáng": làm choáng mọi quái trong bán kính 140px trong 1.2 giây (quái choáng đứng yên, không bắn, không lao; trùm cũng bị nhưng chỉ 0.6s). Hồi chiêu 8s.
+2. suong "Vòng Băng": gây 1 sát thương và làm chậm 60% mọi quái trong 160px trong 3s. Hồi chiêu 9s.
+3. gio "Lốc Gió": lướt 180px theo hướng đang đi (hoặc hướng nhìn), bất tử khi lướt, gây 2 sát thương cho quái nằm trên đường lướt (mỗi con trúng 1 lần). Hồi chiêu 6s. Không xuyên tường/trụ.
+Cho phần hình đọc được: biến toàn cục skillCd (giây còn lại), skillMax, và mảng skillFx gồm {kind:"flash"|"ice"|"wind",x,y,x2,y2,r,at:time} (đẩy vào khi dùng chiêu, giữ ~1s rồi xóa). Mỗi quái có e.stun (giây) và e.slow (giây) nếu bị dính.
+HUD: thêm ô nhỏ hiện tên chiêu + thời gian hồi (DOM, như hero-name). Câu hướng dẫn thêm "Q: chiêu".
+Cập nhật kiem-tra-m2.cjs: kiểm tra mỗi chiêu có tác dụng (choáng, chậm+trừ máu, lướt gây 2 sát thương và không xuyên trụ) và hồi chiêu đúng. node --check mọi file, chạy node kiem-tra-m2.cjs phải qua. Viết tóm tắt tiếng Việt ngắn.

@@ -1,0 +1,19 @@
+[      90ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[   10881ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[  167338ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[  690625ms] TypeError: Cannot read properties of undefined (reading 'length')
+    at render (http://127.0.0.1:8765/game.js:296:94)
+    at frame (http://127.0.0.1:8765/game.js:347:3)
+[  698028ms] TypeError: Cannot read properties of undefined (reading 'length')
+    at render (http://127.0.0.1:8765/game.js:296:94)
+    at frame (http://127.0.0.1:8765/game.js:347:3)
+[  698776ms] TypeError: Cannot read properties of undefined (reading 'length')
+    at render (http://127.0.0.1:8765/game.js:296:94)
+    at frame (http://127.0.0.1:8765/game.js:347:3)
+[  698970ms] TypeError: Cannot read properties of undefined (reading 'length')
+    at render (http://127.0.0.1:8765/game.js:296:94)
+    at frame (http://127.0.0.1:8765/game.js:347:3)
+[ 1012515ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[ 1381390ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[ 2218615ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[ 3578540ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
