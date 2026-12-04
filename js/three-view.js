@@ -6,7 +6,7 @@ window.view3d=false;
 if(!window.THREE||!window.PIX)return;
 const T=THREE,W=C.width,H=C.height,V=C.view3d,S=3;
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"})}catch{return}
+try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"})}catch{return}
 window.view3d=true;
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -15,22 +15,22 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 const maxAniso=renderer.capabilities.getMaxAnisotropy?Math.min(8,renderer.capabilities.getMaxAnisotropy()):1;
 const gl=renderer.domElement;
-gl.style.cssText="position:absolute;left:0;top:0;display:block;image-rendering:pixelated";
+gl.style.cssText="position:absolute;left:0;top:0;display:block";
 canvas.parentNode.insertBefore(gl,canvas);
 canvas.style.position="relative";
 const vignette=document.createElement("div");
 vignette.style.cssText="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 56%,rgba(8,10,18,.34) 100%)";
 canvas.parentNode.insertBefore(vignette,canvas);
 let hudW=W,hudH=H,hudDpr=1;
-// HD-2D telephoto-leaning FOV (28°) eliminates perspective splay on pillars, bookshelves & walls while preserving 3D parallax.
-const HD_FOV=28,CAM_DIST_SCALE=Math.tan(V.fov*Math.PI/360)/Math.tan(HD_FOV*Math.PI/360);
+// HD-2D 32° FOV with crisp retro pixel grid (480x320 base) so voxels and pixel art share one unified texel density.
+const HD_FOV=32,CAM_DIST_SCALE=Math.tan(V.fov*Math.PI/360)/Math.tan(HD_FOV*Math.PI/360);
 const CAM_H=V.camHeight*CAM_DIST_SCALE,CAM_B=V.camBack*CAM_DIST_SCALE;
 function resize(){
   const box=gl.parentNode,cw=box.clientWidth||W,ch=box.clientHeight||H,a=cw/ch;
-  const pixelSize=Math.max(1,Math.round(Math.min(cw/480,ch/320)));
-  renderer.setPixelRatio(1/pixelSize);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  renderer.setPixelRatio(dpr);
   renderer.setSize(cw,ch,false);gl.style.width=cw+"px";gl.style.height=ch+"px";
-  hudW=cw;hudH=ch;hudDpr=Math.min(window.devicePixelRatio||1,2);
+  hudW=cw;hudH=ch;hudDpr=dpr;
   canvas.width=Math.round(cw*hudDpr);canvas.height=Math.round(ch*hudDpr);
   camera.aspect=a;
   camera.fov=a<W/H?2*Math.atan(Math.tan(HD_FOV*Math.PI/360)*W/H/a)*180/Math.PI:HD_FOV;
@@ -54,6 +54,25 @@ addEventListener("resize",resize);
 
 const img={};
 let ready=false;
+if(window.createHubAssets){
+  const ha=window.createHubAssets();
+  img.hall_stone_new=ha.hall_stone;
+  img.forge_floor_new=ha.forge_floor;
+  img.forge_rune_new=ha.forge_rune;
+  img.forge_glass_new=ha.forge_glass;
+  img.forge_brick_new=ha.forge_brick;
+  img.lib_rug_rune=ha.lib_rug_rune;
+  img.lib_rug_crown=ha.lib_rug_crown;
+  img.gate_floor_new=ha.gate_floor;
+  img.portal_vortex_new=ha.portal_vortex;
+  img.ritual_floor_new=ha.ritual_floor;
+  img.moon_window_new=ha.moon_window;
+  img.hall_carpet_new=ha.hall_carpet;
+  img.hall_mosaic_new=ha.hall_mosaic;
+  img.hall_banner_new=ha.hall_banner;
+  img.hall_glass_new=ha.hall_glass;
+  img.hall_throne_new=ha.hall_throne;
+}
 Promise.all(Object.entries(PIX).map(([n,src])=>new Promise(done=>{
   const i=new Image();i.onload=()=>{img[n]=i;done()};i.onerror=done;i.src=src;
 }))).then(build);
@@ -1042,7 +1061,12 @@ const heroColors={
   hon:["#969bc9","#545080","#9ae2de","#b4adc9"],
   kim:["#a87d46","#64804b","#e8bd63","#e5d2ab"],
   nguyet:["#533444","#873a53","#f5beb5","#d3a166"],
-  mech:["#415e68","#a85e43","#7de3d9","#95a2ab"]
+  mech:["#415e68","#a85e43","#7de3d9","#95a2ab"],
+  smith:["#4a3222","#8f3328","#ffb85c","#5c3d28"],
+  librarian:["#b9c1d6","#244963","#8fe6ff","#d4a652"],
+  quest:["#d4a652","#8c1f36","#f0cc75","#9ca8b5"],
+  gardener:["#754829","#397845","#9cff8a","#d9b35f"],
+  walker:["#3f2b4d","#583470","#ffd275","#c99b49"]
 };
 
 function sculptHero(id){
@@ -1066,7 +1090,7 @@ function sculptHero(id){
     for(let n=0;n<=steps;n++)put(...a.map((v,i)=>Math.round(v+(b[i]-v)*n/steps)),c);
   }
   function finish(joint,x,y,z){
-    for(const [op,a,b,c,d,e,f,color] of window.heroSculpts[id][joint]){
+    for(const [op,a,b,c,d,e,f,color] of window.heroSculpts?.[id]?.[joint]||[]){
       if(op==="ell")round(a,b,c,d,e,f,color);
       else if(op==="box")box(a,b,c,d,e,f,color);
       else rod([a,b,c],[d,e,f],color);
@@ -1136,6 +1160,20 @@ function sculptHero(id){
       for(const x of [-5,0,5])rod([x,29,4],[x,32,4],trim);
       put(0,29,5,"#ef6376");
     }else if(id==="hon")round(-5,27,-2,3,3,3,trim);
+    else if(id==="smith"){
+      round(0,19,5,5,2,3,hair);box(-4,17,5,9,2,2,hair);
+    }else if(id==="librarian"){
+      round(0,28,-1,9,4,7,cloth);
+      for(const x of [-4,1]){box(x,21,7,3,3,1,brass);put(x+1,22,7,accent)}
+      box(-1,22,7,2,1,1,brass);
+    }else if(id==="quest"){
+      round(0,27,0,9,5,7,trim);box(-6,25,5,13,2,2,ink);
+      round(0,32,-1,2,3,5,cloth);box(-1,26,6,3,3,1,brass);
+    }else if(id==="gardener"){
+      round(0,28,0,12,1,10,trim);round(0,30,0,7,3,6,trim);round(0,29,0,8,1,7,cloth);
+    }else if(id==="walker"){
+      round(0,28,-1,9,3,7,cloth);rod([4,29,0],[8,34,-2],accent);
+    }
     if(id==="den"||id==="gio"||id==="hon"||id==="nguyet"){
       const streak=id==="den"?"#e3cced":id==="gio"?"#527c82":id==="hon"?"#c3c6df":"#805365";
       rod([-5,28,4],[-3,30,2],streak);rod([-3,30,2],[1,30,-2],streak);
@@ -1169,6 +1207,16 @@ function sculptHero(id){
         for(let i=0;i<length;i++)box(x-1-Math.floor(i/4),12+i,4,2,1,1,id==="nguyet"?accent:trim);
       }else if(id==="kysu"||robot){
         box(x-2,8,3,2,8,2,trim);box(x-3,16,3,1,2,2,trim);box(x,16,3,1,2,2,trim);
+      }else if(id==="smith"){
+        box(x-2,6,3,2,12,2,leather);box(x-4,17,2,6,4,4,"#8a96a3");
+      }else if(id==="librarian"){
+        box(x-4,9,3,6,6,3,leather);box(x-3,10,5,4,4,1,accent);
+      }else if(id==="quest"){
+        box(x-2,11,4,5,1,2,brass);for(let i=0;i<11;i++)box(x-1,12+i,4,2,1,1,trim);
+      }else if(id==="gardener"){
+        box(x-4,7,3,6,5,5,leather);round(x-1,12,5,3,2,3,accent);
+      }else if(id==="walker"){
+        rod([x,11,4],[x-4,12,4],brass);round(x-4,8,4,3,3,2,brass);box(x-6,7,6,4,3,1,"#ffe492");
       }
     }
     finish(sign<0?"armR":"armL",x,17,0);
@@ -1399,6 +1447,11 @@ function flatSprite(name,scale=2,frames){
   const g=new T.Group();g.add(m);g.spr=m;g.frames=frames;return g;
 }
 function makeNpcFigure(kind){
+  if(heroColors[kind]){
+    const m=heroBody(kind);
+    m.add(makeContactShadow(16,10,.72));
+    m.npcKind=kind;m.isVoxelNpc=true;return m;
+  }
   const name="npc_"+kind+"_a",i=img[name];if(!i)return new T.Group();
   const w=i.width*SPR_SCALE,h=i.height*SPR_SCALE,geo=new T.PlaneGeometry(w,h);geo.translate(0,h/2,0);
   const map=tx(name),mat=makeSpriteMat(map),m=new T.Mesh(geo,mat);
@@ -1541,7 +1594,7 @@ function signatureVfx(ox,oz){
 
 function buildHub(){
   if(window.buildHD2DHub){
-    return window.buildHD2DHub({T,HUB,hubState,img,tx,texOf,sheet,glowSprite,contactTex,registerOccluder,makeNpcFigure,flat,scene,maxAniso});
+    return window.buildHD2DHub({T,HUB,hubState,img,tx,texOf,sheet,glowSprite,contactTex,registerOccluder,makeNpcFigure,actionPose,flat,scene,maxAniso});
   }
   const g=new T.Group();return {g,update(){}};
 }
@@ -1811,35 +1864,39 @@ render=function(){
   const mix=key=>tmpA.set(a[key]).lerp(tmpB.set(b[key]),k).clone(),num=key=>a[key]+(b[key]-a[key])*k;
   hemi.color.copy(mix("sky"));hemi.groundColor.copy(mix("ground"));hemi.intensity=num("hemi");
   sun.color.copy(mix("sun"));sun.intensity=num("sunI");
-  // Cân bằng ánh sáng HD-2D: phân tách rõ Ban ngày vườn / Ban đêm trăng xanh / Nội thất lâu đài ấm áp.
-  let hubNight=0;
+  // Chu kỳ Sáng - Tối HD-2D rõ rệt: Bình minh -> Ban ngày -> Hoàng hôn -> Ban đêm (cả Vườn và Sảnh Anh Hùng).
+  let hubNight=0,sunX=-580,sunY=520;
   if(!from&&!sliding){
-    const day=clamp(Math.cos((hubState.time01-.5)*tau)*1.4+.5,0,1);
+    const day=clamp(Math.cos((hubState.time01-.5)*tau)*1.5+.5,0,1);
+    const dusk=clamp(1-Math.abs(day-.5)*3.2,0,1); // peaks strongly at dawn & sunset
     hubNight=1-day;
     const inCastle=clamp((1135-p.y)/90,0,1);
-    // Exterior garden: warm daylight vs readable sapphire moonlight
-    const extSky=tmpA.set("#dceaff").lerp(tmpB.set("#5c7ac0"),hubNight).clone();
-    const extGround=tmpA.set("#7c9470").lerp(tmpB.set("#283959"),hubNight).clone();
-    const extSun=tmpA.set("#fff0d4").lerp(tmpB.set("#94b6f5"),hubNight).clone();
-    const extHemiI=.74+.48*day,extSunI=.66+.96*day;
-    // Interior castle: warm candlelight ambiance, subtle cool shift at night (never crushed black!)
-    const intSky=tmpA.set("#d8e0f0").lerp(tmpB.set("#7d8eb8"),hubNight*.55).clone();
-    const intGround=tmpA.set("#7d6a56").lerp(tmpB.set("#423b4a"),hubNight*.55).clone();
-    const intSun=tmpA.set("#ffe6c4").lerp(tmpB.set("#c2d0f5"),hubNight*.45).clone();
-    const intHemiI=1.02-.24*hubNight,intSunI=.94-.30*hubNight;
+    const sunAngle=(hubState.time01-.25)*Math.PI;
+    sunX=Math.cos(sunAngle)*-680;
+    sunY=220+Math.max(0,Math.sin(sunAngle))*420;
+    // Exterior garden: bright noon daylight -> amber sunset -> deep sapphire moonlight
+    const extSky=tmpA.set("#dceeff").lerp(tmpB.set("#ff9b6a"),dusk*.72).lerp(tmpB.set("#2c4178"),hubNight).clone();
+    const extGround=tmpA.set("#7d996e").lerp(tmpB.set("#7a4d3f"),dusk*.55).lerp(tmpB.set("#182542"),hubNight).clone();
+    const extSun=tmpA.set("#fff4d9").lerp(tmpB.set("#ff9848"),dusk*.8).lerp(tmpB.set("#7094e8"),hubNight).clone();
+    const extHemiI=.48+1.05*day,extSunI=.36+1.45*day;
+    // Interior castle: bright sunlit hall by day -> warm amber dusk -> cozy brightly-lit golden lantern sanctuary at night
+    const intSky=tmpA.set("#e6ecf7").lerp(tmpB.set("#f2a86e"),dusk*.55).lerp(tmpB.set("#9482a8"),hubNight*.65).clone();
+    const intGround=tmpA.set("#8f7a62").lerp(tmpB.set("#805642"),dusk*.5).lerp(tmpB.set("#78583e"),hubNight*.7).clone();
+    const intSun=tmpA.set("#fff2d6").lerp(tmpB.set("#ffa454"),dusk*.65).lerp(tmpB.set("#ffd094"),hubNight*.6).clone();
+    const intHemiI=.82+.34*day,intSunI=.54+.56*day;
     hemi.color.copy(extSky).lerp(intSky,inCastle);
     hemi.groundColor.copy(extGround).lerp(intGround,inCastle);
     hemi.intensity=extHemiI+(intHemiI-extHemiI)*inCastle;
     sun.color.copy(extSun).lerp(intSun,inCastle);
     sun.intensity=extSunI+(intSunI-extSunI)*inCastle;
-    scene.background=tmpA.set("#1c2b3d").lerp(tmpB.set("#0a1120"),hubNight).clone();
+    scene.background=tmpA.set("#284366").lerp(tmpB.set("#4a2938"),dusk*.65).lerp(tmpB.set("#070c18"),hubNight).clone();
     scene.fog.color.copy(scene.background);
-    scene.fog.density=.00018+hubNight*.00010;
+    scene.fog.density=.00014+dusk*.00008+hubNight*.00016;
   }else{
     scene.background=mix("bg");scene.fog.color.copy(scene.background);scene.fog.density=.00028;
   }
-  // Ánh sáng xiên ấm: đổ bóng mềm tự nhiên.
-  sun.position.set(ox+fx-580,520,fz-240);sun.target.position.set(ox+fx,0,fz);
+  // Ánh sáng xiên di chuyển theo mặt trời trong ngày.
+  sun.position.set(ox+fx+sunX,sunY,fz-240);sun.target.position.set(ox+fx,0,fz);
   rooms.forEach((r,n)=>{r.g.visible=n===from||n===to});
   showPassages(from,sliding?to:null);
   water.sea.visible=isIsle(from)||isIsle(to);

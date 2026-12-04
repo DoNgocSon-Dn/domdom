@@ -54,7 +54,7 @@ const HERO_LIFE={
     ["Work","Hái lá thuốc",160,1300,"Hái nhẹ tay thôi, cây cũng biết đau."],
     ["Rest","Nghỉ bên chậu cây",580,1440,"Mùi đất ẩm làm mình thấy bình yên."]]}
 };
-const MEET={castle:[[[910,620],[1010,620]],[[910,860],[1010,860]]],garden:[[[830,1760],[930,1760]],[[700,1600],[790,1600]]]};
+const MEET={castle:[[[890,480],[1030,480]],[[890,860],[1030,860]]],garden:[[[830,1760],[930,1760]],[[700,1600],[790,1600]]]};
 const SOCIAL_LINES=["Hầm có gì lạ?","Đóm bạn sáng ghê!","Tối đi tuần nhé?","Trùm đổi chiêu đó!","Ha ha!","Thật hả?"];
 const GREET={den:"Chào bạn!",suong:"Ơ… chào.",gio:"Đấu thử không?",lua:"Kính chào!",kysu:"Hế lô!",ninja:"…!",cung:"Chào nhé!",hon:"Hm.",kim:"Thử thuốc không?",nguyet:"Ngươi đến rồi."};
 const WORK_EMOTE={Work:["♪","…","Hừm"],Practice:["Hây!","Ha!","Hự!"],Rest:["z","zz","~"]};

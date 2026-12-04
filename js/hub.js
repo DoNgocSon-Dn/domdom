@@ -1,12 +1,12 @@
 "use strict";
 
 const HUB = {
-  w:1920, h:2240, spawn:[960,2100], portalSpawn:[1560,865],
+  w:1920, h:2240, spawn:[960,820], portalSpawn:[1560,865],
   solids:[], props:[], interact:[],
   zones:[
     ["armory","Xưởng cơ khí",24,24,596,495],["upgrade","Phòng nghi lễ",1300,24,596,495],
     ["library","Thư viện",24,550,596,530],["gate","Ban công · Cổng dungeon",1300,550,596,530],
-    ["hall","Đại điện",620,24,680,426],["carpet","Sảnh chính",860,450,200,630],["lamps","Hành lang đèn",620,450,680,630],
+    ["hall","Đại điện Ngai Vàng",620,24,680,426],["carpet","Sảnh Anh Hùng",820,450,280,630],["lamps","Hành lang Đèn Lồng",620,450,680,630],
     ["herbs","Nhà kính",0,1100,640,490],["pets","Vườn anh đào",1280,1100,640,490],["practice","Sân luyện kiếm",0,1720,640,520],
     ["archery","Bãi bắn cung",1060,1720,220,520],["fish","Hồ cá",1280,1720,640,520],["garden","Vườn Hoàng Gia",0,1100,1920,1140]
   ].map(([id,name,x,y,w,h])=>({id,name,x,y,w,h,area:y<1100?"castle":"garden"}))
@@ -14,6 +14,18 @@ const HUB = {
 const hubState={time01:.5,npcs:[],pet:null,herbs:[],fish:[],dummies:[]};
 let interactTarget=null,dialog=null;
 const walkRoute=[[760,1650],[760,1950],[1160,1950],[1160,1650]];
+const smithRoute=[
+  {x:388,y:262,face:-Math.PI/2,act:"hammer",dur:6},
+  {x:200,y:226,face:Math.PI,act:"tend",dur:5},
+  {x:446,y:206,face:Math.PI/2,act:"tend",dur:4.5},
+  {x:388,y:345,face:0,act:"idle",dur:4}
+];
+const librarianRoute=[
+  {x:396,y:805,face:-Math.PI/2,act:"tend",dur:6.5},
+  {x:240,y:682,face:Math.PI,act:"tend",dur:5},
+  {x:420,y:682,face:Math.PI,act:"tend",dur:4.5},
+  {x:452,y:910,face:Math.PI,act:"idle",dur:5}
+];
 function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y<z.y+z.h)?.name??(p.y<1100?"Lâu đài":"Vườn Hoàng Gia")}
 {
   const solid=(x,y,w,h,kind="wall")=>HUB.solids.push([x,y,w,h,kind]);
@@ -39,6 +51,12 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   station("pet",1560,1300,136,92,"Thăm chuồng thú");
   station("pond",1550,1980,250,128,"Câu cá");
   station("bench",1210,1665,72,24,"Nghỉ trên ghế đá");
+  station("roster",960,620,68,68,"Chọn Anh Hùng");
+  solid(666,700,56,36,"table");prop("guild_table",694,718);
+  solid(1198,700,56,36,"table");prop("guild_table",1226,718);
+  solid(848,118,24,24,"brazier");prop("brazier",860,130);
+  solid(1048,118,24,24,"brazier");prop("brazier",1060,130);
+  for(const lx of [865,1055])for(const ly of [540,700])prop("lantern_pillar",lx,ly);
   solid(161,143,78,55,"forge");solid(380,146,120,14,"rack");
   for(const x of [90,680,1235,1820])for(const y of [1190,1440,1840,2140]){
     prop("tree",x,y);solid(x-8,y-7,16,14,"trunk");
@@ -65,6 +83,23 @@ function tickHub(dt){
     if(d){n.x+=dx/d*step;n.y+=dy/d*step;n.dir=Math.atan2(dx,dy)}
     if(step===d)n.waypoint=(n.waypoint+1)%walkRoute.length;
     const t=HUB.interact.find(t=>t.id===n.id);t.x=n.x;t.y=n.y;
+  }
+  for(const [kind,route] of [["smith",smithRoute],["librarian",librarianRoute]]){
+    const npc=hubState.npcs.find(n=>n.kind===kind);
+    if(!npc)continue;
+    if(npc.talking){npc.act="idle";npc.dir=Math.atan2(p.x-npc.x,p.y-npc.y)}
+    else{
+      npc.stepIdx??=0;npc.wait??=0;
+      const goal=route[npc.stepIdx],dx=goal.x-npc.x,dy=goal.y-npc.y,d=Math.hypot(dx,dy);
+      if(d>4){
+        const step=Math.min(d,44*dt);
+        npc.x+=dx/d*step;npc.y+=dy/d*step;npc.dir=Math.atan2(dx,dy);npc.act="walk";
+      }else{
+        npc.dir=goal.face;npc.act=goal.act;npc.wait+=dt;
+        if(npc.wait>=goal.dur){npc.wait=0;npc.stepIdx=(npc.stepIdx+1)%route.length}
+      }
+      const t=HUB.interact.find(t=>t.id===npc.id);if(t){t.x=npc.x;t.y=npc.y}
+    }
   }
   tickHeroLife(dt);
   updateHeroPrompt();

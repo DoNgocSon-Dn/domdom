@@ -4,7 +4,7 @@
 "use strict";
 
 window.buildHD2DHub = function buildHD2DHub(ctx) {
-  const { T, HUB, hubState, img, tx, texOf, sheet, glowSprite, contactTex, registerOccluder, makeNpcFigure, flat, scene } = ctx;
+  const { T, HUB, hubState, img, tx, texOf, sheet, glowSprite, contactTex, registerOccluder, makeNpcFigure, actionPose, flat, scene } = ctx;
   const H = window.createHD2DTextures(T, ctx.maxAniso || 4);
   const C = H.canvases;
   const TX = H.tex;
@@ -119,10 +119,10 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
 
   // Base zones
   fillPat(C.royalFloor, 0, 0, 1920, 1100);
-  fillPat(C.workshopFloor, 24, 24, 596, 496);
+  fillPat(img.forge_floor_new || C.workshopFloor, 24, 24, 596, 496);
   fillPat(C.woodFloor, 24, 544, 596, 536);
-  fillPat(C.ritualFloor, 1300, 24, 596, 496);
-  fillPat(C.balconyFloor, 1300, 544, 596, 536);
+  fillPat(img.ritual_floor_new || C.ritualFloor, 1300, 24, 596, 496);
+  fillPat(img.gate_floor_new || C.balconyFloor, 1300, 544, 596, 536);
 
   // Garden lush grass base
   fillPat(img.garden_grass_v1, 0, 1100, 1920, 1140);
@@ -205,27 +205,54 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     }
   }
 
-  // Dark-iron maintenance floor mat under workshop robot bay
-  b.fillStyle = "rgba(32, 36, 42, 0.55)";
-  b.beginPath(); b.arc(112, 355, 62, 0, Math.PI * 2); b.fill();
-  b.strokeStyle = "rgba(197, 152, 75, 0.45)";
-  b.lineWidth = 3;
-  b.beginPath(); b.arc(112, 355, 58, 0, Math.PI * 2); b.stroke();
-
-  // Ten inset guild seals flank the runner, five on each side of the nave.
-  fillPat(img.hall_stone, 644, 28, 632, 1052);
-  b.fillStyle = "#342332";
-  b.fillRect(844, 130, 232, 956);
-  b.fillStyle = "#652d43";
-  b.fillRect(850, 132, 220, 950);
-  for (const x of [854, 1046]) {
-    fillPat(img.hall_runner, x, 132, 20, 950);
-    b.fillStyle = "#be9159";
-    b.fillRect(x - 2, 132, 2, 950);
+  // Fantasy Workshop Floor: Mossy SW Golem Bay + T-Shaped Crimson Gold Carpets + Central Golden Rune Circle
+  b.save();
+  // Subtle mossy cobblestone patches in SW corner near Golem Bay
+  for (const [mx, my, mr] of [[95, 405, 36], [148, 428, 28], [182, 396, 22], [125, 448, 24]]) {
+    b.fillStyle = "rgba(68, 108, 62, 0.34)";
+    b.beginPath(); b.arc(mx, my, mr, 0, Math.PI * 2); b.fill();
   }
+  b.fillStyle = "rgba(32, 26, 24, 0.72)";
+  b.beginPath(); b.arc(112, 355, 64, 0, Math.PI * 2); b.fill();
+  b.strokeStyle = "#c99b49"; b.lineWidth = 4;
+  b.beginPath(); b.arc(112, 355, 60, 0, Math.PI * 2); b.stroke();
+
+  // Royal Crimson-Red Velvet Carpet Runner leading ONLY from the real East Doorway (Sảnh Anh Hùng) to the Anvil Rune Circle!
+  function drawForgeRunner(x, y, w, h) {
+    b.fillStyle = "#2b0d16"; b.fillRect(x - 3, y - 3, w + 6, h + 6);
+    b.fillStyle = "#6e1628"; b.fillRect(x, y, w, h);
+    b.strokeStyle = "#d4a652"; b.lineWidth = 3; b.strokeRect(x + 4, y + 4, w - 8, h - 8);
+    b.strokeStyle = "rgba(240, 206, 125, 0.55)"; b.lineWidth = 1.5; b.strokeRect(x + 9, y + 9, w - 18, h - 18);
+  }
+  drawForgeRunner(404, 258, 212, 68);  // East runner toward Sảnh Anh Hùng doorway
+
+  // Glowing Golden Arcane Rune Circle centered under the Anvil (330, 260)
+  if (img.forge_rune_new) {
+    b.drawImage(img.forge_rune_new, 330 - 86, 260 - 86, 172, 172);
+  }
+  b.restore();
+
+  // Royal crimson carpet & Hero Sanctuary Mosaic in the Grand Hall (using new handcrafted HD-2D assets)
+  fillPat(img.hall_stone_new || img.hall_stone, 644, 28, 632, 1052);
+  if (img.hall_carpet_new) {
+    for (let y = 132; y < 1082; y += 192) {
+      b.drawImage(img.hall_carpet_new, 844, y, 232, Math.min(192, 1082 - y));
+    }
+  } else {
+    b.fillStyle = "#342332";
+    b.fillRect(844, 130, 232, 956);
+    b.fillStyle = "#652d43";
+    b.fillRect(850, 132, 220, 950);
+  }
+  // Circular Hero Sanctuary Mosaic around (960, 620)
+  if (img.hall_mosaic_new) {
+    b.drawImage(img.hall_mosaic_new, 960 - 150, 620 - 150, 300, 300);
+  }
+  // Ten guild seals arranged in a ceremonial halo around the Hero Altar
   const guilds = ["den", "lua", "suong", "hon", "gio", "ninja", "kysu", "kim", "cung", "nguyet"];
   for (let i = 0; i < guilds.length; i++) {
-    const x = i % 2 ? 1022 : 898, z = 220 + Math.floor(i / 2) * 188;
+    const a = -Math.PI / 2 + i * Math.PI * 2 / guilds.length;
+    const x = 960 + Math.cos(a) * 114, z = 620 + Math.sin(a) * 114;
     b.fillStyle = "#aa8053";
     b.fillRect(x - 15, z - 15, 30, 30);
     b.fillStyle = "#30233b";
@@ -235,7 +262,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   for (let x = 850; x < 1070; x += 8) {
     b.fillStyle = "#c6a365"; b.fillRect(x, 1082, 4, 8);
   }
-  b.drawImage(img.hall25_rug, 884, 426, 152, 152);
+  b.drawImage(img.hall25_rug, 884, 340, 152, 152);
 
   // Castle stone floor borders along room perimeters & doorway thresholds
   function drawRoomBorder(x, z, w, d, borderCol) {
@@ -249,17 +276,24 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   drawRoomBorder(1304, 28, 588, 488, "rgba(116, 86, 170, 0.38)");
   drawRoomBorder(1304, 548, 588, 528, "rgba(68, 84, 104, 0.45)");
 
-  // Cozy Library Study Rugs (breaks up wooden floor into intentional reading zones!)
-  function drawStudyRug(x, z, w, d) {
-    b.fillStyle = "rgba(14,8,4,.35)";
+  // Cozy Library Study Rugs with Royal Golden Rune Circle & Crown Crests (matching reference!)
+  function drawStudyRug(x, z, w, d, src = C.studyRug) {
+    b.fillStyle = "rgba(14,8,4,.42)";
     b.fillRect(x - 3, z - 3, w + 6, d + 6);
-    b.drawImage(C.studyRug, x, z, w, d);
+    b.drawImage(src, x, z, w, d);
   }
-  drawStudyRug(218, 742, 204, 138); // central lectern study rug
-  drawStudyRug(72, 916, 178, 128);  // SW cozy reading nook rug
-  drawStudyRug(388, 910, 184, 130); // SE frost-practice/study rug
-  // Balcony crimson tea rug
-  drawStudyRug(1344, 944, 136, 106);
+  drawStudyRug(214, 738, 212, 148, img.lib_rug_rune || C.studyRug);  // central glowing rune lectern rug
+  drawStudyRug(66, 912, 186, 134, img.lib_rug_crown || C.studyRug);  // SW study desk crown rug
+  drawStudyRug(386, 908, 192, 136, img.lib_rug_crown || C.studyRug); // SE royal crown reading rug
+  // Balcony crimson tea rug + Inlaid Gold Geometric Floor Trim framing the Dungeon Portal
+  drawStudyRug(1344, 944, 136, 106, img.lib_rug_crown || C.studyRug);
+  b.save();
+  b.strokeStyle = "#b89042"; b.lineWidth = 3;
+  // Horizontal gold trim lines across upper portal terrace
+  b.strokeRect(1320, 668, 552, 166);
+  // Central ceremonial aisle leading south from portal dais
+  b.strokeRect(1532, 834, 56, 224);
+  b.restore();
 
   // Subtle ambient occlusion shadows along castle walls (grounds architecture like Octopath!)
   for (const [x, z, w, d, kind] of HUB.solids) {
@@ -361,10 +395,24 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   function buildColumn(cx, cz) {
-    const pillar = paintedProp(g, "hall25_pillar", cx, cz, 102);
-    pillar.rotation.x = -0.88;
-    addContact(g, cx, cz, 24, 16, 0.45);
-    registerOccluder(pillar, 0.28, 8);
+    // True 3D carved gothic stone column paired with our new HD-2D lantern pillar asset
+    const colG = new T.Group();
+    blk(colG, 0, 0, 36, 36, 0, 10, "#3b3847");
+    blk(colG, 0, 0, 32, 32, 10, 4, "#c9a14a");
+    putMesh(colG, cyl8, getMat("#524d61"), 0, 56, 0, 12, 84, 12);
+    blk(colG, 0, 0, 34, 34, 98, 6, "#c9a14a");
+    blk(colG, 0, 0, 38, 38, 104, 6, "#3b3847");
+    // Hanging brass lantern facing the central carpet
+    const dir = cx < 960 ? 1 : -1;
+    blk(colG, dir * 18, 0, 14, 3, 72, 3, "#2b2a33");
+    blk(colG, dir * 23, 0, 9, 9, 58, 12, "#ffcf75", { emissive: "#ffb347", ei: 0.78 });
+    blk(colG, dir * 23, 0, 12, 12, 70, 3, "#c9a14a");
+    blk(colG, dir * 23, 0, 11, 11, 56, 3, "#c9a14a");
+    addFlame(colG, dir * 23, 64, 0, 0.52, "#ffba55", "#fff3b8", 28);
+    colG.position.set(cx, 0, cz);
+    g.add(colG);
+    addContact(g, cx, cz, 26, 20, 0.52);
+    registerOccluder(colG, 0.28, 10);
   }
 
   function buildArchway(x, z, span, horiz, height = 104, accentColor = "#c49c48") {
@@ -500,10 +548,11 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     g.add(lantern);
     addLight(960, 120, 65, "#ffca78", 80, 175, 35, 0.04, "castle");
 
-    // True 3D Handcrafted Royal Throne at (960, 120) matching HUB.solids throne [912,86,96,74]
-    const throne = paintedProp(g, "hall25_throne", 960, 134, 147);
-    throne.rotation.x = -0.88;
-    addContact(g, 960, 122, 46, 34, 0.48);
+    // Handcrafted Pixel-Art Royal Firefly Throne sitting on the Stepped Dais
+    const throneKey = img.hall_throne_new ? "hall_throne_new" : "hall25_throne";
+    const throne = paintedProp(g, throneKey, 960, 130, 134, 6);
+    throne.rotation.x = -0.82;
+    addContact(g, 960, 124, 48, 36, 0.54);
 
     // Tall Recessed Stained Glass Windows on North Hall Wall
     function buildWindow(x, z, rotY, texGlass, w = 68, h = 68) {
@@ -514,12 +563,91 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       const pane = new T.Mesh(new T.PlaneGeometry(w, h), glassMat);
       pane.position.set(0, h / 2 + 7, 5.5);
       wg.add(pane);
-        wg.position.set(x, 16, z);
+      wg.position.set(x, 16, z);
       wg.rotation.y = rotY;
       g.add(wg);
     }
-    buildWindow(712, 28, 0, tx("hall_glass"), 64, 96);
-    buildWindow(1208, 28, 0, tx("hall_glass"), 64, 96);
+    const glassTex = tx(img.hall_glass_new ? "hall_glass_new" : "hall_glass");
+    buildWindow(712, 28, 0, glassTex, 64, 96);
+    buildWindow(1208, 28, 0, glassTex, 64, 96);
+
+    // Realistic Dynamic Window Sunbeams & Floor Pane Reflections (shift with sun angle & day/dusk/night!)
+    {
+      const [beamC, beamCtx] = sheet(64, 128);
+      const bGr = beamCtx.createLinearGradient(0, 0, 0, 128);
+      bGr.addColorStop(0, "rgba(255, 250, 230, 0.55)");
+      bGr.addColorStop(0.55, "rgba(255, 240, 200, 0.24)");
+      bGr.addColorStop(1, "rgba(255, 235, 185, 0)");
+      beamCtx.fillStyle = bGr;
+      beamCtx.fillRect(6, 0, 52, 128);
+      const beamTex = new T.CanvasTexture(beamC);
+      beamTex.colorSpace = T.SRGBColorSpace;
+
+      const [poolC, poolCtx] = sheet(64, 96);
+      const pGr = poolCtx.createLinearGradient(0, 0, 0, 96);
+      pGr.addColorStop(0, "rgba(255, 248, 224, 0.65)");
+      pGr.addColorStop(0.75, "rgba(255, 238, 196, 0.35)");
+      pGr.addColorStop(1, "rgba(255, 230, 180, 0)");
+      poolCtx.fillStyle = pGr;
+      poolCtx.fillRect(4, 4, 56, 88);
+      // Stained-glass window mullion shadow bars reflected on the floor!
+      poolCtx.clearRect(30, 0, 4, 96);
+      poolCtx.clearRect(0, 32, 64, 4);
+      poolCtx.clearRect(0, 62, 64, 4);
+      const poolTex = new T.CanvasTexture(poolC);
+      poolTex.colorSpace = T.SRGBColorSpace;
+
+      const sunbeams = [];
+      function addWindowSunbeam(wx, wz, w = 68, len = 175) {
+        const bMat = new T.MeshBasicMaterial({
+          map: beamTex, color: "#ffe9b8", transparent: true, opacity: 0.3,
+          blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+        });
+        const shaft = new T.Mesh(new T.PlaneGeometry(w, len), bMat);
+        shaft.position.set(wx, 48, wz + len * 0.42);
+        shaft.rotation.x = -0.96;
+        shaft.renderOrder = 4;
+        shaft.userData._dyn = true;
+        g.add(shaft);
+
+        const pMat = new T.MeshBasicMaterial({
+          map: poolTex, color: "#ffebb8", transparent: true, opacity: 0.42,
+          blending: T.AdditiveBlending, depthWrite: false
+        });
+        const pool = new T.Mesh(new T.PlaneGeometry(w * 1.08, len * 0.92), pMat);
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.set(wx, 0.9, wz + len * 0.52);
+        pool.renderOrder = 3;
+        pool.userData._dyn = true;
+        g.add(pool);
+
+        sunbeams.push({ wx, wz, len, shaft, pool, bMat, pMat });
+      }
+
+      // Grand Hall stained-glass windows + Central Moonlit Ritual Chamber Window
+      addWindowSunbeam(712, 34, 72, 195);
+      addWindowSunbeam(1208, 34, 72, 195);
+      addWindowSunbeam(1570, 34, 76, 195);
+
+      const cDay = new T.Color("#fff0c4"), cDusk = new T.Color("#ff9b4a"), cMoon = new T.Color("#7caeff"), cTmp = new T.Color();
+      animated.push((t, nightFactor) => {
+        const day = 1 - nightFactor;
+        const dusk = Math.max(0, 1 - Math.abs(day - 0.5) * 3.2);
+        const sunShift = Math.cos((hubState.time01 - 0.25) * Math.PI) * 38;
+        cTmp.copy(cDay).lerp(cDusk, dusk * 0.85).lerp(cMoon, nightFactor);
+        const shaftOp = day * 0.34 + dusk * 0.14 + nightFactor * 0.09;
+        const poolOp = day * 0.52 + dusk * 0.16 + nightFactor * 0.13;
+        for (const sb of sunbeams) {
+          sb.bMat.color.copy(cTmp);
+          sb.pMat.color.copy(cTmp);
+          sb.bMat.opacity = shaftOp * (0.94 + 0.06 * Math.sin(t * 1.4 + sb.wx));
+          sb.pMat.opacity = poolOp * (0.96 + 0.04 * Math.sin(t * 1.1 + sb.wx));
+          sb.shaft.position.x = sb.wx + sunShift * 0.55;
+          sb.shaft.rotation.z = -sunShift * 0.005;
+          sb.pool.position.x = sb.wx + sunShift;
+        }
+      });
+    }
 
     // Royal Tapestry Banners (flush against walls, zero awkward leaning!)
     function buildBanner(x, z, rotY = 0) {
@@ -528,7 +656,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       for (const s of [-1, 1]) putMesh(bg, ico1, getMat("#e3c373"), s * 20, 58.5, 0, 3.5, 3.5, 3.5);
       const cloth = new T.Mesh(
         new T.PlaneGeometry(38, 57),
-        new T.MeshLambertMaterial({ map: tx("hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
+        new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
       );
       cloth.position.set(0, 29, 2);
       cloth.userData._dyn = true;
@@ -619,6 +747,118 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     buildArmorStand(1238, 175, -0.4);
     buildArmorStand(785, 1052, 0.25);
     buildArmorStand(1135, 1052, -0.25);
+
+    // Stepped Royal Dais under the Throne
+    blk(g, 960, 128, 176, 106, 0, 5, "#423a48");
+    blk(g, 960, 128, 180, 110, 4, 2, "#b58d3e");
+    blk(g, 960, 124, 126, 82, 5, 5, "#524658");
+    blk(g, 960, 124, 130, 86, 9, 2, "#c9a14a");
+
+    // Royal Golden Braziers flanking the Throne Dais
+    for (const bx of [860, 1060]) {
+      const bz = 130;
+      const bg = new T.Group();
+      putMesh(bg, cyl8, getMat("#4a4352"), 0, 7, 0, 14, 14, 14);
+      putMesh(bg, cyl8, getMat("#c9a14a"), 0, 15, 0, 16, 3, 16);
+      putMesh(bg, cyl8, getMat("#362b24"), 0, 20, 0, 13, 8, 13);
+      addFlame(bg, 0, 27, 0, 1.15, "#ffb14d", "#fff4c2", 42);
+      bg.position.set(bx, 0, bz);
+      g.add(bg);
+      addContact(g, bx, bz, 16, 16, 0.52);
+    }
+
+    // Hero Sanctuary Altar (center of Sảnh Anh Hùng at 960, 620)
+    {
+      const ag = new T.Group();
+      putMesh(ag, cyl8, getMat("#332b3d"), 0, 6, 0, 34, 12, 34);
+      putMesh(ag, cyl8, getMat("#b58d3e"), 0, 12, 0, 35, 2.5, 35);
+      putMesh(ag, cyl8, getMat("#473d54"), 0, 18, 0, 22, 12, 22);
+      putMesh(ag, cyl8, getMat("#d4ab58"), 0, 24.5, 0, 24, 2, 24);
+      ag.position.set(960, 0, 620);
+      g.add(ag);
+      addContact(g, 960, 620, 38, 38, 0.56);
+
+      // Floating Firefly Crystal Lantern above the Altar
+      const crystal = new T.Group();
+      putMesh(crystal, octGeo, getMat("#ffd97d", { emissive: "#ffb84d", ei: 0.9 }), 0, 0, 0, 9, 13, 9, false, false);
+      const ring = new T.Mesh(new T.TorusGeometry(14, 1.6, 6, 16), getMat("#e3bd68"));
+      ring.rotation.x = Math.PI / 2;
+      crystal.add(ring);
+      crystal.position.set(960, 42, 620);
+      markDynamic(crystal);
+      g.add(crystal);
+      const altarHalo = glowSprite("#ffcf6e", 52);
+      altarHalo.position.set(960, 42, 620);
+      altarHalo.material.opacity = 0.45;
+      g.add(altarHalo);
+      animated.push(t => {
+        crystal.position.y = 42 + Math.sin(t * 2.2) * 3.5;
+        crystal.rotation.y = t * 0.9;
+        altarHalo.position.y = crystal.position.y;
+        altarHalo.material.opacity = 0.36 + 0.1 * Math.sin(t * 3.4);
+      });
+      addLight(960, 52, 620, "#ffcf72", 125, 300, 0, 0.05, "castle");
+    }
+
+    // Four Standing Brass Lantern Pillars framing the Hero Sanctuary Circle
+    for (const lx of [865, 1055]) {
+      for (const lz of [540, 700]) {
+        const lg = new T.Group();
+        blk(lg, 0, 0, 14, 14, 0, 8, "#454c59");
+        putMesh(lg, cyl8, getMat("#2e343d"), 0, 26, 0, 3.2, 36, 3.2);
+        blk(lg, 0, 0, 12, 12, 43, 3, "#c9a14a");
+        blk(lg, 0, 0, 9, 9, 46, 11, "#ffcf75", { emissive: "#ffb347", ei: 0.75 });
+        blk(lg, 0, 0, 13, 13, 57, 4, "#3b424d");
+        addFlame(lg, 0, 52, 0, 0.55, "#ffba55", "#fff3b8", 28);
+        lg.position.set(lx, 0, lz);
+        g.add(lg);
+        addContact(g, lx, lz, 10, 10, 0.45);
+      }
+    }
+
+    // Cozy Guild Side-Nook Tables with warm table lanterns & stools
+    for (const txPos of [694, 1226]) {
+      const tzPos = 718;
+      const tg = new T.Group();
+      blk(tg, 0, 0, 54, 34, 16, 5, "#6b472d");
+      blk(tg, 0, 0, 50, 30, 14, 2, "#4d321f");
+      for (const sx of [-20, 20]) for (const sz of [-11, 11]) blk(tg, sx, sz, 5, 5, 0, 15, "#422a1a");
+      // Small brass table lantern & parchment scroll
+      putMesh(tg, cyl8, getMat("#ffcf75", { emissive: "#ffb347", ei: 0.7 }), -10, 25, 0, 4, 7, 4, false, false);
+      addFlame(tg, -10, 26, 0, 0.4, "#ffba55", "#fff3b8", 22);
+      blk(tg, 10, 3, 14, 10, 21, 1.5, "#efe2c2");
+      // Wooden stools flanking the table
+      for (const sz of [-24, 24]) {
+        putMesh(tg, cyl8, getMat("#7a5234"), 0, 11, sz, 7, 3, 7);
+        putMesh(tg, cyl8, getMat("#4a301e"), 0, 5.5, sz, 3, 11, 3);
+      }
+      tg.position.set(txPos, 0, tzPos);
+      g.add(tg);
+      addContact(g, txPos, tzPos, 30, 20, 0.45);
+    }
+
+    // Grand Castle Entrance Gatehouse Lanterns (welcoming from the Garden at y=1080)
+    for (const gx of [822, 1098]) {
+      blk(g, gx, 1094, 24, 24, 0, 74, "#4b5563");
+      blk(g, gx, 1094, 28, 28, 74, 6, "#c9a14a");
+      addFlame(g, gx, 85, 1094, 0.95, "#ffca6e", "#fff4c6", 36);
+    }
+
+    // Warm Garden Lantern Avenue leading up to the Castle Gate
+    for (const gz of [1260, 1460, 1780, 2060]) {
+      for (const gx of [875, 1045]) {
+        const pg = new T.Group();
+        blk(pg, 0, 0, 12, 12, 0, 10, "#5e656e");
+        putMesh(pg, cyl8, getMat("#434a54"), 0, 24, 0, 3, 28, 3);
+        blk(pg, 0, 0, 11, 11, 38, 3, "#8a7a5c");
+        blk(pg, 0, 0, 8, 8, 41, 9, "#ffd27d", { emissive: "#ffae42", ei: 0.7 });
+        blk(pg, 0, 0, 13, 13, 50, 4, "#3b424d");
+        addFlame(pg, 0, 46, 0, 0.5, "#ffc566", "#fff5cc", 26);
+        pg.position.set(gx, 0, gz);
+        g.add(pg);
+        addContact(g, gx, gz, 9, 9, 0.4);
+      }
+    }
   }
 
   // ============================================================================
@@ -630,26 +870,50 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     // West-wall bookcases
     for (const bz of [710, 822]) buildBookshelf(42, bz, 94, 24, 82, Math.PI / 2);
 
-    // Cozy Reading Tables with chairs, open books, and flickering desk candles (placed cleanly outside hero paths)
+    // 2 Carved Stone Gothic Columns draped with Royal Crown Banners between the north shelves (240, 622 & 420, 622)
+    for (const cx of [240, 420]) {
+      const col = new T.Group();
+      blk(col, 0, 0, 26, 26, 0, 8, "#4c5362");
+      putMesh(col, cyl8, getMat("#666e7d"), 0, 46, 0, 9, 76, 9);
+      blk(col, 0, 0, 28, 28, 82, 6, "#4c5362");
+      // Royal crimson-gold banner hanging down front of column
+      const cloth = new T.Mesh(
+        new T.PlaneGeometry(30, 46),
+        new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
+      );
+      cloth.position.set(0, 56, 11);
+      cloth.userData._dyn = true;
+      col.add(cloth);
+      col.position.set(cx, 0, 622);
+      g.add(col);
+      addContact(g, cx, 622, 18, 16, 0.5);
+      animated.push(t => { cloth.rotation.x = Math.sin(t * 1.3 + cx) * 0.03; });
+    }
+
+    // Cozy Reading Tables with chairs, stacked tomes, parchment scroll, and glowing Cyan Firefly Potion Bottles!
     function buildReadingTable(x, z) {
       const tg = new T.Group();
-      blk(tg, 0, 0, 82, 46, 22, 5, "#6b4428"); // warm tabletop
-      blk(tg, 0, 0, 78, 42, 20, 2, "#4a2e1a");
-      for (const sx of [-34, 34]) for (const sz of [-17, 17]) blk(tg, sx, sz, 6, 6, 0, 22, "#4a2e1a");
-      // Open book & parchment scroll
-      blk(tg, -16, 2, 18, 14, 27, 2, "#f0e3c2");
-      blk(tg, -16, 2, 2, 14, 27.5, 2, "#b58d3e");
-      putMesh(tg, cyl8, getMat("#e8d9b5"), 10, 28.5, -6, 2, 14, 2).rotation.z = Math.PI / 2;
-      // Brass candle & flame
-      putMesh(tg, cyl8, getMat("#c9a14a"), 26, 29, -10, 3.5, 3, 3.5);
-      putMesh(tg, cyl8, getMat("#f4edd8"), 26, 33, -10, 2, 7, 2, false, false);
-      addFlame(tg, 26, 39, -10, 0.55, "#ffbd59", "#fff4c6", 20);
-      // Wooden study chairs on south & east sides
+      blk(tg, 0, 0, 84, 46, 22, 5, "#5c3922"); // warm dark oak tabletop
+      blk(tg, 0, 0, 80, 42, 20, 2, "#3d2415");
+      for (const sx of [-35, 35]) for (const sz of [-17, 17]) blk(tg, sx, sz, 6, 6, 0, 22, "#3d2415");
+      // Stacked leather tomes on left
+      blk(tg, -26, -8, 16, 12, 27, 4, "#4a232b");
+      blk(tg, -25, -8, 14, 10, 31, 3, "#2b425c");
+      // Open parchment scroll with runes
+      blk(tg, -10, 6, 16, 14, 27, 1.5, "#efe2c2");
+      blk(tg, 12, 4, 20, 16, 27, 1.5, "#e8d7b0");
+      blk(tg, 10, 4, 12, 2, 28.6, 0.8, "#6e4c2e");
+      blk(tg, 12, 8, 10, 2, 28.6, 0.8, "#6e4c2e");
+      // Glowing Cyan-Blue Firefly Potion Bottle!
+      putMesh(tg, cyl12, getMat("#66f2ff", { emissive: "#22d4ff", ei: 0.95 }), 26, 33, -10, 5.5, 10, 5.5, false, false);
+      putMesh(tg, cyl8, getMat("#d9c29c"), 26, 39, -10, 2.5, 3, 2.5, false, false);
+      const pHalo = glowSprite("#66f2ff", 28); pHalo.position.set(26, 35, -10); pHalo.material.opacity = 0.45; tg.add(pHalo);
+      // Wooden study chairs on south side
       for (const [cx, cz, ry] of [[-18, 34, Math.PI], [18, 34, Math.PI]]) {
         const ch = new T.Group();
-        blk(ch, 0, 0, 18, 18, 12, 3, "#6b4428");
-        blk(ch, 0, 7, 18, 3, 15, 16, "#5a3820");
-        for (const lx of [-7, 7]) for (const lz of [-7, 7]) blk(ch, lx, lz, 3, 3, 0, 12, "#4a2e1a");
+        blk(ch, 0, 0, 18, 18, 12, 3, "#5c3922");
+        blk(ch, 0, 7, 18, 3, 15, 16, "#4a2e1a");
+        for (const lx of [-7, 7]) for (const lz of [-7, 7]) blk(ch, lx, lz, 3, 3, 0, 12, "#3d2415");
         ch.position.set(cx, 0, cz); ch.rotation.y = ry; tg.add(ch);
       }
       tg.position.set(x, 0, z);
@@ -699,126 +963,278 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   // ============================================================================
-  // 6. MECH WORKSHOP — MEDIEVAL STEAMPUNK ENGINEERING ROOM (PHASE 5)
+  // 6. ARCANE FANTASY FORGE & SANCTUARY WORKSHOP (MATCHING REFERENCE DESIGN)
   // ============================================================================
   {
-    // Wall-mounted brass steam pipes & slowly rotating interlocked gear mechanisms along north wall
-    putMesh(g, cyl8, getMat("#b5893e"), 320, 68, 36, 4.5, 540, 4.5).rotation.z = Math.PI / 2;
-    putMesh(g, cyl8, getMat("#7a5c32"), 320, 56, 36, 3.2, 540, 3.2).rotation.z = Math.PI / 2;
-    for (const gx of [95, 295, 510]) putMesh(g, cyl8, getMat("#c99d4a"), gx, 42, 36, 3.5, 58, 3.5);
-    // Rotating wall gears
-    function buildGear(x, y, z, r, speed, rotX = 0) {
-      const gg = new T.Group();
-      const rim = new T.Mesh(new T.TorusGeometry(r, r * 0.18, 6, 16), getMat("#c5984b"));
-      gg.add(rim);
-      putMesh(gg, cyl8, getMat("#8c682b"), 0, 0, 0, r * 0.35, 5, r * 0.35).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 8; i++) {
-        const a = i * Math.PI / 4;
-        const tooth = blk(gg, Math.cos(a) * (r + 2), 0, 4, 4, Math.sin(a) * (r + 2) - 2, 4, "#d4ab5a");
-        tooth.rotation.z = a;
-      }
-      gg.position.set(x, y, z);
-      gg.rotation.x = rotX;
-      markDynamic(gg);
-      g.add(gg);
-      animated.push(t => { gg.rotation.z = t * speed; });
+    // North Wall Dark-Oak Timber Beams & Pillars + 4 Firefly Banners + Hanging Green Ivy Vines
+    blk(g, 322, 34, 592, 10, 74, 10, "#4a2e1d");
+    for (const pxPos of [76, 268, 392, 530]) {
+      blk(g, pxPos, 35, 18, 16, 0, 8, "#4c5362");   // stone plinth
+      blk(g, pxPos, 35, 14, 12, 8, 70, "#5c3924");  // dark oak beam
     }
-    buildGear(296, 56, 42, 14, 0.7);
-    buildGear(322, 44, 42, 10, -0.98);
-    buildGear(562, 58, 42, 12, 0.55);
+    for (const bx of [136, 232, 330, 444]) {
+      const bg = new T.Group();
+      blk(bg, 0, 0, 36, 6, 54, 4, "#d4a652");
+      const cloth = new T.Mesh(
+        new T.PlaneGeometry(36, 54),
+        new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
+      );
+      cloth.position.set(0, 27, 2);
+      cloth.userData._dyn = true;
+      bg.add(cloth);
+      bg.position.set(bx, 18, 32);
+      g.add(bg);
+      animated.push(t => { cloth.rotation.x = Math.sin(t * 1.4 + bx * 0.04) * 0.03; });
+    }
+    // Hanging emerald pixel ivy vines draping from beams
+    for (const [vx, vz, len] of [[54, 38, 42], [468, 38, 48], [496, 38, 34], [36, 260, 38]]) {
+      for (let i = 0; i < len; i += 7) {
+        const sw = Math.sin(i * 0.5) * 3;
+        blk(g, vx + sw, vz, 5, 4, 74 - i, 5, i % 14 === 0 ? "#5ad462" : "#328a42");
+      }
+    }
 
-    // Stone & Iron Furnace at (200, 170) matching HUB.solids forge [161,143,78,55]
+    // Handcrafted Pixel-Brick Dwarven Stone Fireplace / Forge at (200, 170) — zero blocky yellow slabs!
     {
       const fg = new T.Group();
-      blk(fg, 0, 0, 76, 52, 0, 48, "#565a60");        // stone firebox body
-      blk(fg, 0, 0, 82, 58, 48, 8, "#3e4248");        // iron cornice
-      putMesh(fg, cyl8, getMat("#464b52"), 0, 74, -6, 18, 38, 18); // chimney stack
-      blk(fg, 0, 26, 42, 4, 6, 26, "#1a1210");        // hearth arch opening
-      blk(fg, 0, 24, 34, 14, 6, 12, "#ff6824", { basic: true }); // glowing coal bed
-      addFlame(fg, -6, 20, 24, 1.1, "#ff7b2e", "#ffe382", 42);
-      addFlame(fg, 7, 19, 24, 0.9, "#ff9638", "#fff0a8", 0);
+      const brickMat = new T.MeshLambertMaterial({ map: H.toTex(img.forge_brick_new || C.castleWall, 2, 2, true) });
+      const chimMat = new T.MeshLambertMaterial({ map: H.toTex(img.forge_brick_new || C.castleWall, 1, 2, true) });
+      // Stone masonry base & firebox
+      putMesh(fg, boxGeo, brickMat, 0, 21, 0, 80, 42, 52);
+      blk(fg, 0, 0, 84, 56, 0, 6, "#2c313d");          // dark stone plinth
+      blk(fg, 0, 26, 84, 4, 41, 4, "#b88a3e");         // subtle front bronze mantle bar (not a huge flat slab!)
+      blk(fg, 0, 0, 82, 54, 42, 3, "#363c4c");         // dark stone mantle cap
+      // Tapered stone masonry hood & tall brick chimney
+      putMesh(fg, boxGeo, brickMat, 0, 54, -4, 58, 22, 38);
+      putMesh(fg, boxGeo, chimMat, 0, 82, -6, 34, 36, 26);
+      blk(fg, 0, -6, 38, 30, 98, 4, "#2c313d");
+      // Deep arched hearth opening with crossed wood logs & roaring fire
+      blk(fg, 0, 25, 44, 6, 5, 28, "#140b09");
+      blk(fg, 0, 24, 34, 14, 5, 8, "#ff5c18", { emissive: "#ff4400", ei: 0.95 });
+      blk(fg, -6, 25, 16, 5, 8, 5, "#4a2818").rotation.y = 0.3;
+      blk(fg, 6, 25, 16, 5, 8, 5, "#4a2818").rotation.y = -0.3;
+      addFlame(fg, -7, 20, 24, 1.25, "#ff7828", "#ffe885", 46);
+      addFlame(fg, 7, 19, 24, 1.1, "#ff9234", "#fff4b0", 0);
+      addFlame(fg, 0, 24, 23, 0.9, "#ffb842", "#fffbe0", 0);
       fg.position.set(200, 0, 170);
       g.add(fg);
-      addContact(g, 200, 175, 48, 34, 0.6);
-      addLight(200, 46, 208, "#ff8744", 170, 380, 48, 0.14, "castle");
-      // Warm brass overhead workshop pendant light so the anvil, weapon rack & blueprints shine clearly
-      addLight(395, 130, 300, "#ffd699", 125, 460, 36, 0.05, "castle");
+      addContact(g, 200, 175, 52, 34, 0.62);
+      addLight(200, 48, 212, "#ff9142", 240, 480, 56, 0.14, "castle");
+      addLight(330, 72, 260, "#ffd875", 190, 420, 44, 0.06, "castle");
+      addLight(510, 88, 165, "#72e6ff", 140, 360, 38, 0.04, "castle");
     }
 
-    // Weapon & Tool Rack at (440, 153) matching HUB.solids rack [380,146,120,14]
+    // Master Blacksmith Weapon & Shield Trophy Rack in North-Center (330, 128) — replacing pointless dead-end carpet!
     {
       const rg = new T.Group();
-      for (const sx of [-54, 54]) blk(rg, sx, 0, 8, 12, 0, 54, "#5c3b24");
-      blk(rg, 0, 0, 118, 10, 48, 6, "#6e472b");
-      blk(rg, 0, 0, 118, 10, 16, 5, "#6e472b");
-      // Mounted steel swords & brass wrenches
-      for (const sx of [-36, -12, 12, 36]) {
-        blk(rg, sx, 4, 4, 2, 18, 28, "#aeb8c2");
-        blk(rg, sx, 4, 12, 3, 18, 3, "#c5984b");
-        blk(rg, sx, 4, 3, 3, 10, 8, "#4a2f1d");
-      }
-      rg.position.set(440, 0, 153);
+      for (const sx of [-54, 54]) blk(rg, sx, 0, 7, 10, 0, 56, "#543522");
+      blk(rg, 0, 0, 118, 9, 50, 5, "#664028");
+      blk(rg, 0, 0, 118, 9, 16, 4, "#664028");
+      // Greatsword, Battleaxe, Fire-Rune Spear & Royal Shield
+      blk(rg, -38, 4, 5, 2, 18, 30, "#d4dde8");
+      blk(rg, -38, 4, 15, 3, 18, 3, "#d4a652");
+      blk(rg, -38, 4, 3, 3, 9, 9, "#4a2f1d");
+      blk(rg, -14, 4, 3, 3, 10, 36, "#6b472d");
+      blk(rg, -14, 4, 15, 2, 32, 12, "#aeb8c4");
+      blk(rg, 12, 4, 3, 3, 8, 40, "#5a3a22");
+      blk(rg, 12, 4, 6, 2, 42, 12, "#ff9b42", { emissive: "#ff6a1a", ei: 0.75 });
+      putMesh(rg, cyl12, getMat("#c99b49"), 36, 33, 5, 13, 3, 13).rotation.x = Math.PI / 2;
+      putMesh(rg, cyl12, getMat("#7a1d2e"), 36, 33, 6.2, 10, 2, 10).rotation.x = Math.PI / 2;
+      rg.position.set(330, 0, 128);
       g.add(rg);
+      addContact(g, 330, 128, 60, 12, 0.45);
     }
 
-    // Dedicated Robot Maintenance Station & Brass Gantry (SW workshop corner, clear of hero paths!)
+    // Cozy Glowing Runic Coal Brazier & Oak Resting Bench in South-Center (330, 474) — replacing pointless south carpet!
+    {
+      const sb = new T.Group();
+      // Glowing carved stone brazier
+      putMesh(sb, cyl8, getMat("#3d4352"), -34, 8, 0, 13, 16, 13);
+      putMesh(sb, cyl8, getMat("#c99b49"), -34, 17, 0, 15, 3, 15);
+      putMesh(sb, cyl8, getMat("#ff6820", { emissive: "#ff4400", ei: 0.9 }), -34, 21, 0, 10, 3, 10);
+      addFlame(sb, -34, 26, 0, 1.0, "#ff9238", "#fff3b8", 38);
+      // Warm oak smithy bench beside the brazier
+      blk(sb, 24, 0, 66, 22, 14, 5, "#694328");
+      for (const sx of [-26, 26]) blk(sb, 24 + sx, 0, 7, 18, 0, 14, "#472c1a");
+      sb.position.set(330, 0, 474);
+      g.add(sb);
+      addContact(g, 330, 474, 58, 16, 0.48);
+    }
+
+    // 2 Gold-Banded Treasure Chests (NW beside forge & NE beside amethyst crystal)
+    for (const [cx, cz] of [[96, 134], [430, 118]]) {
+      const ch = new T.Group();
+      blk(ch, 0, 0, 34, 22, 0, 18, "#6b3e22");
+      blk(ch, 0, 0, 36, 24, 16, 6, "#7d4928");
+      for (const bx of [-12, 12]) blk(ch, bx, 0, 4, 25, 0, 23, "#d9ad52");
+      blk(ch, 0, 12, 8, 3, 12, 7, "#f0ce7d"); // golden lock clasp
+      ch.position.set(cx, 0, cz);
+      g.add(ch);
+      addContact(g, cx, cz, 20, 14, 0.5);
+    }
+
+    // Northeast Gothic Cyan Stained-Glass Window recessed on the NORTH exterior wall (552, 28) + Soft Cyan Sunbeam + Amethyst + Starlit Quench Basin
+    {
+      const wg = new T.Group();
+      blk(wg, 0, 0, 74, 10, 0, 96, "#3b4252");
+      blk(wg, 0, 1, 66, 8, 4, 88, "#222736");
+      const glassMap = tx(img.forge_glass_new ? "forge_glass_new" : "hall_glass");
+      const pane = new T.Mesh(new T.PlaneGeometry(60, 86), new T.MeshBasicMaterial({ map: glassMap, alphaTest: 0.45 }));
+      pane.position.set(0, 48, 5.5);
+      wg.add(pane);
+      wg.position.set(552, 14, 28);
+      g.add(wg);
+
+      // Soft gradient cyan-moonlight / sunlight shaft streaming naturally from the north exterior window
+      const [cbC, cbCtx] = sheet(64, 128);
+      const cbGr = cbCtx.createLinearGradient(0, 0, 0, 128);
+      cbGr.addColorStop(0, "rgba(130, 240, 255, 0.42)");
+      cbGr.addColorStop(0.55, "rgba(110, 210, 255, 0.16)");
+      cbGr.addColorStop(1, "rgba(110, 210, 255, 0)");
+      cbCtx.fillStyle = cbGr;
+      cbCtx.fillRect(6, 0, 52, 128);
+      const cbTex = new T.CanvasTexture(cbC); cbTex.colorSpace = T.SRGBColorSpace;
+      const beamMat = new T.MeshBasicMaterial({ map: cbTex, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const beam = new T.Mesh(new T.PlaneGeometry(72, 168), beamMat);
+      beam.position.set(546, 46, 102);
+      beam.rotation.x = -0.94;
+      beam.renderOrder = 4;
+      beam.userData._dyn = true;
+      g.add(beam);
+
+      // Glowing Purple Amethyst Crystal Cluster (476, 124)
+      const am = new T.Group();
+      putMesh(am, octGeo, getMat("#c982ff", { emissive: "#9b4dff", ei: 0.9 }), 0, 14, 0, 9, 18, 9, false, false);
+      const c2 = putMesh(am, octGeo, getMat("#e0aaff", { emissive: "#b366ff", ei: 0.85 }), -10, 9, 4, 6, 12, 6, false, false); c2.rotation.z = 0.45;
+      const c3 = putMesh(am, octGeo, getMat("#a864ff", { emissive: "#7c3aed", ei: 0.85 }), 10, 10, -2, 6, 13, 6, false, false); c3.rotation.z = -0.4;
+      const amHalo = glowSprite("#c982ff", 44); amHalo.position.set(0, 16, 0); amHalo.material.opacity = 0.42; am.add(amHalo);
+      am.position.set(476, 0, 124);
+      g.add(am);
+      addContact(g, 476, 124, 18, 14, 0.45);
+
+      // Carved Stone Starlit Quench Basin (490, 194) with open 4-sided rim & visible sparkling blue water!
+      const qb = new T.Group();
+      blk(qb, 0, 0, 56, 44, 0, 18, "#4b5263");
+      // 4-sided raised stone rim so the glowing blue water inside is clearly visible!
+      blk(qb, 0, -20, 60, 6, 18, 8, "#6a7387");
+      blk(qb, 0, 20, 60, 6, 18, 8, "#6a7387");
+      blk(qb, -27, 0, 6, 36, 18, 8, "#6a7387");
+      blk(qb, 27, 0, 6, 36, 18, 8, "#6a7387");
+      // Sparkling starlit magical blue water surface
+      blk(qb, 0, 0, 48, 34, 21, 2.5, "#3b7ec2", { emissive: "#2868b8", ei: 0.72 });
+      for (const [sx, sz] of [[-14, -8], [10, -6], [0, 4], [-8, 10], [15, 8], [-2, -10]]) {
+        blk(qb, sx, sz, 3, 3, 23.8, 1, "#fff8cc", { basic: true });
+      }
+      qb.position.set(490, 0, 194);
+      g.add(qb);
+      addContact(g, 490, 194, 34, 26, 0.55);
+    }
+
+    // 3 Silver-Plumed Royal Knight Armor Stands (2 West Wall + 1 East Wall)
+    function buildKnightArmor(x, z, rotY) {
+      const ag = new T.Group();
+      blk(ag, 0, 0, 24, 24, 0, 6, "#464c5c");
+      for (const s of [-5, 5]) putMesh(ag, cyl8, getMat("#a8b4c2"), s, 17, 0, 3.5, 20, 3.5);
+      blk(ag, 0, 0, 18, 12, 26, 18, "#bcc8d4");
+      blk(ag, 0, 6.2, 10, 2, 30, 10, "#e3b859");
+      blk(ag, 0, -6.5, 16, 3, 12, 30, "#851c33");
+      putMesh(ag, ico1, getMat("#c4cfd9"), 0, 51, 0, 6.5, 7.5, 6.5);
+      blk(ag, 0, 0, 3, 12, 56, 9, "#c92442"); // crimson helmet plume
+      ag.position.set(x, 0, z);
+      ag.rotation.y = rotY;
+      g.add(ag);
+      addContact(g, x, z, 16, 14, 0.5);
+    }
+    buildKnightArmor(54, 224, Math.PI / 2);
+    buildKnightArmor(54, 452, Math.PI / 2);
+    buildKnightArmor(588, 206, -Math.PI / 2);
+
+    // Enchanted Runic Greatsword Pedestal (SW corner 112, 355) — replacing ugly brown cube!
     {
       const mg = new T.Group();
-      // Circular riveted iron platform
-      putMesh(mg, cyl16, getMat("#4e545c"), 0, 3, 0, 44, 6, 44);
-      putMesh(mg, cyl16, getMat("#c5984b"), 0, 6.5, 0, 38, 1.5, 38);
-      // Brass crane gantry arch
-      blk(mg, -34, -22, 8, 8, 6, 74, "#b5893e");
-      blk(mg, -14, -22, 46, 7, 74, 7, "#b5893e");
-      // Assembling brass mech torso on platform
-      blk(mg, 0, 0, 26, 20, 12, 24, "#c5984b");
-      blk(mg, 0, 10.5, 10, 2, 20, 10, "#6be8ff", { basic: true }); // glowing firefly-powered core!
-      blk(mg, 0, 0, 16, 14, 36, 12, "#8c6b32");
-      for (const s of [-18, 18]) blk(mg, s, 0, 9, 10, 18, 16, "#787f87");
-      const coreHalo = glowSprite("#5ce6ff", 34); coreHalo.position.set(0, 25, 12); coreHalo.material.opacity = 0.35; mg.add(coreHalo);
+      putMesh(mg, cyl8, getMat("#363c4d"), 0, 6, 0, 32, 12, 32);
+      putMesh(mg, cyl8, getMat("#c99b49"), 0, 13, 0, 34, 2.5, 34);
+      putMesh(mg, cyl8, getMat("#464e63"), 0, 18, 0, 20, 10, 20);
+      // Floating, slowly rotating Enchanted Rune Greatsword!
+      const sw = new T.Group();
+      blk(sw, 0, 0, 5, 2, 10, 32, "#9ceeff", { emissive: "#38c6ff", ei: 0.9 });
+      blk(sw, 0, 0, 16, 3, 10, 3, "#e3b859");
+      blk(sw, 0, 0, 3, 3, 2, 8, "#5a3824");
+      sw.position.set(0, 26, 0);
+      markDynamic(sw);
+      mg.add(sw);
+      const swHalo = glowSprite("#6be8ff", 44); swHalo.position.set(0, 42, 0); swHalo.material.opacity = 0.42; mg.add(swHalo);
       mg.position.set(112, 0, 355);
       g.add(mg);
-      addContact(g, 112, 355, 48, 36, 0.5);
-
-      // Glowing firefly-powered energy core pylon + braided floor cable to platform
-      const cg = new T.Group();
-      putMesh(cg, cyl12, getMat("#4a5058"), 0, 8, 0, 14, 16, 14);
-      const cell = putMesh(cg, cyl12, getMat("#5ce6ff", { emissive: "#38c6ff", ei: 0.9 }), 0, 28, 0, 9, 24, 9, false, false);
-      cell.userData._dyn = true;
-      putMesh(cg, cyl12, getMat("#c5984b"), 0, 42, 0, 13, 5, 13);
-      cg.position.set(66, 0, 265);
-      g.add(cg);
-      blk(g, 88, 310, 6, 94, 0.5, 3, "#2b3842").rotation.y = -0.46;
-      animated.push(t => { cell.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 4.5); });
+      addContact(g, 112, 355, 36, 36, 0.52);
+      animated.push(t => {
+        sw.position.y = 26 + Math.sin(t * 2.4) * 4;
+        sw.rotation.y = t * 1.1;
+        swHalo.position.y = sw.position.y + 16;
+      });
     }
 
-    // Mechanical Workbench with Blueprint, Tools & Organized Spare Parts Crates
+    // Southwest Wooden Grimoire, Purple Potion & Melting Candles Table (185, 480)
     {
       const wb = new T.Group();
-      blk(wb, 0, 0, 108, 42, 24, 5, "#6b472b");
-      for (const sx of [-48, 48]) for (const sz of [-16, 16]) blk(wb, sx, sz, 7, 7, 0, 24, "#4a301d");
-      // Blueprint sheet on bench
-      const bp = new T.Mesh(new T.PlaneGeometry(42, 28), new T.MeshLambertMaterial({ map: TX.blueprint }));
-      bp.rotation.x = -Math.PI / 2; bp.position.set(-18, 29.5, 0); wb.add(bp);
-      // Brass calipers & lantern on bench
-      blk(wb, 26, -6, 14, 10, 29, 8, "#4c535b");
-      putMesh(wb, cyl8, getMat("#c5984b"), 40, 33, 6, 4, 8, 4);
-      addFlame(wb, 40, 39, 6, 0.45, "#ffd06b", "#fff5cc", 18);
-      wb.position.set(220, 0, 478);
+      blk(wb, 0, 0, 106, 40, 22, 5, "#5c3924");
+      for (const sx of [-46, 46]) for (const sz of [-15, 15]) blk(wb, sx, sz, 6, 6, 0, 22, "#3d2416");
+      // Open Firefly Grimoire book
+      blk(wb, -18, 0, 36, 24, 27, 2.5, "#f2e6c9");
+      blk(wb, -18, 0, 2, 24, 28, 2, "#8c6b48");
+      blk(wb, -27, 0, 6, 6, 29.5, 1, "#ffbf47", { basic: true });
+      blk(wb, -9, 0, 6, 6, 29.5, 1, "#ffbf47", { basic: true });
+      // Glowing purple alchemy flask
+      putMesh(wb, cyl12, getMat("#b86bff", { emissive: "#9333ea", ei: 0.9 }), 18, 32, -2, 6, 10, 6, false, false);
+      putMesh(wb, cyl8, getMat("#e8d6b5"), 18, 38, -2, 3, 4, 3, false, false);
+      // 2 cream melting candles with warm flames
+      putMesh(wb, cyl8, getMat("#f5ead0"), 36, 33, -6, 3.5, 12, 3.5);
+      addFlame(wb, 36, 41, -6, 0.45, "#ffc255", "#fff7cc", 20);
+      putMesh(wb, cyl8, getMat("#f5ead0"), 32, 31, 8, 3.5, 8, 3.5);
+      addFlame(wb, 32, 37, 8, 0.38, "#ffc255", "#fff7cc", 16);
+      wb.position.set(185, 0, 480);
       g.add(wb);
-      addContact(g, 220, 478, 58, 26, 0.48);
+      addContact(g, 185, 480, 56, 24, 0.5);
+    }
 
-      // Spare parts crates & riveted iron barrels in east workshop corner
-      for (const [cx, cz, sz] of [[562, 118, 28], [584, 152, 24], [546, 158, 22]]) {
-        blk(g, cx, cz, sz, sz, 0, sz, "#7c5636");
-        blk(g, cx, cz, sz + 2, sz + 2, sz - 3, 3, "#5a3c24");
-        blk(g, cx, cz, sz + 2, 3, sz * 0.5, 3, "#4c535b");
+    // Southeast Glowing Alchemy Potion Shelf (472, 482) & Magical Crystal Staff Rack (576, 434)
+    {
+      const al = new T.Group();
+      blk(al, 0, 0, 114, 32, 22, 5, "#5c3924");
+      blk(al, 0, 0, 110, 28, 8, 3, "#472b1a");
+      for (const sx of [-52, 52]) for (const sz of [-12, 12]) blk(al, sx, sz, 6, 6, 0, 24, "#3d2416");
+      // Warm brass lantern on left of shelf
+      blk(al, -38, 0, 12, 12, 27, 14, "#ffcf6e", { emissive: "#ffae42", ei: 0.85 });
+      blk(al, -38, 0, 15, 15, 41, 3, "#3b302a");
+      addFlame(al, -38, 35, 0, 0.52, "#ffba55", "#fff3b8", 28);
+      // 3 Vibrant Glowing Potion Flasks: Golden-Yellow, Electric Cyan, Neon Magenta!
+      for (const [pxp, col, em] of [[-12, "#ffe066", "#ffb822"], [14, "#5ce8ff", "#1cb8ff"], [38, "#ff66cc", "#ff2299"]]) {
+        putMesh(al, cyl12, getMat(col, { emissive: em, ei: 0.95 }), pxp, 33, 0, 7.5, 12, 7.5, false, false);
+        putMesh(al, cyl8, getMat("#e8d6b5"), pxp, 41, 0, 3.5, 4, 3.5, false, false);
+        const h = glowSprite(col, 30); h.position.set(pxp, 34, 0); h.material.opacity = 0.42; al.add(h);
       }
-      for (const [bx, bz] of [[566, 468], [590, 438]]) {
-        putMesh(g, cyl12, getMat("#5a4434"), bx, 16, bz, 12, 32, 12);
-        putMesh(g, cyl12, getMat("#424850"), bx, 8, bz, 12.6, 3, 12.6);
-        putMesh(g, cyl12, getMat("#424850"), bx, 24, bz, 12.6, 3, 12.6);
+      al.position.set(472, 0, 482);
+      g.add(al);
+      addContact(g, 472, 482, 60, 20, 0.5);
+
+      // East Corner Staff & Elixir Stand (576, 434)
+      const st = new T.Group();
+      blk(st, 0, 0, 34, 88, 22, 5, "#5c3924");
+      for (const sz of [-38, 38]) blk(st, 0, sz, 30, 6, 0, 22, "#3d2416");
+      // Glowing Gold & Emerald elixirs
+      putMesh(st, cyl12, getMat("#ffe066", { emissive: "#ffb822", ei: 0.95 }), -2, 34, -26, 7, 13, 7, false, false);
+      putMesh(st, cyl12, getMat("#5cff9d", { emissive: "#22d466", ei: 0.95 }), -2, 33, -6, 6.5, 11, 6.5, false, false);
+      // 2 Tall Magical Wooden Staves topped with glowing emerald crystals
+      for (const [sz, tilt] of [[14, 0.12], [28, -0.08]]) {
+        const staff = new T.Group();
+        putMesh(staff, cyl8, getMat("#634128"), 0, 28, 0, 2.2, 54, 2.2);
+        putMesh(staff, octGeo, getMat("#6effa8", { emissive: "#22e673", ei: 0.95 }), 0, 58, 0, 5.5, 8, 5.5, false, false);
+        staff.position.set(2, 0, sz); staff.rotation.x = tilt;
+        st.add(staff);
       }
+      st.position.set(576, 0, 434);
+      g.add(st);
+      addContact(g, 576, 434, 22, 46, 0.5);
     }
 
     // Controlled Welding Sparks & Steam Puffs in Workshop!
@@ -856,37 +1272,179 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   // 7. RITUAL CHAMBER & GOTHIC BALCONY PORTAL (PHASE 5)
   // ============================================================================
   {
-    // Ritual Chamber: Stepped Octagonal Obsidian Sanctuary Dais around (1570, 295)
-    putMesh(g, cyl8, getMat("#2e2640"), 1570, 3, 295, 118, 6, 118);
-    putMesh(g, cyl8, getMat("#483a66"), 1570, 6.5, 295, 110, 1.5, 110);
-    // Glowing animated rune circle inlaid on dais
-    if (img.p_runecircle) {
-      const rune = new T.Mesh(
-        new T.PlaneGeometry(165, 165),
-        new T.MeshBasicMaterial({ map: tx("p_runecircle"), color: "#b688ff", transparent: true, opacity: 0.72, depthWrite: false, blending: T.AdditiveBlending })
-      );
-      rune.rotation.x = -Math.PI / 2; rune.position.set(1570, 7.6, 295); g.add(rune);
-      animated.push(t => { rune.rotation.z = t * 0.18; rune.material.opacity = 0.56 + 0.16 * Math.sin(t * 2.2); });
-    }
-    // 4 Carved Stone Ritual Braziers with Emerald-Violet Arcane Flames
-    for (const [bx, bz] of [[1462, 195], [1678, 195], [1462, 415], [1678, 415]]) {
-      putMesh(g, cyl8, getMat("#3e3552"), bx, 14, bz, 11, 28, 11);
-      putMesh(g, cyl8, getMat("#7e6aa8"), bx, 29, bz, 14, 4, 14);
-      addFlame(g, bx, 36, bz, 0.95, "#74f2dc", "#e8fffb", 34);
+    // Ritual Chamber: Central Gothic Moonlit Window, Torches, Banners, Columns, Chests, Crystals & Purple Rune Dais!
+    {
+      // Central Gothic Moonlit Window on North Wall (1570, 28)
+      const mw = new T.Group();
+      blk(mw, 0, 0, 76, 10, 0, 96, "#3b4252");
+      blk(mw, 0, 1, 68, 8, 4, 88, "#1c2233");
+      const mTex = tx(img.moon_window_new ? "moon_window_new" : "hall_glass");
+      const pane = new T.Mesh(new T.PlaneGeometry(62, 86), new T.MeshBasicMaterial({ map: mTex, alphaTest: 0.45 }));
+      pane.position.set(0, 48, 5.5); mw.add(pane);
+      mw.position.set(1570, 14, 28); g.add(mw);
+
+      // 2 Warm Wall Torches flanking the Moonlit Window + West/East Wall Torches
+      for (const [txp, tzp, ry] of [[1495, 30, 0], [1645, 30, 0], [1310, 165, Math.PI / 2], [1888, 225, -Math.PI / 2]]) {
+        const tg = new T.Group();
+        blk(tg, 0, 0, 8, 6, 36, 14, "#3b3430");
+        putMesh(tg, cyl8, getMat("#c99b49"), 0, 50, 6, 5, 4, 5);
+        addFlame(tg, 0, 56, 6, 0.95, "#ffa442", "#fff2b5", 36);
+        tg.position.set(txp, 0, tzp); tg.rotation.y = ry; g.add(tg);
+      }
+      // Royal Crimson-Gold Crown Banners on North & East Walls
+      for (const [bx, bz, ry] of [[1425, 31, 0], [1715, 31, 0], [1886, 215, -Math.PI / 2]]) {
+        const bg = new T.Group();
+        blk(bg, 0, 0, 36, 6, 54, 4, "#d4a652");
+        const cloth = new T.Mesh(
+          new T.PlaneGeometry(36, 54),
+          new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
+        );
+        cloth.position.set(0, 27, 2); cloth.userData._dyn = true; bg.add(cloth);
+        bg.position.set(bx, 18, bz); bg.rotation.y = ry; g.add(bg);
+        animated.push(t => { cloth.rotation.x = Math.sin(t * 1.4 + bx * 0.03) * 0.03; });
+      }
+      // 2 Carved Stone Gothic Columns in NE & SE corners
+      for (const cz of [106, 412]) {
+        const col = new T.Group();
+        blk(col, 0, 0, 26, 26, 0, 8, "#3e4659");
+        putMesh(col, cyl8, getMat("#525c73"), 0, 48, 0, 9, 76, 9);
+        blk(col, 0, 0, 28, 28, 84, 6, "#3e4659");
+        col.position.set(1856, 0, cz); g.add(col);
+        addContact(g, 1856, cz, 18, 16, 0.5);
+      }
+      // 4 Gold-Banded Treasure Chests in NW & NE corners
+      for (const [cx, cz, ry] of [[1398, 108, 0], [1338, 168, Math.PI / 2], [1792, 108, 0], [1854, 178, -Math.PI / 2]]) {
+        const ch = new T.Group();
+        blk(ch, 0, 0, 34, 22, 0, 18, "#6b3e22");
+        blk(ch, 0, 0, 36, 24, 16, 6, "#7d4928");
+        for (const bx of [-12, 12]) blk(ch, bx, 0, 4, 25, 0, 23, "#d9ad52");
+        blk(ch, 0, 12, 8, 3, 12, 7, "#f0ce7d");
+        ch.position.set(cx, 0, cz); ch.rotation.y = ry; g.add(ch);
+        addContact(g, cx, cz, 20, 14, 0.5);
+      }
+      // 4 Corner Crystal Clusters (Cyan in NW & SW, Purple Amethyst in SE)
+      for (const [cx, cz, mc, ec] of [[1345, 118, "#5cf2ff", "#1cc8ff"], [1336, 470, "#5cf2ff", "#1cc8ff"], [1856, 472, "#c47aff", "#9333ea"], [1804, 488, "#a855f7", "#7c3aed"]]) {
+        const cr = new T.Group();
+        putMesh(cr, octGeo, getMat(mc, { emissive: ec, ei: 0.9 }), 0, 16, 0, 9, 20, 9, false, false);
+        const s1 = putMesh(cr, octGeo, getMat(mc, { emissive: ec, ei: 0.85 }), -10, 10, 4, 6, 13, 6, false, false); s1.rotation.z = 0.45;
+        const s2 = putMesh(cr, octGeo, getMat(mc, { emissive: ec, ei: 0.85 }), 10, 11, -3, 6, 14, 6, false, false); s2.rotation.z = -0.38;
+        const h = glowSprite(mc, 42); h.position.set(0, 18, 0); h.material.opacity = 0.4; cr.add(h);
+        cr.position.set(cx, 0, cz); g.add(cr);
+        addContact(g, cx, cz, 18, 14, 0.45);
+      }
     }
 
-    // Gothic Balcony: Tall Amber Stained-Glass Lancet Windows on North & East Walls
-    function buildLancetWindow(x, z, rotY) {
-      const wg = new T.Group();
-      blk(wg, 0, 0, 56, 12, 0, 72, "#353f4d");
-      const pane = new T.Mesh(new T.PlaneGeometry(44, 62), new T.MeshBasicMaterial({ map: TX.stainedAmber }));
-      pane.position.set(0, 36, 6.5); wg.add(pane);
-      wg.position.set(x, 12, z); wg.rotation.y = rotY; g.add(wg);
+    // Stepped Octagonal Obsidian Sanctuary Dais around (1570, 295) with Vivid Purple Rune Labyrinth
+    putMesh(g, cyl8, getMat("#1c172b"), 1570, 3, 295, 122, 6, 122);
+    putMesh(g, cyl8, getMat("#2a2042"), 1570, 6.5, 295, 114, 2, 114);
+    if (img.p_runecircle) {
+      const rune = new T.Mesh(
+        new T.PlaneGeometry(188, 188),
+        new T.MeshBasicMaterial({ map: tx("p_runecircle"), color: "#c066ff", transparent: true, opacity: 0.88, depthWrite: false, blending: T.AdditiveBlending })
+      );
+      rune.rotation.x = -Math.PI / 2; rune.position.set(1570, 8.2, 295); g.add(rune);
+      animated.push(t => { rune.rotation.z = t * 0.16; rune.material.opacity = 0.72 + 0.18 * Math.sin(t * 2.2); });
     }
-    buildLancetWindow(1400, 548, 0);
-    buildLancetWindow(1740, 548, 0);
-    buildLancetWindow(1892, 700, -Math.PI / 2);
-    buildLancetWindow(1892, 880, -Math.PI / 2);
+    addLight(1570, 74, 295, "#b866ff", 195, 420, 0, 0.06, "castle");
+    // 4 Gold-Rimmed Lavender Incense Pedestal Bowls around the Dais
+    for (const [bx, bz] of [[1462, 195], [1678, 195], [1462, 415], [1678, 415]]) {
+      putMesh(g, cyl12, getMat("#3e3552"), bx, 12, bz, 13, 24, 13);
+      putMesh(g, cyl12, getMat("#d9ad52"), bx, 25, bz, 16, 4, 16);
+      putMesh(g, cyl12, getMat("#a988e8", { emissive: "#8a5cf5", ei: 0.75 }), bx, 27, bz, 12, 2, 12);
+      const bh = glowSprite("#c99eff", 30); bh.position.set(bx, 31, bz); bh.material.opacity = 0.36; g.add(bh);
+    }
+    // 10 colorful fluttering fireflies (gold, emerald-cyan, violet) drifting over the Ritual Dais
+    {
+      const rMotes = [];
+      for (let i = 0; i < 10; i++) {
+        const col = ["#ffe875", "#66f2ff", "#e085ff"][i % 3];
+        const m = putMesh(g, octGeo, getMat(col, { basic: true }), 1570, 32, 295, 2.4, 2.4, 2.4, false, false);
+        m.userData._dyn = true;
+        rMotes.push({ m, a: i * 0.63, r: 34 + (i % 4) * 20, ph: i / 10 });
+      }
+      animated.push(t => {
+        for (const s of rMotes) {
+          const ang = t * 0.75 + s.a;
+          s.m.position.set(1570 + Math.cos(ang) * s.r, 18 + ((t * 15 + s.ph * 56) % 56), 295 + Math.sin(ang) * s.r);
+          s.m.scale.setScalar(1 + 0.4 * Math.sin(t * 6 + s.a));
+        }
+      });
+    }
+
+    // Dungeon Portal Room: North Banners, Torches, NE Gothic Column, Hanging Lanterns, Crystals & Treasure Chests!
+    for (const bx of [1500, 1620]) {
+      const bg = new T.Group();
+      blk(bg, 0, 0, 38, 6, 56, 4, "#d4a652");
+      const cloth = new T.Mesh(
+        new T.PlaneGeometry(38, 56),
+        new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
+      );
+      cloth.position.set(0, 28, 2);
+      cloth.userData._dyn = true;
+      bg.add(cloth);
+      bg.position.set(bx, 20, 552);
+      g.add(bg);
+      animated.push(t => { cloth.rotation.x = Math.sin(t * 1.4 + bx * 0.03) * 0.03; });
+    }
+    for (const txp of [1432, 1688]) {
+      const tg = new T.Group();
+      blk(tg, 0, 0, 8, 6, 36, 14, "#3b3430");
+      putMesh(tg, cyl8, getMat("#c99b49"), 0, 50, 6, 5, 4, 5);
+      addFlame(tg, 0, 56, 6, 0.95, "#ffa442", "#fff2b5", 36);
+      tg.position.set(txp, 0, 552);
+      g.add(tg);
+    }
+    // NE Carved Stone Gothic Column with Gold Capital & Base (1856, 588)
+    {
+      const col = new T.Group();
+      blk(col, 0, 0, 30, 30, 0, 8, "#3e4659");
+      blk(col, 0, 0, 26, 26, 8, 4, "#d4a652");
+      putMesh(col, cyl8, getMat("#525c73"), 0, 50, 0, 10, 76, 10);
+      blk(col, 0, 0, 28, 28, 86, 4, "#d4a652");
+      blk(col, 0, 0, 32, 32, 90, 6, "#3e4659");
+      col.position.set(1856, 0, 588);
+      g.add(col);
+      addContact(g, 1856, 588, 22, 20, 0.52);
+    }
+    // West & East Warm Hanging Brass Lanterns
+    for (const [lx, lz] of [[1318, 695], [1318, 860], [1852, 742]]) {
+      const lg = new T.Group();
+      blk(lg, 0, 0, 12, 12, 26, 14, "#ffcf72", { emissive: "#ffae42", ei: 0.9 });
+      blk(lg, 0, 0, 15, 15, 40, 3, "#362b26");
+      blk(lg, 0, 0, 14, 14, 24, 3, "#c99b49");
+      addFlame(lg, 0, 33, 0, 0.55, "#ffba55", "#fff3b8", 32);
+      lg.position.set(lx, 0, lz);
+      g.add(lg);
+      addLight(lx, 38, lz, "#ffc46e", 115, 280, 0, 0.08, "castle");
+    }
+    // 3 Gold-Banded Treasure Chests along East Wall & SE Corner
+    for (const [cx, cz, ry] of [[1858, 680, -Math.PI / 2], [1858, 935, -Math.PI / 2], [1788, 1030, 0]]) {
+      const ch = new T.Group();
+      blk(ch, 0, 0, 34, 22, 0, 18, "#6b3e22");
+      blk(ch, 0, 0, 36, 24, 16, 6, "#7d4928");
+      for (const bx of [-12, 12]) blk(ch, bx, 0, 4, 25, 0, 23, "#d9ad52");
+      blk(ch, 0, 12, 8, 3, 12, 7, "#f0ce7d");
+      ch.position.set(cx, 0, cz); ch.rotation.y = ry;
+      g.add(ch);
+      addContact(g, cx, cz, 20, 14, 0.5);
+    }
+    // Corner Glowing Cyan & Purple Crystal Clusters + Firefly Glass Jar beside Tea Rug
+    function buildCornerCrystal(x, z, mainCol, emCol, subCol) {
+      const cr = new T.Group();
+      putMesh(cr, octGeo, getMat(mainCol, { emissive: emCol, ei: 0.9 }), 0, 16, 0, 9, 20, 9, false, false);
+      const s1 = putMesh(cr, octGeo, getMat(subCol || mainCol, { emissive: emCol, ei: 0.85 }), -10, 10, 4, 6, 13, 6, false, false); s1.rotation.z = 0.45;
+      const s2 = putMesh(cr, octGeo, getMat(mainCol, { emissive: emCol, ei: 0.85 }), 10, 11, -3, 6, 14, 6, false, false); s2.rotation.z = -0.38;
+      const h = glowSprite(mainCol, 42); h.position.set(0, 18, 0); h.material.opacity = 0.4; cr.add(h);
+      cr.position.set(x, 0, z); g.add(cr);
+      addContact(g, x, z, 18, 14, 0.45);
+    }
+    buildCornerCrystal(1352, 628, "#5cf2ff", "#1cc8ff", "#c47aff");
+    buildCornerCrystal(1326, 1025, "#5cf2ff", "#1cc8ff", "#72f5e6");
+    buildCornerCrystal(1858, 1022, "#c47aff", "#9333ea", "#e0aaff");
+    // Glowing Firefly Glass Jar (1334, 960)
+    putMesh(g, cyl12, getMat("#85e6ff", { emissive: "#48b8ff", ei: 0.75 }), 1334, 10, 960, 7, 14, 7, false, false);
+    putMesh(g, cyl8, getMat("#c99b49"), 1334, 18, 960, 4, 3, 4);
+    const jarHalo = glowSprite("#ffe885", 28); jarHalo.position.set(1334, 12, 960); jarHalo.material.opacity = 0.5; g.add(jarHalo);
 
     // Gothic Stone Balustrade along south edge of balcony (z=1062)
     for (let x = 1350; x <= 1850; x += 44) {
@@ -895,11 +1453,10 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     blk(g, 1600, 1064, 530, 12, 26, 6, "#788290");
     blk(g, 1600, 1064, 530, 14, 0, 5, "#464f5c");
 
-    // Cozy Blood-Rose Tea Table for Nữ Hoàng Huyết Nguyệt at (1400, 1000)
+    // Cozy Blood-Rose Tea Table with Rich Crimson Velvet Cloth & Gold Trim at (1400, 995)
     putMesh(g, cyl12, getMat("#4a2d24"), 1400, 12, 995, 16, 24, 16);
-    putMesh(g, cyl12, getMat("#7a1f30"), 1400, 24.5, 995, 19, 2, 19);
-    putMesh(g, cyl8, getMat("#e8d9be"), 1396, 28, 994, 3, 5, 3); // teapot
-    putMesh(g, cyl8, getMat("#f0e6d2"), 1406, 27, 998, 2.2, 3, 2.2); // teacup
+    putMesh(g, cyl12, getMat("#a31932"), 1400, 24.5, 995, 20, 4, 20);
+    putMesh(g, cyl12, getMat("#e3bd68"), 1400, 22.5, 995, 20.5, 2, 20.5);
   }
 
   // ============================================================================
@@ -908,13 +1465,37 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   for (const { kind, x, y: z } of HUB.props) {
     if (kind === "anvil") {
       const ag = new T.Group();
-      blk(ag, 0, 0, 44, 28, 0, 14, "#5c3d26");       // heavy oak stump
-      blk(ag, 0, 0, 32, 18, 14, 8, "#464d56");       // anvil waist
-      blk(ag, 0, 0, 52, 22, 22, 10, "#66707c");      // anvil face
-      putMesh(ag, cyl8, getMat("#66707c"), 32, 27, 0, 4, 16, 8).rotation.z = Math.PI / 2; // horn
+      blk(ag, 0, 0, 48, 30, 0, 14, "#4d3220");       // heavy oak stump
+      blk(ag, 0, 0, 50, 32, 4, 3, "#2f343d");        // iron stump band
+      blk(ag, 0, 0, 34, 18, 14, 8, "#3e4552");       // anvil waist
+      blk(ag, 0, 0, 56, 22, 22, 10, "#5c6575");      // anvil face
+      putMesh(ag, cyl8, getMat("#5c6575"), 34, 27, 0, 4, 16, 8).rotation.z = Math.PI / 2; // horn
+      // Glowing Golden Brass Lantern perched right on top of the Anvil (matching reference!)
+      blk(ag, 0, 0, 14, 14, 32, 3, "#c99b49");
+      blk(ag, 0, 0, 11, 11, 35, 13, "#ffe285", { emissive: "#ffb838", ei: 0.95 });
+      blk(ag, 0, 0, 15, 15, 48, 3, "#362b26");
+      blk(ag, 0, 0, 9, 9, 51, 3, "#c99b49");
+      addFlame(ag, 0, 42, 0, 0.65, "#ffc955", "#fffbe0", 38);
+      // Gleaming Forged Silver Battle-Axe resting across the left horn
+      blk(ag, -26, 2, 18, 3, 30, 3, "#6b472d");
+      blk(ag, -36, 2, 14, 14, 29, 4, "#cdd6e3");
       ag.position.set(x, 0, z);
       g.add(ag);
-      addContact(g, x, z, 32, 20, 0.55);
+      addContact(g, x, z, 34, 22, 0.58);
+      // Floating golden fireflies orbiting gently above the rune circle
+      const anvilSparks = [];
+      for (let i = 0; i < 10; i++) {
+        const sp = putMesh(g, octGeo, getMat("#ffe885", { basic: true }), x, 35, z, 2.2, 2.2, 2.2, false, false);
+        sp.userData._dyn = true;
+        anvilSparks.push({ m: sp, ph: i / 10, a: i * 2.399, r: 24 + (i % 4) * 14 });
+      }
+      animated.push(t => {
+        for (const s of anvilSparks) {
+          const ang = t * 0.7 + s.a;
+          s.m.position.set(x + Math.cos(ang) * s.r, 18 + ((t * 14 + s.ph * 48) % 48), z + Math.sin(ang) * s.r);
+          s.m.scale.setScalar(1.1 + 0.5 * Math.sin(t * 5 + s.a));
+        }
+      });
     } else if (kind === "upgrade") {
       // Levitating Arcane Upgrade Crystal on Carved Pedestal
       const ug = new T.Group();
@@ -937,17 +1518,34 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
         orbitG.rotation.y = -t * 1.4;
       });
     } else if (kind === "book") {
-      // Carved Oak Library Lectern with Glowing Open Grimoire
+      // Carved Oak Library Lectern with Radiant Golden Open Grimoire & Fluttering Magic Butterflies/Fireflies!
       const lg = new T.Group();
-      blk(lg, 0, 0, 30, 26, 0, 5, "#4a2e1a");
-      blk(lg, 0, 0, 16, 16, 5, 28, "#5e3b22");
-      const desk = blk(lg, 0, 0, 58, 38, 33, 5, "#744a2c"); desk.rotation.x = 0.2;
-      const pageL = blk(lg, -12, 0, 22, 28, 38, 2.5, "#f5ead0"); pageL.rotation.set(0.2, 0, 0.08);
-      const pageR = blk(lg, 12, 0, 22, 28, 38, 2.5, "#f5ead0"); pageR.rotation.set(0.2, 0, -0.08);
-      const glow = glowSprite("#82d8ff", 44); glow.position.set(0, 44, 0); glow.material.opacity = 0.25; lg.add(glow);
+      blk(lg, 0, 0, 34, 28, 0, 6, "#3d2415");
+      blk(lg, 0, 0, 18, 18, 6, 27, "#54341e");
+      const desk = blk(lg, 0, 0, 62, 42, 33, 5, "#6b4226"); desk.rotation.x = 0.2;
+      const pageL = blk(lg, -13, 0, 24, 30, 38, 2.8, "#fff8d6", { emissive: "#ffd975", ei: 0.72 }); pageL.rotation.set(0.2, 0, 0.08);
+      const pageR = blk(lg, 13, 0, 24, 30, 38, 2.8, "#fff8d6", { emissive: "#ffd975", ei: 0.72 }); pageR.rotation.set(0.2, 0, -0.08);
+      const glow = glowSprite("#ffe89e", 66); glow.position.set(0, 46, 0); glow.material.opacity = 0.5; lg.add(glow);
       lg.position.set(x, 0, z);
       g.add(lg);
-      addContact(g, x, z, 34, 24, 0.5);
+      addContact(g, x, z, 36, 26, 0.54);
+      addLight(x, 62, z, "#ffe094", 165, 340, 0, 0.05, "castle");
+      // 6 fluttering golden & cyan arcane fireflies rising off the glowing open Grimoire!
+      const motes = [];
+      for (let i = 0; i < 6; i++) {
+        const col = i % 2 === 0 ? "#ffe875" : "#66f2ff";
+        const m = putMesh(g, octGeo, getMat(col, { basic: true }), x, 46, z, 2.4, 2.4, 2.4, false, false);
+        m.userData._dyn = true;
+        motes.push({ m, a: i * 1.05, r: 16 + (i % 3) * 14, ph: i / 6 });
+      }
+      animated.push(t => {
+        glow.material.opacity = 0.42 + 0.12 * Math.sin(t * 2.8);
+        for (const s of motes) {
+          const ang = t * 0.95 + s.a;
+          s.m.position.set(x + Math.cos(ang) * s.r, 42 + ((t * 14 + s.ph * 36) % 36), z + Math.sin(ang) * s.r);
+          s.m.scale.setScalar(1 + 0.4 * Math.sin(t * 7 + s.a));
+        }
+      });
     } else if (kind === "chest") {
       // Ornate Royal Gold-Trimmed Treasure Chest on Crimson Mat
       const cg = new T.Group();
@@ -960,36 +1558,51 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       g.add(cg);
       addContact(g, x, z, 32, 22, 0.52);
     } else if (kind === "portal") {
-      // Dramatic Gothic Carved Stone Dungeon Portal Archway
+      // Grand Circular Gold-Trimmed Galaxy Dungeon Portal (matching reference!)
       const pg = new T.Group();
-      putMesh(pg, cyl16, getMat("#4e5663"), 0, 4, 0, 74, 8, 74);
-      putMesh(pg, cyl16, getMat("#697382"), 0, 8.5, 0, 66, 2, 66);
-      // Twin fluted stone piers + gothic archway ring
-      for (const sx of [-52, 52]) {
-        blk(pg, sx, 0, 22, 24, 8, 64, "#586270");
-        blk(pg, sx, 0, 26, 28, 72, 6, "#8590a0");
-        addFlame(pg, sx, 84, 0, 0.85, "#a678ff", "#e8d6ff", 28);
+      // Stepped circular obsidian & antique-gold dais platform
+      putMesh(pg, cyl16, getMat("#2a3245"), 0, 4, 0, 76, 8, 76);
+      putMesh(pg, cyl16, getMat("#c99b49"), 0, 8.5, 0, 74, 2, 74);
+      putMesh(pg, cyl16, getMat("#364059"), 0, 10.5, 0, 66, 2.5, 66);
+      // Heavy circular stone & gold portal arch ring inlaid with glowing rune gems
+      const arch = new T.Mesh(new T.TorusGeometry(54, 10, 8, 28), getMat("#3e4861"));
+      arch.position.set(0, 58, 0); arch.castShadow = true; pg.add(arch);
+      const goldTrim = new T.Mesh(new T.TorusGeometry(54, 3, 6, 28), getMat("#d9ad52"));
+      goldTrim.position.set(0, 58, 8); pg.add(goldTrim);
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        const gemCol = i % 2 === 0 ? "#66f2ff" : "#ffe066";
+        putMesh(pg, octGeo, getMat(gemCol, { emissive: gemCol, ei: 0.9 }), Math.cos(a) * 54, 58 + Math.sin(a) * 54, 9.5, 4.5, 4.5, 4.5, false, false);
       }
-      const arch = new T.Mesh(new T.TorusGeometry(52, 9, 8, 28), getMat("#5e6978"));
-      arch.position.set(0, 64, 0); arch.castShadow = true; pg.add(arch);
-      // Deep dimensional vortex core + rotating arcane rings
-      const disc = new T.Mesh(new T.CircleGeometry(45, 32), getMat("#2a1656", { basic: true }));
-      disc.position.set(0, 64, 1); pg.add(disc);
-      const vortexRings = [];
-      for (let i = 0; i < 3; i++) {
-        const arc = new T.Mesh(
-          new T.TorusGeometry(16 + i * 11, 2.2, 6, 36, 4.6),
-          getMat(i % 2 ? "#6eece6" : "#b87cff", { basic: true })
-        );
-        arc.position.set(0, 64, 2.5 + i * 0.6);
-        pg.add(arc);
-        vortexRings.push(arc);
-      }
+      // Swirling Violet-Magenta Galaxy Vortex inside the portal!
+      const vortexTex = img.portal_vortex_new ? texOf(img.portal_vortex_new, 1, 1, false) : null;
+      const vortexMat = vortexTex
+        ? new T.MeshBasicMaterial({ map: vortexTex, transparent: true, side: T.DoubleSide })
+        : getMat("#9c38e8", { basic: true });
+      const vortex = new T.Mesh(new T.CircleGeometry(47, 32), vortexMat);
+      vortex.position.set(0, 58, 1.5);
+      vortex.userData._dyn = true;
+      pg.add(vortex);
+      const pHalo = glowSprite("#c866ff", 110); pHalo.position.set(0, 58, 6); pHalo.material.opacity = 0.45; pg.add(pHalo);
       pg.position.set(x, 0, z);
       g.add(pg);
-      addLight(x, 66, z + 24, "#a678ff", 140, 380, 72, 0.09, "castle");
+      addLight(x, 62, z + 26, "#b866ff", 185, 420, 0, 0.08, "castle");
+      // 10 colorful fluttering fireflies / arcane butterflies (gold, magenta, cyan) drifting around portal
+      const pMotes = [];
+      for (let i = 0; i < 10; i++) {
+        const col = ["#ffe875", "#ff66cc", "#66f2ff"][i % 3];
+        const m = putMesh(g, octGeo, getMat(col, { basic: true }), x, 48, z, 2.5, 2.5, 2.5, false, false);
+        m.userData._dyn = true;
+        pMotes.push({ m, a: i * 0.63, r: 36 + (i % 4) * 16, ph: i / 10 });
+      }
       animated.push(t => {
-        vortexRings.forEach((a, i) => { a.rotation.z = t * (i % 2 ? -1.1 : 1.3) + i * 2; });
+        vortex.rotation.z = -t * 1.4;
+        pHalo.material.opacity = 0.38 + 0.1 * Math.sin(t * 3.2);
+        for (const s of pMotes) {
+          const ang = t * 0.8 + s.a;
+          s.m.position.set(x + Math.cos(ang) * s.r, 24 + ((t * 16 + s.ph * 72) % 72), z + Math.sin(ang) * s.r * 0.65);
+          s.m.scale.setScalar(1 + 0.4 * Math.sin(t * 6 + s.a));
+        }
       });
     } else if (kind === "herb") {
       // Cozy Timber-Edged Herb Greenhouse Planter with Wooden Trellis & Lush Herbs
@@ -1357,19 +1970,23 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     hubLights,
     update(t, nightFactor = 0) {
       for (const fn of animated) fn(t, nightFactor);
-      // Dynamic light modulation: garden lanterns brighten warmly at night, interior candles flicker gently
+      // Dynamic day-night light modulation: castle stays warmly & brightly lit at night; garden lanterns glow warmly at night
       for (const L of hubLights) {
-        const boost = L.zone === "garden" ? (0.35 + nightFactor * 1.15) : (0.9 + nightFactor * 0.28);
+        const boost = L.zone === "garden" ? (0.22 + nightFactor * 1.45) : (0.78 + nightFactor * 0.92);
         const flick = 1 + L.flicker * Math.sin(t * 8.5 + L.phase);
         L.light.intensity = L.baseI * boost * flick;
-        if (L.halo) L.halo.material.opacity = L.baseOp * Math.min(1.25, boost) * (0.9 + 0.1 * Math.sin(t * 9 + L.phase));
+        if (L.halo) L.halo.material.opacity = L.baseOp * Math.min(1.35, boost) * (0.9 + 0.1 * Math.sin(t * 9 + L.phase));
       }
       for (const [n, m] of people) {
         m.position.set(n.x, 0, n.y);
         const moving = Math.hypot(n.x - (m.lx ?? n.x), n.y - (m.ly ?? n.y)) > 0.05;
         m.lx = n.x; m.ly = n.y;
         const f = (moving ? Math.floor(t * 6) : Math.floor(t * 1.2) % 3 === 0 ? 1 : 0) % 2;
-        if (m.isSprite) {
+        if (m.isVoxelNpc && actionPose) {
+          m.rotation.y = n.dir || 0;
+          const row = n.act === "hammer" ? 5 : n.act === "tend" ? 10 : 0;
+          actionPose(m.parts, row, t + (n.x * 0.01), moving);
+        } else if (m.isSprite) {
           const tex = tx("npc_" + m.npcKind + (f ? "_b" : "_a"));
           if (m.spr.material.map !== tex) {
             m.spr.material.map = tex; m.spr.material.needsUpdate = true;

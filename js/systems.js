@@ -44,7 +44,7 @@ hubState.fish=[0,1,2].map(()=>({x:1550,y:1980,a:0}));
 hubState.fishing={state:"none",x:1550,y:2000};
 let biteAt=0;
 function updateWorld(now=Date.now()){
-  hubState.time01=(now%360000)/360000;
+  hubState.time01=(now%120000)/120000;
   hubState.herbs.forEach((h,i)=>{
     h.readyAt=save.plants[i];
     h.stage=h.readyAt?clamp(Math.floor((now-h.readyAt+90000)/30000),0,3):0;
@@ -56,8 +56,9 @@ function updateWorld(now=Date.now()){
   });
   const bob=hubState.fishing;
   if(bob.state!=="none")bob.state=now<biteAt?"wait":now<biteAt+500?"bite":"none";
-  const minute=Math.floor(hubState.time01*1440);
-  const hud="Quặng "+save.inventory.ore+" · Thảo dược "+(room?runHerbs:save.inventory.herb)+" · "+String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0")+(storageError?" · Chưa lưu được":"");
+  const minute=Math.floor(hubState.time01*1440),hour=Math.floor(minute/60);
+  const phase=hour>=5&&hour<8?"Bình minh":hour>=8&&hour<17?"Ban ngày":hour>=17&&hour<20?"Hoàng hôn":"Ban đêm";
+  const hud="Quặng "+save.inventory.ore+" · Thảo dược "+(room?runHerbs:save.inventory.herb)+" · "+String(hour).padStart(2,"0")+":"+String(minute%60).padStart(2,"0")+" ("+phase+")"+(storageError?" · Chưa lưu được":"");
   if(el("resources").textContent!==hud)el("resources").textContent=hud;
 }
 function garden(i){
@@ -188,6 +189,12 @@ function stationMenu(id){
     }:null]]);
   }else if(id==="inventory"){
     panel("Túi đồ và trang bị",wallet+" · "+save.inventory.fish+" cá · "+save.inventory.herb+" thảo dược · "+weaponNames[save.equipment.weapon]+" · "+(petNames[save.pet]||"Chưa chọn thú")+" · Tim +"+save.upgrades.hp+" · Mana +"+20*save.upgrades.mana+" · Đóm +"+save.upgrades.flies+" · Kỷ lục combo ×"+save.best+(save.title?" · "+save.title:""),[]);
+  }else if(id==="roster"){
+    const cur=C.heroes.find(h=>h.id===selectedHero);
+    panel("Sảnh Anh Hùng · Chọn Anh Hùng",cur.name+" ("+cur.hearts+" tim · "+cur.count+" đóm) — "+cur.description,C.heroes.map(h=>[
+      h.name+" · "+h.skill.name+(h.id===selectedHero?" (Đang chọn)":""),
+      h.id===selectedHero?null:()=>{selectHero(h.id);save.hero=h.id;persist();closePanel()}
+    ]));
   }else if(id==="book"){
     panel("Thư viện","WASD di chuyển · Space phóng đàn, thả để gọi về · Shift lướt · Q "+skill.name+" · I túi đồ · H dùng thảo dược.",[
       ...C.seasons.slice(1).map(s=>[s.name,()=>panel(s.name,s.text,[["Quay lại",()=>stationMenu(id)]])]),
