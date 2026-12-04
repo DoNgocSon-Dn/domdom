@@ -1234,43 +1234,6 @@ const denContactTex=(()=>{
   x.fillStyle=r;x.fillRect(0,0,64,64);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
 })();
-(()=>{
-  const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
-  Promise.all([
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_idle.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_walk.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_idle.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_walk.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_idle_emissive.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_walk_emissive.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/golden_firefly_v2.png")
-  ]).then(([idleImg,walkImg,idle3q,walk3q,idle3qEm,walk3qEm,ffImg])=>{
-    if(!idleImg||!walkImg)return;
-    denV2Assets.idle=idleImg;denV2Assets.walk=walkImg;
-    denV2Assets.idle3q=idle3q;denV2Assets.walk3q=walk3q;
-    denV2Assets.idle3qEm=idle3qEm;denV2Assets.walk3qEm=walk3qEm;
-    if(ffImg){
-      const frames=[];
-      for(let f=0;f<4;f++){
-        const [c,cx]=sheet(16,16);cx.drawImage(ffImg,f*16,0,16,16,0,0,16,16);
-        frames.push(texOf(c));
-      }
-      denV2Assets.ffFrames=frames;
-    }
-    denV2Assets.ready=true;
-    if((DEN_V2_MODE==="v2"||DEN_V2_MODE==="v2_prev")&&heroId==="den"&&typeof setHero==="function")setHero("den");
-    for(let i=0;i<lobbyFigs.length;i++){
-      const m=lobbyFigs[i];
-      if((DEN_V2_MODE==="v2"||DEN_V2_MODE==="v2_prev")&&m?.userData?.id==="den"&&m.parent){
-        const par=m.parent,life=m.userData.life,ffs=m.userData.ffs;
-        par.remove(m);
-        const nw=heroBody("den");
-        nw.userData.life=life;nw.userData.id="den";if(ffs)nw.userData.ffs=ffs;
-        par.add(nw);lobbyFigs[i]=nw;
-      }
-    }
-  });
-})();
 function makeDenV2PrevMat(map){
   const mat=new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide});
   mat.emissive.setScalar(.44);
