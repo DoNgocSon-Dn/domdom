@@ -877,13 +877,9 @@ const arcGeo=new T.RingGeometry(16,22,16,1,0,2.2),ringGeo=new T.RingGeometry(.9,
 const skillSeen=new Set(),heroFxSeen=new WeakSet();
 function skillVfx(ox,oz){
   for(const fx of skillFx){if(skillSeen.has(fx))continue;skillSeen.add(fx);
-    if(fx.kind==="flash"){const f=flat(ringGeo,"#fff2a0",ox+fx.x,oz+fx.y,0,.6,true);f.m.scale.set(.2,.2,1);f.m.geometry=new T.RingGeometry(fx.r*.8,fx.r,48);burstLight.color.set("#fff2a0");burst(ox+fx.x,oz+fx.y,50)}
-    else if(fx.kind==="ice"){flat(new T.RingGeometry(fx.r*.75,fx.r,48),"#9fdcff",ox+fx.x,oz+fx.y,0,.9,true);flat(new T.CircleGeometry(fx.r,48),"#2c6f9a",ox+fx.x,oz+fx.y,0,1,false);burstLight.color.set("#9fdcff");burst(ox+fx.x,oz+fx.y,40)}
-    else if(fx.kind==="wind"){const dx=fx.x2-fx.x,dy=fx.y2-fx.y,L=Math.hypot(dx,dy)||1,f=flat(plateGeo,"#fff0b0",ox+(fx.x+fx.x2)/2,oz+(fx.y+fx.y2)/2,-Math.atan2(dy,dx),.45,false);f.m.geometry=new T.PlaneGeometry(L,14);for(let k=0;k<20;k++)emitTrail(ox+fx.x+dx*k/20,12,oz+fx.y+dy*k/20)}}
-    for(const fx of skillFx){if(!heroFxSeen.has(fx)&&fx.kind!=="petbolt")emitFx(selectedHero,ox+(fx.x2??fx.x),18,oz+(fx.y2??fx.y),14,(fx.r||40)*.6,60,.8)}
-    for(const fx of skillFx){if(heroFxSeen.has(fx))continue;heroFxSeen.add(fx);const c={rain:"#c8ff7a",cloneboom:"#b07cff",mech:"#ffa040",moon:"#ff3048",summon:"#7af0e0",poison:"#8cff5a",stealth:"#9a7cff"}[fx.kind];if(!c)continue;
-      const x=ox+(fx.kind==="rain"?fx.x2:fx.x),z=oz+(fx.kind==="rain"?fx.y2:fx.y),r=fx.kind==="rain"||fx.kind==="cloneboom"?fx.r:60;
-      flat(new T.RingGeometry(r*.8,r,48),c,x,z,0,.7,true);burstLight.color.set(c);burst(x,z,fx.kind==="cloneboom"?60:30)}
+    const c={flash:"#fff2a0",ice:"#9fdcff",wind:"#7affd4",shield:"#ff9933",rain:"#8aff66",cloneboom:"#d95cff",mech:"#4ce8ff",moon:"#ff2448",summon:"#5cf2dc",poison:"#8cff5a",stealth:"#c27cff"}[fx.kind];
+    if(c){burstLight.color.set(c);burst(ox+(fx.kind==="rain"?(fx.x2??fx.x):fx.x),oz+(fx.kind==="rain"?(fx.y2??fx.y):fx.y),45)}
+  }
   if(skillSeen.size>40)for(const fx of skillSeen)if(!skillFx.includes(fx))skillSeen.delete(fx);
 }
 // ---------- Vật lý riêng từng hang: nước bắn (rêu), tuyết tung + dấu chân (băng), bụi mù (bụi) ----------
@@ -1560,6 +1556,7 @@ function syncPet(ox,oz,sliding){
 }
 // ---------- Hiệu ứng chiêu riêng: vòng rune dưới chân + hình đặc trưng theo loại chiêu ----------
 const runeMeshes=[],spikes=[],sigSeen=new WeakSet();
+let customSkillVfx=null;
 function runeAt(x,z,r,color,life=.9){let m=runeMeshes.find(m=>!m.visible);
   if(!m){m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tx("p_runecircle"),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=-Math.PI/2;scene.add(m);runeMeshes.push(m)}
   m.visible=true;m.material.color.set(color);m.position.set(x,2.2,z);m.userData={at:time,life,r};return m}
@@ -1567,27 +1564,9 @@ function spikeAt(x,z,color,h){let m=spikes.find(m=>!m.visible);
   if(!m){m=new T.Mesh(new T.ConeGeometry(1,1,5),new T.MeshBasicMaterial({transparent:true}));scene.add(m);spikes.push(m)}
   m.visible=true;m.material.color.set(color);m.position.set(x,0,z);m.userData={at:time,h,life:1.1};return m}
 function signatureVfx(ox,oz){
-  const P=hfx(),hx=hero.position.x,hz=hero.position.z-V.feet;
-  for(const fx of skillFx){if(sigSeen.has(fx)||fx.kind==="petbolt")continue;sigSeen.add(fx);
-    const x=ox+fx.x,z=oz+fx.y,r=fx.r||60;
-    runeAt(x,z,Math.max(70,r*.9),P.c[0]);
-    if(fx.kind==="flash"){for(let i=0;i<24;i++){const a=tau*i/24;emitFx("den",x+Math.cos(a)*r,10,z+Math.sin(a)*r,1,2,20,.7)}const p2=vfxGlow("#fff2a0",60,x,60,z,.9);p2.scale.set(40,160,1)}
-    if(fx.kind==="ice")for(let i=0;i<12;i++){const a=Math.random()*tau,d=Math.sqrt(Math.random())*r;spikeAt(x+Math.cos(a)*d,z+Math.sin(a)*d,"#bfe9ff",14+Math.random()*18)}
-    if(fx.kind==="wind"){const dx=fx.x2-fx.x,dy=fx.y2-fx.y;for(let k=0;k<3;k++)flat(new T.RingGeometry(26,34,20,1,0,Math.PI),"#e8fff6",ox+fx.x+dx*(k+1)/4,oz+fx.y+dy*(k+1)/4,-Math.atan2(dy,dx)+Math.PI/2,.4,true);emitFx("gio",ox+fx.x2,14,oz+fx.y2,12,30,70)}
-    if(fx.kind==="stealth")emitFx("ninja",x,16,z,24,18,55,.9);
-    if(fx.kind==="summon")runeAt(x,z,150,"#6ff0dc",1.6);
-    if(fx.kind==="moon"){const m=vfxGlow("#ff3048",90,x,110,z,.8);emitFx("nguyet",x,30,z,16,30,60,1)}
-    if(fx.kind==="mech")for(let i=0;i<10;i++)emitFx("kysu",x,30,z,1,26,80,.6);
-  }
-  // Hiệu ứng kéo dài: hạt riêng trong vùng chiêu và quanh hào quang.
-  for(const zn of zones)if(Math.random()<.35)emitFx(selectedHero,ox+zn.x+(Math.random()-.5)*zn.r*1.6,zn.kind==="rain"?60:8,oz+zn.y+(Math.random()-.5)*zn.r*1.2,1,4,10,.7);
-  if(p.shieldT>0&&Math.random()<.5){const a=Math.random()*tau;emitFx("lua",hx+Math.cos(a)*40,14,hz+Math.sin(a)*40,1,2,10,.5)}
-  if(p.mechT>0){if(Math.random()<.4){const a=Math.random()*tau;emitFx("kysu",hx+Math.cos(a)*30,20+Math.random()*30,hz+Math.sin(a)*30,1,2,20,.3)}const h=runeAt(hx,hz,60,"#3fc8ff",.05);h.position.y=50}
-  if(p.moonT>0){const m=vfxGlow("#ff3048",60,hx,95,hz,.7);if(Math.random()<.3)emitFx("nguyet",hx,30,hz,1,40,30,.6)}
-  for(const m of runeMeshes){if(!m.visible)continue;const u=m.userData,a=(time-u.at)/u.life;if(a>=1||a<0){m.visible=false;continue}
-    const k=u.r*2*(.6+.4*Math.min(1,a*4));m.scale.set(k,k*.67,1);m.rotation.z=time*1.5;m.material.opacity=a<.7?1:(1-a)/.3}
-  for(const m of spikes){if(!m.visible)continue;const u=m.userData,a=(time-u.at)/u.life;if(a>=1||a<0){m.visible=false;continue}
-    const g=Math.min(1,a*6),k=a<.75?1:(1-a)/.25;m.scale.set(5*k,u.h*g*k,5*k);m.position.y=u.h*g*k/2;m.material.opacity=k}
+  const hx=hero.position.x,hz=hero.position.z-V.feet;
+  if(!customSkillVfx&&window.createSkillVfx)customSkillVfx=window.createSkillVfx({T,scene,glowSprite});
+  if(customSkillVfx)customSkillVfx.update(ox,oz,hx,hz,time,p,zones,skillFx);
   // Tia cáo: vệt sáng ngắn tới quái bị làm chậm.
   for(const fx of skillFx)if(fx.kind==="petbolt"&&time-fx.at<.3&&!sigSeen.has(fx)){sigSeen.add(fx);const dx=fx.x2-fx.x,dy=fx.y2-fx.y,L=Math.hypot(dx,dy)||1,f=flat(plateGeo,"#ffd999",ox+(fx.x+fx.x2)/2,oz+(fx.y+fx.y2)/2,-Math.atan2(dy,dx),.3,false);f.m.geometry=new T.PlaneGeometry(L,6);f.m.position.y=14}
 }
@@ -1874,11 +1853,11 @@ render=function(){
     const sunAngle=(hubState.time01-.25)*Math.PI;
     sunX=Math.cos(sunAngle)*-680;
     sunY=220+Math.max(0,Math.sin(sunAngle))*420;
-    // Exterior garden: bright noon daylight -> amber sunset -> deep sapphire moonlight
-    const extSky=tmpA.set("#dceeff").lerp(tmpB.set("#ff9b6a"),dusk*.72).lerp(tmpB.set("#2c4178"),hubNight).clone();
-    const extGround=tmpA.set("#7d996e").lerp(tmpB.set("#7a4d3f"),dusk*.55).lerp(tmpB.set("#182542"),hubNight).clone();
-    const extSun=tmpA.set("#fff4d9").lerp(tmpB.set("#ff9848"),dusk*.8).lerp(tmpB.set("#7094e8"),hubNight).clone();
-    const extHemiI=.48+1.05*day,extSunI=.36+1.45*day;
+    // Exterior garden: bright noon daylight -> amber sunset -> luminous, clearly readable sapphire moonlight at night
+    const extSky=tmpA.set("#dceeff").lerp(tmpB.set("#ff9b6a"),dusk*.72).lerp(tmpB.set("#6e92db"),hubNight).clone();
+    const extGround=tmpA.set("#7d996e").lerp(tmpB.set("#7a4d3f"),dusk*.55).lerp(tmpB.set("#3b527a"),hubNight).clone();
+    const extSun=tmpA.set("#fff4d9").lerp(tmpB.set("#ff9848"),dusk*.8).lerp(tmpB.set("#a8caff"),hubNight).clone();
+    const extHemiI=.88+.65*day,extSunI=.78+1.05*day;
     // Interior castle: bright sunlit hall by day -> warm amber dusk -> cozy brightly-lit golden lantern sanctuary at night
     const intSky=tmpA.set("#e6ecf7").lerp(tmpB.set("#f2a86e"),dusk*.55).lerp(tmpB.set("#9482a8"),hubNight*.65).clone();
     const intGround=tmpA.set("#8f7a62").lerp(tmpB.set("#805642"),dusk*.5).lerp(tmpB.set("#78583e"),hubNight*.7).clone();

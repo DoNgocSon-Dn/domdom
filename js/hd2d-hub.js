@@ -859,6 +859,14 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
         addContact(g, gx, gz, 9, 9, 0.4);
       }
     }
+    // Warm night-time garden PointLights illuminating the avenue, fountain, greenhouse, sakura grove, practice yard & pond!
+    addLight(960, 72, 1340, "#ffd280", 160, 480, 0, 0.06, "garden");
+    addLight(960, 78, 1620, "#a8e6ff", 175, 520, 0, 0.04, "garden");
+    addLight(960, 72, 1940, "#ffd280", 160, 480, 0, 0.06, "garden");
+    addLight(350, 76, 1340, "#ffe094", 150, 460, 0, 0.05, "garden");
+    addLight(1560, 76, 1300, "#ffcce0", 155, 460, 0, 0.05, "garden");
+    addLight(385, 76, 1950, "#ffd280", 150, 460, 0, 0.05, "garden");
+    addLight(1550, 76, 1980, "#9ce8ff", 155, 460, 0, 0.05, "garden");
   }
 
   // ============================================================================

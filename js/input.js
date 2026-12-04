@@ -51,11 +51,14 @@ function useSkill(){
     p.vx=p.vy=0;
     return;
   }
-  if(!room)hitDummies(p.x,p.y,p.x,p.y,skill.radius,skill.damage??0);
+  if(!room)hitDummies(p.x,p.y,p.x,p.y,skill.radius,skill.damage??1);
   for(const e of enemies.slice()){
     if(e.hp<=0||dist(p,e)>skill.radius)continue;
-    if(skill.kind==="flash")e.stun=e.type==="boss"?skill.bossDuration:skill.duration;
-    else{
+    if(skill.kind==="flash"){
+      e.stun=e.type==="boss"?skill.bossDuration:skill.duration;
+      if(e.type!=="boss"){const d=dist(p,e)||1;move(e,(e.x-p.x)/d*28,(e.y-p.y)/d*28,e.r)}
+      damageEnemy(e,1);
+    }else{
       e.slow=skill.duration;
       e.slowFactor=skill.slowFactor;
       damageEnemy(e,skill.damage);
@@ -77,6 +80,17 @@ async function toggleFull(){
 }
 el("full").onclick=toggleFull;
 el("full").addEventListener("pointerdown",e=>e.stopPropagation());
+function cycleHero(dir=1){
+  if(mode!=="play"||room)return;
+  const i=C.heroes.findIndex(h=>h.id===selectedHero);
+  const next=C.heroes[(i+dir+C.heroes.length)%C.heroes.length];
+  selectHero(next.id);save.hero=next.id;persist();
+  skillCd=0;setMana(C.mana.max);
+}
+if(el("swap-hero")){
+  el("swap-hero").onclick=()=>{cycleHero(1);el("swap-hero").blur()};
+  el("swap-hero").addEventListener("pointerdown",e=>e.stopPropagation());
+}
 document.addEventListener("fullscreenchange",()=>{
   el("full").setAttribute("aria-label",document.fullscreenElement?"Thoát toàn màn hình":"Bật toàn màn hình");
 });
@@ -128,6 +142,9 @@ window.addEventListener("keydown",e=>{
   }
   if(mode==="play"&&(e.code==="ShiftLeft"||e.code==="ShiftRight")){
     e.preventDefault();if(!e.repeat)dash();return
+  }
+  if(mode==="play"&&!room&&e.code==="Tab"){
+    e.preventDefault();if(!e.repeat)cycleHero(e.shiftKey?-1:1);return
   }
   if(mode==="play"&&e.code==="KeyI"&&!e.repeat){stationMenu("inventory");return}
   if(e.code==="KeyH"&&!e.repeat)useHerb();
