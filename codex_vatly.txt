@@ -1,9 +1,0 @@
-Game "Hầm Đom Đóm" (Three.js, file js/three-view.js là phần dựng 3D; js/*.js khác là mô phỏng 2D). Hãy thêm 3 hiệu ứng vật lý cho 3 đảo, CHỈ là hiệu ứng hình ảnh, không đổi luật chơi. room 0 = Đảo Cỏ Vàng, room 1 = Đảo Lá Thu, room 2 = Đảo Tuyết. Đàn đóm là mảng `flies` (f.x, f.y là toạ độ 2D, f.state là "orbit" | "out" | "back" | ...). Toạ độ 3D của một điểm 2D là (roomX(room)+x, độ cao, y). Hãy học cách làm của các hệ hạt có sẵn: stepKicks/kick (hạt tung khi bước), stepLeaves/leafDrop (lá rụng), stepDots (hạt bay theo môi trường).
-1. Đảo Lá Thu (room 1): khi đàn đóm bay về (state "back"), lá khô trên mặt đất bốc lên thành dải xoáy cam đỏ, đuổi theo đuôi từng con đóm rồi rơi lả tả xuống.
-2. Đảo Tuyết (room 2): khi đóm bay sát một cây thông hoặc cây phủ tuyết (xem mảng `trees`, có `userData.tree` với n, x, z, h và cơ chế rung khi đóm bay qua), mảng tuyết trên tán sụp xuống thành một đám bụi tuyết trắng rơi theo trọng lực. Mỗi cây có thời gian hồi khoảng 2 giây.
-3. Đảo Cỏ Vàng (room 0): khi đàn đóm bay về, phấn cỏ vàng mờ trong đồng cỏ bị cuốn theo vệt bay, bắt sáng nhẹ rồi tan dần.
-Yêu cầu:
-- Code ngắn gọn, theo phong cách sẵn có trong file (dùng THREE.Points và Float32Array dùng lại, không tạo object mới mỗi khung hình). Mỗi hệ tối đa 300 hạt.
-- Không sửa các phần khác: mô hình nhân vật, quái, cây, zoom, camera.
-- Kiểm tra bằng `node --check js/three-view.js` và `node kiem-tra-m2.cjs` (phải in "Thắng ...").
-Xong thì viết tóm tắt ngắn vào codex_ketqua.md.

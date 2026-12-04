@@ -1,5 +1,0 @@
-Đã hoàn thành T1 và cập nhật [PROGRESS.md](<D:/Download/taogame/game moi/PROGRESS.md>). Room 0 hiện là hub 1920×2240 liền mạch. Người chơi có thể đi từ vườn qua cửa chính tới ngai, chọn anh hùng, nói chuyện với 5 NPC, thử chiêu trên 3 hình nộm và vào dungeon. Thắng, thua hoặc chơi lại đều đưa người chơi về trước cổng.
-
-`node --check` đạt trên cả 18 tệp JavaScript. Bài kiểm tra mô phỏng đạt cho đường đi, va chạm, nhãn E gần nhất, hội thoại, sát thương hình nộm và thưởng nhiệm vụ đúng một lần. Bot thắng cả 4 hệ. Playwright chạy Edge có cửa sổ và ghi nhận 0 lỗi console. [Ảnh lâu đài](<D:/Download/taogame/game moi/shots/t1-lau-dai.png>) · [Ảnh vườn](<D:/Download/taogame/game moi/shots/t1-vuon.png>)
-
-Theo phạm vi T1, 50 xu thưởng chỉ giữ trong phiên chơi. Các trạm thuộc T2 hiện hiển thị “Sắp mở ở bản sau”.
