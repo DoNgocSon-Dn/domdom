@@ -7,26 +7,65 @@ header,#hint,#full{position:absolute;background:linear-gradient(180deg,rgba(14,2
 #hero-prompt{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:8px;border:1px solid rgba(226,192,118,.55);color:#fff6d6;font-weight:600;letter-spacing:.02em;background:linear-gradient(180deg,rgba(18,28,38,.94),rgba(10,17,24,.94));box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none}
 #vitals{display:grid;gap:2px;min-width:4.5em}#mana{width:100%;height:.55em;accent-color:#4ba3ff}#season-banner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;margin:0;padding:.7em 1.2em;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;background:rgba(10,18,26,.94);border:1px solid rgba(212,175,106,.45);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}header{max-width:calc(100% - 60px);flex-wrap:wrap}#season:not(:empty){flex-basis:100%}
 #map-panel{position:absolute;right:10px;top:48px;width:clamp(88px,14vw,140px);margin:0;padding:5px;background:rgba(12,19,26,.92);border:1px solid rgba(212,175,106,.32);text-align:center;pointer-events:none;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45)}#map-panel canvas{height:auto;image-rendering:pixelated}header{max-width:calc(100% - clamp(110px,16vw,166px))}
-/* Menu chính: đêm sâu, đom đóm bay lơ lửng, tiêu đề phát sáng. */
-#intro{z-index:3;background:radial-gradient(ellipse at 50% 60%,#1d3b2acc,#060d10f2 70%),#04080a;overflow:hidden}
-#intro::before,#intro::after{content:"";position:absolute;inset:-20%;pointer-events:none;background-image:radial-gradient(6px 6px at 12% 30%,#eaff9a,transparent),radial-gradient(4px 4px at 28% 72%,#d8f27a,transparent),radial-gradient(6px 6px at 44% 18%,#fff2a0,transparent),radial-gradient(4px 4px at 61% 64%,#eaff9a,transparent),radial-gradient(6px 6px at 77% 36%,#d8f27a,transparent),radial-gradient(4px 4px at 88% 80%,#fff2a0,transparent),radial-gradient(4px 4px at 6% 88%,#eaff9a,transparent),radial-gradient(6px 6px at 52% 92%,#d8f27a,transparent);filter:drop-shadow(0 0 6px #e8ff9a) drop-shadow(0 0 14px #d8f27a);animation:dom-bay 18s linear infinite}
-#intro::after{transform:scale(1.4) rotate(40deg);opacity:.6;animation-duration:27s;animation-direction:reverse}
-@keyframes dom-bay{0%{translate:0 0;opacity:.5}25%{opacity:1}50%{translate:3% -6%;opacity:.6}75%{opacity:1}100%{translate:0 0;opacity:.5}}
-.menu-card{position:relative;z-index:1;width:min(92vw,400px);padding:34px 30px 26px;border:1px solid #e8ff9a40;border-radius:18px;background:linear-gradient(180deg,#10241fe6,#08131ae6);box-shadow:0 0 0 1px #0008,0 20px 60px #000a,inset 0 1px 0 #ffffff14}
+/* Menu chính & chọn chế độ: nền HD-2D lâu đài ánh trăng / đại sảnh cổng hầm ngục, bố cục lệch trái thoáng đãng. */
+main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint{opacity:0;pointer-events:none}
+#intro{z-index:3;overflow:auto;isolation:isolate;display:grid;place-content:center start;text-align:left;padding:clamp(28px,6vw,88px) clamp(24px,7vw,96px);background:#080d1a}
+#intro::before,#intro::after{content:"";position:fixed;inset:0;pointer-events:none}
+#intro::before{z-index:-3;background:center/cover no-repeat url("assets/pixel/menu/menu_title_bg.jpg");transition:opacity .45s ease}
+#intro .menu-bg-modes{position:fixed;inset:0;z-index:-2;pointer-events:none;background:center/cover no-repeat url("assets/pixel/menu/menu_modes_bg.jpg");opacity:0;transition:opacity .45s ease}
+#intro:has(#modes:not([hidden])) .menu-bg-modes{opacity:1}
+#intro::after{z-index:-1;background:linear-gradient(90deg,rgba(7,11,22,.92) 0%,rgba(8,13,26,.76) 36%,rgba(8,13,26,.22) 68%,rgba(7,11,22,.16) 100%),radial-gradient(ellipse at 72% 46%,transparent 35%,rgba(5,8,16,.55) 100%)}
+.menu-sparks{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.menu-sparks i{position:absolute;width:4px;height:4px;border-radius:1px;background:#ffe799;box-shadow:0 0 8px 2px rgba(245,200,92,.7);opacity:0;animation:ff-drift var(--d,11s) var(--dl,0s) ease-in-out infinite}
+@keyframes ff-drift{0%{transform:translate3d(0,18px,0) scale(.7);opacity:0}22%{opacity:.85}55%{transform:translate3d(22px,-34px,0) scale(1.1);opacity:.95}82%{opacity:.45}100%{transform:translate3d(-10px,-76px,0) scale(.6);opacity:0}}
+.menu-card{position:relative;z-index:1;width:min(90vw,448px);padding:4px 0;text-align:left;color:#f3ede0}
 .menu-card [hidden]{display:none!important}
-.menu-card h2{font:800 clamp(28px,4.4vw,42px)/1.15 "Palatino Linotype","Book Antiqua","Segoe UI",serif;white-space:nowrap;letter-spacing:.02em;margin-bottom:26px;background:linear-gradient(180deg,#fffbd6,#d8f27a 60%,#8fbf4a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #d8f27a88);animation:tieu-de 3.2s ease-in-out infinite}
-@keyframes tieu-de{50%{filter:drop-shadow(0 0 22px #e8ff9acc)}}
-.menu-card button{display:block;width:100%;margin:10px 0;padding:13px;border-radius:999px;font-size:16px;font-weight:700;letter-spacing:.04em;background:linear-gradient(180deg,#eefcb0,#bfe06a);color:#13230f;box-shadow:0 4px 0 #6f8f2a,0 8px 22px #b8e05a33;transition:transform .12s,box-shadow .12s}
-.menu-card button:hover,.menu-card button:focus-visible{background:linear-gradient(180deg,#fbffd8,#d4f07c);transform:translateY(-2px);box-shadow:0 6px 0 #6f8f2a,0 10px 30px #e8ff9a66}
-.menu-card button:active{transform:translateY(2px);box-shadow:0 2px 0 #6f8f2a}
-.menu-card #online{background:linear-gradient(180deg,#b9d4ff,#7fa6e6);box-shadow:0 4px 0 #3b5f9a,0 8px 22px #7fa6e633}
-.menu-card #back{background:transparent;color:#cfdcbf;box-shadow:none;font-weight:600}.menu-card #back:hover,.menu-card #back:focus-visible{background:#ffffff12;box-shadow:none}
-#online-note:empty{display:none}#online-note{margin:6px 0 0;color:#cfe0ff;font-style:italic}
-.menu-card::after{content:"Gọi đàn đom đóm · quét sạch bóng đêm";display:block;margin-top:18px;font-size:12px;color:#9fb58a;letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){#intro::before,#intro::after,.menu-card h2{animation:none}}
+.menu-crest{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px}
+.menu-crest img{width:46px;height:46px;border-radius:10px;border:1px solid rgba(235,196,112,.55);background:#10192d;image-rendering:pixelated;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.18)}
+.menu-crest span{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d9bc7a}
+.menu-card h2{margin:0 0 14px;font:800 clamp(34px,4.6vw,54px)/1.1 "Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.015em;background:linear-gradient(180deg,#fff9e6 0%,#f2c96b 58%,#c99038 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(4,7,16,.88))}
+.menu-rule{width:64px;height:2px;margin:0 0 18px;border:0;background:linear-gradient(90deg,#f2c96b,rgba(242,201,107,0))}
+.menu-lead{margin:0 0 28px;max-width:38ch;font-size:15px;line-height:1.6;color:#cbd5e6;text-shadow:0 2px 10px rgba(4,7,16,.85)}
+.menu-card:has(#modes:not([hidden])) .menu-lead,.menu-card:has(#modes:not([hidden])) .menu-crest{display:none}
+.menu-card button{font:inherit;cursor:pointer;transition:transform .14s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.menu-card button:focus-visible{outline:2px solid #fff3c4;outline-offset:3px}
+.menu-card #play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:220px;padding:15px 32px;border-radius:12px;border:1px solid #ffe7a8;background:linear-gradient(180deg,#fae29b 0%,#dca238 100%);color:#191207;font-size:16px;font-weight:800;letter-spacing:.03em;white-space:nowrap;box-shadow:0 10px 28px rgba(218,162,56,.28),0 3px 0 #8a5c18,inset 0 1px 0 rgba(255,252,235,.72)}
+.menu-card #play:hover,.menu-card #play:focus-visible{background:linear-gradient(180deg,#fff0be 0%,#eab44b 100%);transform:translateY(-2px);box-shadow:0 14px 34px rgba(242,201,107,.38),0 5px 0 #8a5c18,inset 0 1px 0 rgba(255,255,245,.85)}
+.menu-card #play:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(218,162,56,.22),0 1px 0 #8a5c18}
+#modes{display:grid;gap:12px;animation:menu-in .24s ease-out}
+@keyframes menu-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mode-btn{position:relative;display:grid;gap:6px;width:100%;padding:16px 18px 16px 22px;border-radius:12px;text-align:left;color:#f3ede0;border:1px solid rgba(212,175,106,.28);background:rgba(13,21,38,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 28px rgba(3,6,14,.52),inset 0 1px 0 rgba(255,244,210,.08)}
+.mode-btn::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:rgba(242,201,107,.35);transition:background .16s ease,box-shadow .16s ease}
+.mode-btn:hover,.mode-btn:focus-visible{transform:translateY(-2px);border-color:#f2c96b;background:rgba(19,30,54,.94);box-shadow:0 16px 34px rgba(3,6,14,.65),0 0 0 1px rgba(242,201,107,.28),inset 0 1px 0 rgba(255,244,210,.16)}
+.mode-btn:hover::before,.mode-btn:focus-visible::before{background:#f2c96b;box-shadow:0 0 12px rgba(242,201,107,.75)}
+.mode-btn:active{transform:translateY(1px)}
+.mode-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mode-name{font-size:16px;font-weight:700;letter-spacing:.01em;color:#fff7e3;white-space:nowrap}
+.mode-tag{padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+#offline .mode-tag{background:#f2c96b;color:#191207}
+#online .mode-tag{background:rgba(203,213,230,.12);color:#c5d1e6;border:1px solid rgba(203,213,230,.2)}
+.mode-desc{font-size:13px;line-height:1.45;color:#b2c0d6}
+#online .mode-desc{color:#9aaac4}
+#online-note:empty{display:none}
+#online-note{margin:2px 0 0;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#fde2a4;background:rgba(242,201,107,.12);border:1px solid rgba(242,201,107,.36)}
+.menu-card #back{justify-self:start;margin-top:4px;padding:10px 16px;border-radius:8px;border:1px solid rgba(203,213,230,.22);background:rgba(12,19,34,.72);color:#dce4f2;font-size:14px;font-weight:600;white-space:nowrap}
+.menu-card #back:hover,.menu-card #back:focus-visible{border-color:rgba(242,201,107,.65);background:rgba(20,31,54,.9);color:#fff7e3}
+.menu-card #back:active{transform:translateY(1px)}
+.menu-keys{margin:28px 0 0;font-size:12px;letter-spacing:.02em;color:#93a3be}
+@media(prefers-reduced-motion:reduce){.menu-sparks i,#modes{animation:none}#intro::before,#intro .menu-bg-modes,.menu-card button{transition:none}}
+@media(prefers-reduced-transparency:reduce){.mode-btn{background:#0f172a;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(max-width:720px){
+  #intro{place-content:end center;padding:20px 16px max(24px,5vh)}
+  #intro::before{background-position:78% top}
+  #intro .menu-bg-modes{background-position:75% top}
+  #intro::after{background:linear-gradient(180deg,rgba(7,11,22,.10) 0%,rgba(7,11,22,.52) 48%,rgba(7,11,22,.96) 78%)}
+  .menu-card{width:min(100%,440px);padding:20px;border-radius:12px;background:rgba(10,16,30,.86);border:1px solid rgba(212,175,106,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .menu-card #play{width:100%}
+  .menu-keys{margin-top:18px}
+}
 #hub-dialog{position:absolute;z-index:3;bottom:7%;left:50%;transform:translateX(-50%);width:min(76vw,520px);padding:18px 24px;background:#132332f5;border:2px solid #bd9a59;color:#fff4d4;box-shadow:0 6px 28px #000a}#hub-dialog h2{margin:0;font: bold 20px "Palatino Linotype","Book Antiqua",serif}#hub-dialog small{color:#c5cebb}
 #hub-dialog{border-radius:16px;max-height:84dvh;overflow:auto;background:linear-gradient(#142d32,#0a1926)}#hub-actions{display:grid;gap:6px;margin:12px 0}#hub-actions button{border-radius:14px;text-align:left}#hub-actions button:disabled{opacity:.65;cursor:default}
-</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><h2 id="hub-title"></h2><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div><small>↑↓ chọn · E / Enter đồng ý · Esc đóng</small></section><p id="hint">I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><section class="menu-card"><h2 id="intro-title">Hầm Đom Đóm</h2><button id="play">Chơi</button><div id="modes" hidden><button id="offline">Chơi đơn</button><button id="online">Chơi cùng bạn (co-op)</button><p id="online-note" role="status"></p><button id="back">Quay lại</button></div></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
+</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><h2 id="hub-title"></h2><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div><small>↑↓ chọn · E / Enter đồng ý · Esc đóng</small></section><p id="hint">I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><div class="menu-bg-modes" aria-hidden="true"></div><div class="menu-sparks" aria-hidden="true"><i style="left:54%;top:62%;--d:10s;--dl:-2s"></i><i style="left:68%;top:48%;--d:13s;--dl:-5s"></i><i style="left:79%;top:70%;--d:9s;--dl:-1s"></i><i style="left:61%;top:78%;--d:12s;--dl:-7s"></i><i style="left:86%;top:54%;--d:11s;--dl:-4s"></i><i style="left:46%;top:72%;--d:14s;--dl:-9s"></i></div><section class="menu-card"><div class="menu-crest"><img src="assets_rework/portraits/lantern_keeper_portrait.png" alt="Người Gác Đèn"><span>Lâu Đài Anh Hùng</span></div><h2 id="intro-title">Hầm Đom Đóm</h2><hr class="menu-rule" aria-hidden="true"><p class="menu-lead">Thắp đèn giữa đêm sâu, dẫn đàn đom đóm chinh phục bốn mùa hầm ngục.</p><button id="play">Chơi ngay</button><div id="modes" hidden><button id="offline" class="mode-btn"><span class="mode-head"><span class="mode-name">Chơi đơn</span><span class="mode-tag">Sẵn sàng</span></span><span class="mode-desc">Khám phá Lâu Đài, chọn 10 anh hùng và vượt 4 mùa hầm ngục.</span></button><button id="online" class="mode-btn"><span class="mode-head"><span class="mode-name">Chơi cùng bạn (co-op)</span><span class="mode-tag">Đang phát triển</span></span><span class="mode-desc">Lập tổ đội trực tuyến để cùng bạn bè chinh phục trùm hầm ngục.</span></button><p id="online-note" role="status"></p><button id="back">← Quay lại</button></div><p class="menu-keys">Enter xác nhận · Esc quay lại · F toàn màn hình</p></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
 <script src="js/config.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/floor.js"></script>
@@ -42,6 +81,7 @@ header,#hint,#full{position:absolute;background:linear-gradient(180deg,rgba(14,2
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/pixdata.js"></script>
 <script src="js/vendor/models.js"></script>
+<script src="assets/pixel/characters-3d/gemini-models.js"></script>
 <script src="js/systems.js"></script>
 <script src="js/hero-skills.js"></script>
 <script src="js/hero-life.js"></script>

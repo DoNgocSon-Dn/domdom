@@ -823,7 +823,7 @@ function ffMotion(move,t,i){
 const ffMats={};
 function ffMat(name){if(!img[name])return null;if(!ffMats[name])ffMats[name]=new T.SpriteMaterial({map:tx(name),transparent:true,depthWrite:false});return ffMats[name]}
 function ffSprite(){const s=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));s.scale.set(15,15,1);s.renderOrder=12;scene.add(s);return s}
-function ffFrame(sp,id,t,i,vx){const P=hfx(id),m=ffMat(P.ff+(Math.floor(t*9+i)%2?"_b":"_a"));sp.visible=!!m;if(!m)return false;
+function ffFrame(sp,id,t,i,vx){const P=hfx(id),m=ffMat(DEN_V2_MODE==="compact"&&id==="den"?"den24_firefly":P.ff+(Math.floor(t*9+i)%2?"_b":"_a"));sp.visible=!!m;if(!m)return false;
   sp.material.map=m.map;sp.material.needsUpdate=sp.material.userData.map!==m.map;sp.material.userData.map=m.map;
   if(P.move==="spin")sp.material.rotation=t*2+i;else sp.material.rotation=0;
   if(vx)sp.scale.x=Math.abs(sp.scale.x)*(vx<0?-1:1);return true}
@@ -1066,6 +1066,11 @@ function sculptHero(id){
     for(let n=0;n<=steps;n++)put(...a.map((v,i)=>Math.round(v+(b[i]-v)*n/steps)),c);
   }
   function finish(joint,x,y,z){
+    for(const [op,a,b,c,d,e,f,color] of window.heroSculpts[id][joint]){
+      if(op==="ell")round(a,b,c,d,e,f,color);
+      else if(op==="box")box(a,b,c,d,e,f,color);
+      else rod([a,b,c],[d,e,f],color);
+    }
     const at=(i,j,k)=>i>=0&&i<W&&j>=0&&j<H&&k>=0&&k<D?cells.get(index(i-20,H-1-j,k-14)):null;
     const geom=voxelMesh(W,H,D,at,(i,j,k)=>{
       const hex=at(i,j,k);
@@ -1170,22 +1175,49 @@ function sculptHero(id){
   }
   return parts;
 }
-// ---------- V2 Upgraded Lantern Keeper (den) 8-Directional HD-2D Pixel Sprite System ----------
-// Preserves V1 (sculptHero("den") & assets/pixel/v4/hero7_den_*.png) completely intact; toggleable via ?den_v1=1.
-let DEN_V2_MODE=!location.search.includes("den_v1=1");
-const denV2Assets={idle:null,walk:null,ready:false};
+// ---------- V2 Upgraded Lantern Keeper (den) 8-Directional Elevated 3/4 HD-2D Pixel Sprite System ----------
+// Preserves V1 (sculptHero("den") & assets/pixel/v4/hero7_den_*.png) AND previous V2 sprites completely intact.
+// Toggleable via ?den_v1=1, ?den_v2_prev=1, or debug3d.setDenVersion("v1"|"v2_prev"|"v2").
+let DEN_V2_MODE=initialKeeperMode;
+const denV2Assets={idle:null,walk:null,idle3q:null,walk3q:null,idle3qEm:null,walk3qEm:null,ffFrames:[],ready:false};
+const denContactTex=(()=>{
+  const [c,x]=sheet(64,64);
+  const r=x.createRadialGradient(32,32,2,32,32,30);
+  r.addColorStop(0,"rgba(8,10,20,.82)");
+  r.addColorStop(.42,"rgba(8,10,20,.46)");
+  r.addColorStop(.78,"rgba(8,10,20,.14)");
+  r.addColorStop(1,"rgba(8,10,20,0)");
+  x.fillStyle=r;x.fillRect(0,0,64,64);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
+})();
 (()=>{
   const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
   Promise.all([
     load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_idle.png"),
-    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_walk.png")
-  ]).then(([idleImg,walkImg])=>{
+    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_walk.png"),
+    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_idle.png"),
+    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_walk.png"),
+    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_idle_emissive.png"),
+    load("assets/characters/lantern_keeper_v2/sprites/lantern_keeper_v2_3q_walk_emissive.png"),
+    load("assets/characters/lantern_keeper_v2/sprites/golden_firefly_v2.png")
+  ]).then(([idleImg,walkImg,idle3q,walk3q,idle3qEm,walk3qEm,ffImg])=>{
     if(!idleImg||!walkImg)return;
-    denV2Assets.idle=idleImg;denV2Assets.walk=walkImg;denV2Assets.ready=true;
-    if(DEN_V2_MODE&&heroId==="den"&&typeof setHero==="function")setHero("den");
+    denV2Assets.idle=idleImg;denV2Assets.walk=walkImg;
+    denV2Assets.idle3q=idle3q;denV2Assets.walk3q=walk3q;
+    denV2Assets.idle3qEm=idle3qEm;denV2Assets.walk3qEm=walk3qEm;
+    if(ffImg){
+      const frames=[];
+      for(let f=0;f<4;f++){
+        const [c,cx]=sheet(16,16);cx.drawImage(ffImg,f*16,0,16,16,0,0,16,16);
+        frames.push(texOf(c));
+      }
+      denV2Assets.ffFrames=frames;
+    }
+    denV2Assets.ready=true;
+    if((DEN_V2_MODE==="v2"||DEN_V2_MODE==="v2_prev")&&heroId==="den"&&typeof setHero==="function")setHero("den");
     for(let i=0;i<lobbyFigs.length;i++){
       const m=lobbyFigs[i];
-      if(DEN_V2_MODE&&m?.userData?.id==="den"&&m.parent){
+      if((DEN_V2_MODE==="v2"||DEN_V2_MODE==="v2_prev")&&m?.userData?.id==="den"&&m.parent){
         const par=m.parent,life=m.userData.life,ffs=m.userData.ffs;
         par.remove(m);
         const nw=heroBody("den");
@@ -1195,7 +1227,7 @@ const denV2Assets={idle:null,walk:null,ready:false};
     }
   });
 })();
-function makeDenV2Mat(map){
+function makeDenV2PrevMat(map){
   const mat=new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide});
   mat.emissive.setScalar(.44);
   mat.customProgramCacheKey=()=>"den_v2_clamped_hd2d";
@@ -1206,39 +1238,115 @@ function makeDenV2Mat(map){
   };
   return mat;
 }
-function denV2Body(){
-  const idleT=texOf(denV2Assets.idle),walkT=texOf(denV2Assets.walk);
-  idleT.repeat.set(1/4,1/8);walkT.repeat.set(1/6,1/8);
+function makeDenV2Mat(map,emissiveMap){
+  // Separates emissive glow (lantern core via emissiveMap) from base albedo, fixes edge-on sun normal,
+  // and preserves sprite colors cleanly across dark Royal Castle and bright Snowy Island.
+  const mat=new T.MeshLambertMaterial({
+    map,emissiveMap,emissive:new T.Color("#ffffff"),emissiveIntensity:.95,
+    alphaTest:.5,side:T.DoubleSide
+  });
+  mat.customProgramCacheKey=()=>"den_v2_3q_emissive_hd2d";
+  mat.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace(
+      "#include <beginnormal_vertex>",
+      "vec3 objectNormal = normalize(vec3(0.0, 0.84, 0.54));"
+    );
+    sh.fragmentShader=sh.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "vec3 denLitDiff = clamp(outgoingLight - totalEmissiveRadiance, diffuseColor.rgb * 0.44, diffuseColor.rgb * 1.04);\n outgoingLight = denLitDiff + totalEmissiveRadiance;\n#include <opaque_fragment>"
+    );
+  };
+  return mat;
+}
+
+function denV2PrevBody(compact=false){
+  const idleT=texOf(compact?img.den24_keeper:denV2Assets.idle),walkT=compact?idleT:texOf(denV2Assets.walk);
+  idleT.repeat.set(1/4,1/8);walkT.repeat.set(compact?1/4:1/6,1/8);
   idleT.wrapS=idleT.wrapT=walkT.wrapS=walkT.wrapT=T.ClampToEdgeWrapping;
-  const SW=62,SH=82;
+  const SW=compact?48:62,SH=compact?64:82;
   const geo=new T.PlaneGeometry(SW,SH);
   geo.translate(0,SH*(.5-3.5/64),0);
-  const mat=makeDenV2Mat(idleT);
+  const mat=makeDenV2PrevMat(idleT);
   const depthMat=makeSpriteDepth(idleT);
   const spr=new T.Mesh(geo,mat);
-  spr.rotation.x=SPR_TILT;spr.castShadow=true;spr.customDepthMaterial=depthMat;
+  spr.rotation.x=compact?-.97:SPR_TILT;spr.castShadow=true;spr.customDepthMaterial=depthMat;
   const model=new T.Group();
   model.add(spr);
   const updateV2=(yaw,moving,walkClk,t)=>{
     const norm=((yaw/(Math.PI*2))%1+1)%1;
     const dirIdx=Math.round(norm*8)%8;
-    const tex=moving?walkT:idleT,cols=moving?6:4;
+    const tex=moving?walkT:idleT,cols=moving&&!compact?6:4;
     if(mat.map!==tex){mat.map=tex;depthMat.map=tex;mat.needsUpdate=true;depthMat.needsUpdate=true}
-    const f=moving?Math.floor(walkClk*10)%cols:Math.floor(t*4.5)%cols;
+    const f=moving?Math.floor(walkClk*10)%cols:compact?0:Math.floor(t*4.5)%cols;
     tex.offset.set(f/cols,1-(dirIdx+1)/8);
     return {tex,cols,dirIdx,f};
   };
-  Object.assign(model,{parts:[],mat,spr,idleT,walkT,depthMat,updateV2,isDenV2:true,base:"hero7_den",volumetric:false,sprH:76});
+  Object.assign(model,{parts:[],mat,spr,idleT,walkT,depthMat,updateV2,isDenV2:true,isDenV2Prev:true,base:"hero7_den",volumetric:false,sprH:76});
+  return model;
+}
+function denV2Body(){
+  if(DEN_V2_MODE==="v2_prev"||!denV2Assets.idle3q||!denV2Assets.walk3q)return denV2PrevBody();
+  const setupSheet=(imgSrc,cols)=>{
+    const t=texOf(imgSrc);
+    t.repeat.set(1/cols,1/8);
+    t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
+    return t;
+  };
+  const idleT=setupSheet(denV2Assets.idle3q,4),walkT=setupSheet(denV2Assets.walk3q,6);
+  const idleEmT=setupSheet(denV2Assets.idle3qEm,4),walkEmT=setupSheet(denV2Assets.walk3qEm,6);
+  // Exact 1:1 square-pixel camera-pitch aspect compensation for the elevated 53.6° camera:
+  // Tilted -0.24 rad (~13.8°) keeps head cleanly in front of north walls/pillars while SH/(cos(camPitch-tilt))
+  // restores exact 1:1 square texel density with zero vertical squashing or dropped pixel rows.
+  const CAM_PITCH=Math.atan2(CAM_H,CAM_B),DEN_TILT=-.24;
+  const WORLD_PER_PX=1.18; // exact 1:1 square aspect matching V1 hero & castle/snow world scale at zoom 0.72
+  const SW=48*WORLD_PER_PX;
+  const SH=(64*WORLD_PER_PX)/Math.cos(CAM_PITCH-Math.abs(DEN_TILT));
+  const geo=new T.PlaneGeometry(SW,SH);
+  geo.translate(0,SH*(.5-5.8/64),0); // exact foot sole pivot at y=0
+  const mat=makeDenV2Mat(idleT,idleEmT);
+  const spr=new T.Mesh(geo,mat);
+  spr.rotation.x=DEN_TILT;
+  spr.castShadow=false; // Volumetric silhouette proxy below casts natural soft 3D shadow instead of an edge-on line!
+  const model=new T.Group();
+  model.add(spr);
+
+  // Invisible volumetric shadow-only proxy so NW directional sunlight casts a natural grounded 3D shadow
+  const shProxyMat=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const shBody=new T.Mesh(new T.CylinderGeometry(7.2,10.5,34,10),shProxyMat);
+  shBody.position.set(0,17,-1);shBody.castShadow=true;shBody.userData.aux=true;
+  const shHead=new T.Mesh(new T.SphereGeometry(8.5,10,8),shProxyMat);
+  shHead.position.set(0,39,-1.5);shHead.castShadow=true;shHead.userData.aux=true;
+  model.add(shBody,shHead);
+
+  // Two-tier ground contact shadow (soft wide penumbra + crisp boot-core anchor)
+  const shOuter=new T.Mesh(new T.PlaneGeometry(34,21),new T.MeshBasicMaterial({map:denContactTex,transparent:true,opacity:.84,depthWrite:false}));
+  shOuter.rotation.x=-Math.PI/2;shOuter.position.set(0,.55,-1.5);shOuter.renderOrder=2;shOuter.userData.aux=true;
+  const shCore=new T.Mesh(new T.PlaneGeometry(19,11),new T.MeshBasicMaterial({map:denContactTex,transparent:true,opacity:.62,depthWrite:false}));
+  shCore.rotation.x=-Math.PI/2;shCore.position.set(0,.62,-1);shCore.renderOrder=3;shCore.userData.aux=true;
+  model.add(shOuter,shCore);
+
+  const updateV2=(yaw,moving,walkClk,t)=>{
+    const norm=((yaw/(Math.PI*2))%1+1)%1;
+    const dirIdx=Math.round(norm*8)%8;
+    const tex=moving?walkT:idleT,emTex=moving?walkEmT:idleEmT,cols=moving?6:4;
+    if(mat.map!==tex){mat.map=tex;mat.emissiveMap=emTex;mat.needsUpdate=true}
+    const f=moving?Math.floor(walkClk*10)%cols:Math.floor(t*4.5)%cols;
+    const ox=f/cols,oy=1-(dirIdx+1)/8;
+    tex.offset.set(ox,oy);emTex.offset.set(ox,oy);
+    return {tex,emTex,cols,dirIdx,f};
+  };
+  Object.assign(model,{parts:[],mat,spr,idleT,walkT,idleEmT,walkEmT,updateV2,isDenV2:true,isDenV2Prev:false,base:"hero7_den",volumetric:false,sprH:76});
   return model;
 }
 window.debug3d.setDenVersion=v=>{
-  DEN_V2_MODE=v!=="v1";
+  DEN_V2_MODE=v==="v1"?"v1":v==="v2_prev"?"v2_prev":"v2";
   if(heroId==="den")setHero("den");
 };
-window.debug3d.denV2Status=()=>({mode:DEN_V2_MODE?"v2":"v1",ready:denV2Assets.ready,active:!!hero?.isDenV2});
+window.debug3d.denV2Status=()=>({mode:DEN_V2_MODE,ready:denV2Assets.ready,active:!!hero?.isDenV2,isPrev:!!hero?.isDenV2Prev});
 
 function heroBody(id){
-  if(id==="den"&&DEN_V2_MODE&&denV2Assets.ready)return denV2Body();
+  if(id==="den"&&DEN_V2_MODE==="compact")return denV2PrevBody(true);
+  if(id==="den"&&(DEN_V2_MODE==="v2"||DEN_V2_MODE==="v2_prev")&&denV2Assets.ready)return denV2Body();
   if(!bodyTemplates.has(id))bodyTemplates.set(id,sculptHero(id));
   const model=new T.Group(),mat=new T.MeshLambertMaterial({vertexColors:true});
   selfLit(mat,.55);
@@ -1249,14 +1357,16 @@ function heroBody(id){
   }
   return model;
 }
-function actionPose(parts,row,phase){
-  const swing=Math.sin(phase*Math.PI);
+function actionPose(parts,row,clock,moving,actionPhase){
+  const name=({5:"attack",6:"run",7:"skill",10:"life"})[row]||(moving?"walk":"idle");
+  const clip=window.heroClips[name];
+  const t=actionPhase===undefined?(clock/clip.seconds%1)*4:Math.min(3.99,actionPhase*4);
+  const i=Math.floor(t),mix=t-i,rad=Math.PI/180;
   for(const limb of parts){
-    const r=limb.rotation,joint=limb.userData.anim;
-    if(joint==="armR"||joint==="armL"){
-      if(row===5||row===7||row===10)r.x-=(row===7?1.8:row===5?1.35:.65)*swing;
-    }
-    if(joint==="body")r.x=row===6?-.35:row===8?.2:0;
+    const keys=clip.joints[limb.userData.anim];
+    if(!keys){limb.rotation.set(row===8&&limb.userData.anim==="body"?.2:0,0,0);continue}
+    const a=keys[i],b=keys[i+1];
+    limb.rotation.set((a[0]+(b[0]-a[0])*mix)*rad,(a[1]+(b[1]-a[1])*mix)*rad,(a[2]+(b[2]-a[2])*mix)*rad);
   }
 }
 function setHero(id){
@@ -1270,12 +1380,12 @@ function setHero(id){
       blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor}
     :{color:"#fff2b8",opacity:.28,depthFunc:T.GreaterDepth,depthWrite:false,
       blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor});
-  ghostIn=hero.clone(true);ghostIn.traverse(o=>{if(o.isMesh){o.material=ghostMat;o.castShadow=false;o.renderOrder=10}});ghostIn.parts=ghostIn.children.filter(o=>o.userData.anim);
+  ghostIn=hero.clone(true);ghostIn.traverse(o=>{if(o.userData.aux){o.visible=false;return}if(o.isMesh){o.material=ghostMat;o.castShadow=false;o.renderOrder=10}});ghostIn.parts=ghostIn.children.filter(o=>o.userData.anim);
   ghost=new T.Group();ghost.add(ghostIn);
-  hero.traverse(o=>{if(o.isMesh)o.renderOrder=11});
+  hero.traverse(o=>{if(o.isMesh&&!o.userData.aux)o.renderOrder=11});
   for(let i=0;i<5;i++){const t=hero.clone(true),mt=new T.MeshBasicMaterial(hero.isDenV2
     ?{color:hfx().trail,map:hero.spr.material.map,alphaTest:.5,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}
-    :{color:hfx().trail,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});t.traverse(o=>{if(o.isMesh){o.material=mt;o.castShadow=false}});t.userData.mt=mt;t.userData.born=-9;scene.add(t);trail.push(t)}
+    :{color:hfx().trail,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});t.traverse(o=>{if(o.userData.aux){o.visible=false;return}if(o.isMesh){o.material=mt;o.castShadow=false}});t.userData.mt=mt;t.userData.born=-9;scene.add(t);trail.push(t)}
   scene.add(hero,ghost);
 }
 const passages=new Map();
@@ -1327,20 +1437,26 @@ function lifeFigure(m){
   }else{
     m.rotation.y=Math.atan2(h.face.x,h.face.y);
     animModel(m,k,moving?1:0);
-    actionPose(m.parts,h.state==="Practice"?5:h.state==="Work"?10:0,(k%4)/4);
+    actionPose(m.parts,h.state==="Practice"?5:h.state==="Work"?10:0,time+m.id,moving);
   }
-  m.scale.y=sy;
+  m.scale.y=m.isDenV2&&!m.isDenV2Prev?1:sy;
   m.position.set(h.x+dx,heightAt(h.x,h.y)+lift,h.y);
   // Đom đóm riêng sinh hoạt cùng chủ: luyện tập thì xoáy theo đường đánh, nghỉ thì đậu thấp, làm việc thì lượn quanh chỗ làm.
   const anchors=FF_ANCHORS[h.id]||[],near=["Work","Practice","Rest"].includes(h.state)?anchors.reduce((b,a)=>Math.hypot(a[0]-h.x,a[1]-h.y)<Math.hypot(b[0]-h.x,b[1]-h.y)?a:b,anchors[0]):null;
   const ax=near&&Math.hypot(near[0]-h.x,near[1]-h.y)<240?near:null;
   const ffs=m.userData.ffs??=[0,1,2].map(()=>{const sp=ffSprite();scene.remove(sp);m.parent.add(sp);const hl=glowSprite(hfx(h.id).c[0],22);hl.material.opacity=.34;hl.renderOrder=11;m.parent.add(hl);sp.userData.hl=hl;return sp});
-  ffs.forEach((sp,i)=>{if(!ffFrame(sp,h.id,time,i,0))return;
+  const useLivingFf=m.isDenV2&&!m.isDenV2Prev&&h.id==="den"&&denV2Assets.ffFrames.length===4;
+  ffs.forEach((sp,i)=>{
+    if(useLivingFf){
+      const ft=denV2Assets.ffFrames[Math.floor(time*13+i*1.3)%4];
+      sp.visible=true;sp.material.map=ft;sp.material.needsUpdate=sp.material.userData.map!==ft;sp.material.userData.map=ft;sp.material.rotation=0;
+    }else if(!ffFrame(sp,h.id,time,i,0))return;
     const st=h.state,r=st==="Practice"?28:st==="Rest"?15:st==="React"?19:24,sp2=st==="Practice"?4.2:st==="Rest"?.65:1.45,a=time*sp2+i*tau/3+m.id;
     const [mx,my,mz,op]=ffMotion(hfx(h.id).move,time,i);
     const cx=ax&&i<2?ax[0]:h.x,cz=ax&&i<2?ax[1]:h.y,cy=ax&&i<2?ax[2]:st==="Rest"?16:40;
-    sp.position.set(cx+Math.cos(a)*r+mx,cy+my+Math.sin(a*1.3)*4,cz+Math.sin(a)*r*.7+mz);sp.material.opacity=op;sp.scale.set(13,13,1);
-    const hl=sp.userData.hl;if(hl){hl.visible=!h.hidden;hl.position.copy(sp.position);hl.material.opacity=.32*op*(.85+.15*Math.sin(time*5+i))}});
+    sp.position.set(cx+Math.cos(a)*r+mx,cy+my+Math.sin(a*1.3)*4,cz+Math.sin(a)*r*.7+mz);sp.material.opacity=op;
+    const fs=useLivingFf?9.4:13;sp.scale.set(fs,fs,1);
+    const hl=sp.userData.hl;if(hl){hl.visible=!h.hidden;hl.position.copy(sp.position);const hs=useLivingFf?13:22;hl.scale.set(hs,hs,1);hl.material.opacity=(useLivingFf?.20:.32)*op*(.85+.15*Math.sin(time*5+i))}});
   // Bong bóng cảm xúc (emote) vẽ trên lớp HUD 2D độ phân giải cao (tách khỏi 3D để chữ luôn sắc nét).
   m.userData.emote=h.emote;
 }
@@ -1673,12 +1789,16 @@ render=function(){
   if(sliding){ensureRoom(to);ensurePassages(to)}
   const [ox,oz]=roomPos(from),[targetX,targetZ]=roomPos(to),[dx,dz]=sliding?directions[slideDir]:[0,0];
   const shiftX=dx*GAP*k,shiftZ=dz*GAPZ*k;
-  const slope=Math.tan(camera.fov*Math.PI/360),length=Math.hypot(CAM_H,CAM_B);
-  const hubZoom=Math.min(zoom,HUB.w*(CAM_H-CAM_B*slope)/(2*length*CAM_H*slope*camera.aspect),HUB.h*(CAM_H-CAM_B*slope)/(2*length*length*slope));
+  const length=Math.hypot(CAM_H,CAM_B),slope=Math.tan(camera.fov*Math.PI/360);
+  // Keep character scale as the hall camera tilts down toward the tile map.
+  const hallWeight=sliding?(from===0?1-k:to===0?k:0):Number(from===0);
+  const pitch=T.MathUtils.lerp(Math.atan2(CAM_H,CAM_B),Math.PI*0.37,hallWeight);
+  const camHeight=length*Math.sin(pitch),camBack=length*Math.cos(pitch);
+  const hubZoom=Math.min(zoom,HUB.w*(camHeight-camBack*slope)/(2*length*camHeight*slope*camera.aspect),HUB.h*(camHeight-camBack*slope)/(2*length*length*slope));
   const camZoom=from?zoom:hubZoom;
-  const farX=length*CAM_H*slope*camera.aspect*camZoom/(CAM_H-CAM_B*slope);
-  const farZ=length*length*slope*camZoom/(CAM_H-CAM_B*slope);
-  const nearZ=length*length*slope*camZoom/(CAM_H+CAM_B*slope);
+  const farX=length*camHeight*slope*camera.aspect*camZoom/(camHeight-camBack*slope);
+  const farZ=length*length*slope*camZoom/(camHeight-camBack*slope);
+  const nearZ=length*length*slope*camZoom/(camHeight+camBack*slope);
   // Camera bám nhân vật (sảnh: giữ trong bản đồ), đuổi theo mượt; nhảy thẳng khi đổi vùng.
   // The north terrace extends behind the hall so the camera can frame the raised dais.
   const wantX=ox+(!from?clamp(p.x,farX,HUB.w-farX):(targetX-ox)*k+p.x-dx*W*k),wantZ=!from?oz+clamp(p.y,farZ-170,HUB.h-nearZ):oz+(targetZ-oz)*k+p.y-dz*H*k;
@@ -1686,7 +1806,7 @@ render=function(){
   else{const e=Math.min(1,dt*7);camX+=(wantX-camX)*e;camZ+=(wantZ-camZ)*e}
   const fx=camX-ox,fz=camZ;
   const shake=flash>0?Math.sin(performance.now()*.11)*flash*40:0;
-  camera.position.set(ox+fx+shake,CAM_H*camZoom,fz+CAM_B*camZoom);camera.lookAt(ox+fx+shake,0,fz);
+  camera.position.set(ox+fx+shake,camHeight*camZoom,fz+camBack*camZoom);camera.lookAt(ox+fx+shake,0,fz);
   const a=environment(from),b=environment(to);
   const mix=key=>tmpA.set(a[key]).lerp(tmpB.set(b[key]),k).clone(),num=key=>a[key]+(b[key]-a[key])*k;
   hemi.color.copy(mix("sky"));hemi.groundColor.copy(mix("ground"));hemi.intensity=num("hemi");
@@ -1792,16 +1912,18 @@ render=function(){
     ghostIn.rotation.copy(hero.rotation);
   }else{
     hero.rotation.y=heroYaw;ghostIn.rotation.y=heroYaw;
-    actionPose(hero.parts,pose,(frame+.5)/4);
+    actionPose(hero.parts,pose,moved?walkClock:time,moved,pose===7?(frame+.5)/4:undefined);
     hero.rotation.z=pose===9?-1.15:0;
     ghostIn.rotation.copy(hero.rotation);
     hero.parts.forEach((limb,i)=>ghostIn.parts[i].rotation.copy(limb.rotation));
   }
   hero.position.set(ox+p.x+shiftX,sliding?2:heightAt(p.x,p.y+V.feet),oz+shiftZ+p.y+V.feet);
-  heroShadow.position.set(hero.position.x,hero.position.y+.6,hero.position.z-2);heroShadow.visible=hero.visible;ghost.position.copy(hero.position);
-  // Nhún khi bước, thở khi đứng: cho nhân vật có sức sống.
-  const bob=moved?1+Math.abs(Math.sin(walkClock*28))*.08:1+Math.sin(time*3)*.025;
-  hero.scale.set(1/bob**.5,bob,1/bob**.5);ghost.scale.copy(hero.scale);
+  const den3q=!!(hero.isDenV2&&!hero.isDenV2Prev);
+  heroShadow.position.set(hero.position.x,hero.position.y+.6,hero.position.z-2);heroShadow.visible=hero.visible&&!den3q;ghost.position.copy(hero.position);
+  // Nhún khi bước, thở khi đứng: cho nhân vật có sức sống (sprite pixel 3/4 tự hoạt họa khung hình nên giữ scale 1:1 sắc nét).
+  if(den3q){hero.scale.set(1,1,1)}
+  else{const bob=moved?1+Math.abs(Math.sin(walkClock*28))*.08:1+Math.sin(time*3)*.025;hero.scale.set(1/bob**.5,bob,1/bob**.5)}
+  ghost.scale.copy(hero.scale);
   // Bóng mờ là lát phẳng đặt trước mặt khối 3D: chỉ hiện khi bị vật khác che, không bị chính thân mình che.
 
   stepKicks(dt,ox,oz,moved);
@@ -1811,10 +1933,22 @@ render=function(){
     trailAt=time;const t=trail[trailNext++%trail.length];hero.parts.forEach((limb,i)=>t.children[i].rotation.copy(limb.rotation));if(hero.isDenV2&&t.userData.mt.map!==hero.spr.material.map){t.userData.mt.map=hero.spr.material.map;t.userData.mt.needsUpdate=true}t.position.copy(hero.position);t.rotation.copy(hero.rotation);t.scale.copy(hero.scale);t.userData.born=time;
   }
   for(const t of trail){const a=time-t.userData.born;t.visible=a<.3;t.userData.mt.opacity=Math.max(0,.55*(1-a/.3))}
-  hero.mat.color.setScalar(p.hitFrame?4:1);heroRing.position.set(hero.position.x,hero.position.y+.8,hero.position.z);heroRing.visible=hero.visible;heroRing.material.opacity=.28+.12*Math.sin(time*2.5);heroRing.material.color.set(hfx().c[0]);p.hitFrame=false;
+  hero.mat.color.setScalar(p.hitFrame?4:1);
+  heroRing.position.set(hero.position.x,hero.position.y+.8,hero.position.z);heroRing.visible=hero.visible;
+  const isSnowRoom=roomBiome(room)===2;
+  if(den3q){
+    // Subtle non-blooming ground indicator so it never washes out boots or contact shadow
+    if(heroRing.material.blending!==T.NormalBlending){heroRing.material.blending=T.NormalBlending;heroRing.material.needsUpdate=true}
+    heroRing.material.opacity=(isSnowRoom?.05:.11)+.03*Math.sin(time*2.5);
+  }else{
+    if(heroRing.material.blending!==T.AdditiveBlending){heroRing.material.blending=T.AdditiveBlending;heroRing.material.needsUpdate=true}
+    heroRing.material.opacity=.28+.12*Math.sin(time*2.5);
+  }
+  heroRing.material.color.set(hfx().c[0]);p.hitFrame=false;
   const r=Math.max(C.minLight,C.light-(flies.length-stock)*C.lightCost);
   const hubLanternScale=from?1:(.35+.65*Math.max(hubNight,clamp((1135-p.y)/90,0,1)*.65));
-  lantern.position.set(ox+p.x+shiftX,V.lantern.height,oz+shiftZ+p.y);lantern.color.set(hfx().c[0]);lantern.intensity=V.lantern.intensity*hubLanternScale*(1+.1*flies.filter(f=>f.state==="orbit").length)*(1+heroLift*.8);lantern.distance=r*1.5;
+  const denLanternTrim=den3q?(isSnowRoom?.36:(!from?.74:.82)):1;
+  lantern.position.set(ox+p.x+shiftX,den3q?38:V.lantern.height,oz+shiftZ+p.y);lantern.color.set(hfx().c[0]);lantern.intensity=V.lantern.intensity*hubLanternScale*denLanternTrim*(1+.1*flies.filter(f=>f.state==="orbit").length)*(1+heroLift*.8);lantern.distance=r*1.5;
   // Quái
   const alive=new Set(enemies);
   for(const [e,m] of foes)if(!alive.has(e)||sliding){if(!sliding&&e.hp<=0&&m.userData.at){const [bx,bz,big]=m.userData.at;burst(bx,bz,big?60:22)}scene.remove(m);billboards.delete(m);foes.delete(e)}
@@ -1834,6 +1968,7 @@ render=function(){
   let lit=0;
   while(flySprites.length<flies.length){const s=glowSprite("#e3f68c",16);scene.add(s);flySprites.push(s)}
   while(ffBodies.length<flySprites.length)ffBodies.push(ffSprite());
+  const useLivingFirefly=den3q&&selectedHero==="den"&&denV2Assets.ffFrames.length===4;
   flySprites.forEach((s,i)=>{
     const f=flies[i],body=ffBodies[i];s.visible=!!f;body.visible=false;
     if(!f)return;
@@ -1841,12 +1976,29 @@ render=function(){
     const fc=P.c;s.material.color.set(back?fc[2]:f.state==="orbit"?fc[0]:fc[1]);
     // Quầng sáng giữ tín hiệu 3 trạng thái (cạnh mình / chờ xa nhấp nháy / lao về to hơn); thân pixel là con đom đóm riêng.
     const size=(f.state==="wait"?17+Math.sin(time*4)*3:back?22:15)*(back?returnScale:1);
-    const denClean=hero.isDenV2&&f.state==="orbit";
-    s.scale.set(size*(denClean?1.25:1.65),size*(denClean?1.25:1.65),1);s.material.opacity=(denClean?.34:.52)*op;s.position.set(ox+f.x+shiftX+mx,V.flyHeight+my,oz+f.y+shiftZ+mz);
+    if(useLivingFirefly){
+      // Reduced glow & ~35% smaller living magical firefly visuals (hitboxes/orbit/damage/count untouched)
+      const hScale=f.state==="orbit"?.72:back?1.04:.88;
+      const hOp=f.state==="orbit"?.22:back?.38:.30;
+      s.scale.set(size*hScale,size*hScale,1);s.material.opacity=hOp*op;
+    }else{
+      const denClean=hero.isDenV2&&f.state==="orbit";
+      s.scale.set(size*(denClean?1.25:1.65),size*(denClean?1.25:1.65),1);s.material.opacity=(denClean?.34:.52)*op;
+    }
+    s.position.set(ox+f.x+shiftX+mx,V.flyHeight+my,oz+f.y+shiftZ+mz);
     const vx=f.x-(body.userData.lx??f.x);body.userData.lx=f.x;
     if(f.state==="back"&&body.userData.lastState!=="back")emitFx(selectedHero,s.position.x,s.position.y,s.position.z,3,5,32,.42);
     body.userData.lastState=f.state;
-    if(ffFrame(body,selectedHero,time,i,vx)){body.position.copy(s.position);body.material.opacity=op;const bs=(back?19:15)*(back?returnScale:1);body.scale.set(bs*Math.sign(body.scale.x||1),bs,1)}
+    if(useLivingFirefly){
+      const ft=denV2Assets.ffFrames[Math.floor(time*14+i*1.3)%4];
+      body.visible=true;body.material.map=ft;body.material.needsUpdate=body.material.userData.map!==ft;body.material.userData.map=ft;
+      body.material.rotation=0;body.position.copy(s.position);body.material.opacity=op;
+      const bs=(back?13.6:10.8)*(back?returnScale:1);
+      if(vx)body.scale.x=Math.abs(bs)*(vx<0?-1:1);
+      body.scale.set(bs*Math.sign(body.scale.x||1),bs,1);
+    }else if(ffFrame(body,selectedHero,time,i,vx)){
+      body.position.copy(s.position);body.material.opacity=op;const bs=(back?19:15)*(back?returnScale:1);body.scale.set(bs*Math.sign(body.scale.x||1),bs,1);
+    }
     if(f.state!=="orbit"&&f.state!=="wait"){if(Math.random()<.65)emitTrail(s.position.x,s.position.y,s.position.z);if(Math.random()<.28)emitFx(selectedHero,s.position.x,s.position.y,s.position.z,1,2,8,.4)}
     if(f.state!=="orbit"&&lit<flyLights.length){const l=flyLights[lit++];l.position.copy(s.position);l.color.set(fc[1]);l.intensity=V.flyLight.intensity}
   });

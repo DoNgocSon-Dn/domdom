@@ -323,7 +323,8 @@ function heroAtlasPose(walk,moving,clock,activity){
 const fallbackAtlases = new Map();
 function drawHeroAtlas2D(){
   const id=room && selectedHero==="kysu"?"mech":selectedHero;
-  const src=window.PIX?.["roster_"+id];
+  const compact=id==="den"&&initialKeeperMode==="compact";
+  const src=window.PIX?.[compact?"den24_keeper":"roster_"+id];
   if(!src)return false;
   if(!fallbackAtlases.has(id)){
     const image=new Image();
@@ -332,6 +333,13 @@ function drawHeroAtlas2D(){
   }
   const image=fallbackAtlases.get(id);
   if(!image.naturalWidth)return false;
+  if(compact){
+    const direction=(Math.round(Math.atan2(p.dx,p.dy)*4/Math.PI)+8)%8;
+    const frame=Math.hypot(p.vx,p.vy)>1?Math.floor(time*10)%4:0;
+    g.imageSmoothingEnabled=false;
+    g.drawImage(image,24*frame,32*direction,24,32,-12,-24,24,32);
+    return true;
+  }
   const walk=Math.abs(p.dx)>Math.abs(p.dy)?(p.dx<0?3:4):(p.dy<0?2:1);
   const [row,col]=heroAtlasPose(walk,Math.hypot(p.vx,p.vy)>1,time,false);
   g.imageSmoothingEnabled=false;

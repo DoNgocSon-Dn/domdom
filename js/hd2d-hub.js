@@ -235,17 +235,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   for (let x = 850; x < 1070; x += 8) {
     b.fillStyle = "#c6a365"; b.fillRect(x, 1082, 4, 8);
   }
-  // A woven guild crest marks the gathering place halfway along the runner.
-  for (const [radius, color] of [[66, "#aa8053"], [62, "#392d46"], [57, "#4d425c"]]) {
-    b.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const angle = (i + 0.5) * Math.PI / 4;
-      const x = 960 + Math.round(Math.cos(angle) * radius), z = 502 + Math.round(Math.sin(angle) * radius);
-      if (i === 0) b.moveTo(x, z); else b.lineTo(x, z);
-    }
-    b.closePath(); b.fillStyle = color; b.fill();
-  }
-  b.drawImage(img.hall_banner, 928, 460, 64, 84);
+  b.drawImage(img.hall25_rug, 884, 426, 152, 152);
 
   // Castle stone floor borders along room perimeters & doorway thresholds
   function drawRoomBorder(x, z, w, d, borderCol) {
@@ -371,22 +361,10 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   function buildColumn(cx, cz) {
-    const colG = new T.Group();
-    // Carved stepped marble plinth
-    blk(colG, 0, 0, 38, 38, 0, 8, "#8e9196");
-    blk(colG, 0, 0, 32, 32, 8, 6, "#c9c3b6");
-    blk(colG, 0, 0, 28, 28, 14, 3, "#c49c48");
-    // Fluted marble shaft
-    const shaftMat = new T.MeshLambertMaterial({ map: TX.marble });
-    putMesh(colG, cyl12, shaftMat, 0, 56, 0, 12.5, 78, 12.5, true, true);
-    // Refined antique-gold collar + sculpted ivory-marble Corinthian capital (no flat yellow square cap!)
-    putMesh(colG, cyl12, getMat("#c49c48"), 0, 95, 0, 14.5, 3.5, 14.5, true, true);
-    blk(colG, 0, 0, 30, 30, 97, 5, "#cec8ba");
-    blk(colG, 0, 0, 36, 36, 102, 5, "#ded8ca");
-    blk(colG, 0, 0, 22, 22, 107, 1.5, "#c9a350"); // subtle inlaid gold crest on marble capital
-    colG.position.set(cx, 0, cz);
-    g.add(colG);
-    addContact(g, cx, cz, 26, 20, 0.5);
+    const pillar = paintedProp(g, "hall25_pillar", cx, cz, 102);
+    pillar.rotation.x = -0.88;
+    addContact(g, cx, cz, 24, 16, 0.45);
+    registerOccluder(pillar, 0.28, 8);
   }
 
   function buildArchway(x, z, span, horiz, height = 104, accentColor = "#c49c48") {
@@ -493,14 +471,6 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   // 4. GRAND CASTLE HALL (PHASE 3 VERTICAL SLICE)
   // ============================================================================
   {
-    // Raised 2-step royal marble & gold throne dais at (960, 118)
-    blk(g, 960, 122, 224, 128, 0, 5, "#b8b1a2");
-    blk(g, 960, 122, 228, 132, 4.5, 1.5, "#caa24d");
-    blk(g, 960, 110, 184, 96, 5, 6, "#cfc8b9");
-    blk(g, 960, 110, 188, 100, 10.5, 1.5, "#dfc06c");
-    // Crimson throne runner on dais
-    blk(g, 960, 118, 116, 116, 11, 1, "#7d1827");
-
     // Stepped oak arch and the great lantern overlooking the throne.
     for (const sign of [-1, 1]) {
       const x = 960 + sign * 78;
@@ -531,21 +501,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     addLight(960, 120, 65, "#ffca78", 80, 175, 35, 0.04, "castle");
 
     // True 3D Handcrafted Royal Throne at (960, 120) matching HUB.solids throne [912,86,96,74]
-    const th = new T.Group();
-    blk(th, 0, 0, 68, 44, 0, 16, "#b58d3e");       // golden base
-    blk(th, 0, 2, 56, 36, 16, 6, "#8c1b2c");        // crimson velvet cushion
-    blk(th, 0, -18, 64, 12, 16, 66, "#b58d3e");     // tall gold frame back
-    blk(th, 0, -14, 48, 8, 22, 54, "#7a1625");      // tufted crimson backrest
-    blk(th, 0, -12, 20, 4, 44, 20, "#e3c373");      // gold diamond inlay
-    for (const s of [-1, 1]) {
-      blk(th, s * 32, 2, 10, 44, 14, 22, "#c9a14a"); // carved armrests
-      putMesh(th, ico1, getMat("#ebd07e"), s * 32, 38, 22, 5.5, 5.5, 5.5);
-      putMesh(th, ico1, getMat("#ebd07e"), s * 30, 86, -18, 5, 7, 5);
-    }
-    putMesh(th, octGeo, getMat("#ffdb7d", { emissive: "#e3a73b", ei: 0.4 }), 0, 90, -18, 8, 10, 5);
-    th.position.set(960, 11, 118);
-    g.add(th);
-    addContact(g, 960, 122, 46, 34, 0.55);
+    const throne = paintedProp(g, "hall25_throne", 960, 134, 147);
+    throne.rotation.x = -0.88;
+    addContact(g, 960, 122, 46, 34, 0.48);
 
     // Tall Recessed Stained Glass Windows on North Hall Wall
     function buildWindow(x, z, rotY, texGlass, w = 68, h = 68) {
@@ -583,11 +541,6 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       animated.push(t => { cloth.rotation.x = Math.sin(t * 1.4 + ph) * 0.035; });
     }
     for (const bx of [806, 1114]) buildBanner(bx, 31);
-    for (const x of [754, 1164]) {
-      for (const z of [276, 526, 786, 1011]) {
-        buildBanner(x, z + 14);
-      }
-    }
     for (const bz of [430, 650, 940]) {
       buildBanner(647, bz, Math.PI / 2);
       buildBanner(1273, bz, -Math.PI / 2);
@@ -595,18 +548,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
 
     // Ornate Wall-Mounted Torch Sconces & Brass Candelabras (replacing cyan toilet bowls & wooden sticks!)
     function buildCandelabra(x, z) {
-      const cg = new T.Group();
-      putMesh(cg, cyl12, getMat("#9e7932"), 0, 3, 0, 10, 6, 10);
-      putMesh(cg, cyl8, getMat("#c9a14a"), 0, 24, 0, 3, 38, 3);
-      blk(cg, 0, 0, 24, 4, 42, 3, "#c9a14a");
-      for (const ox of [-10, 0, 10]) {
-        const ch = ox === 0 ? 11 : 8;
-        putMesh(cg, cyl8, getMat("#f2ead6"), ox, 45 + ch / 2, 0, 2.2, ch, 2.2, false, false);
-        addFlame(cg, ox, 46 + ch + 3, 0, 0.55, "#ffbd59", "#fff4c6", 18);
-      }
-      cg.position.set(x, 0, z);
-      g.add(cg);
-      addContact(g, x, z, 12, 8, 0.45);
+      const lamp = paintedProp(g, "hall25_lamp", x, z, 64);
+      lamp.rotation.x = -0.88;
+      addContact(g, x, z, 12, 8, 0.4);
     }
     for (const cx of [804, 1116]) {
       for (const cz of [295, 555, 815, 1005]) buildCandelabra(cx, cz);

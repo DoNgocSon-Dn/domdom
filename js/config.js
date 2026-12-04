@@ -1,6 +1,9 @@
 // Cấu hình trò chơi và các hàm tiện ích dùng chung.
 "use strict";
 
+const keeperVariant = /(?:^\?|&)(den24|den_v1|den_v2_prev|den_v2)=1(?:&|$)/.exec(globalThis.location?.search || "")?.[1];
+const initialKeeperMode = ({den24:"compact", den_v1:"v1", den_v2_prev:"v2_prev", den_v2:"v2"})[keeperVariant] || "v1";
+
 const CONFIG = {
   width:960, height:640, wall:20, count:6, orbit:28, launchSpeed:520, interval:0.12,
   range:260, returnSpeed:900, damage:1, returnDamage:2, enemyHp:3, enemySpeed:60, enemyRadius:13,
