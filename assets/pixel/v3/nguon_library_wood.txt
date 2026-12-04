@@ -1,0 +1,132 @@
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" shape-rendering="crispEdges">
+  <!-- Base opaque mid-value warm walnut floor -->
+  <rect width="64" height="64" fill="#68462c"/>
+
+  <!-- Broad horizontal planks (4 courses of 16px height: y=0, 16, 32, 48) -->
+  <!-- Course 1 (y: 0..15) -->
+  <rect x="0" y="0" width="64" height="15" fill="#6b482e"/>
+  <rect x="0" y="2" width="22" height="11" fill="#714c30"/>
+  <rect x="24" y="1" width="40" height="13" fill="#65432a"/>
+  <!-- Broad 2-4px grain clusters Course 1 -->
+  <rect x="0" y="5" width="14" height="3" fill="#775134"/>
+  <rect x="56" y="5" width="8" height="3" fill="#775134"/>
+  <rect x="28" y="4" width="18" height="3" fill="#6d4a2f"/>
+  <rect x="34" y="9" width="20" height="3" fill="#5e3e27"/>
+  <!-- Selectively clustered warm & lilac reflected highlights Course 1 -->
+  <rect x="6" y="2" width="10" height="2" fill="#825a3c"/>
+  <rect x="30" y="2" width="12" height="2" fill="#7b5539"/>
+  <rect x="10" y="12" width="8" height="2" fill="#6f4d3b"/>
+  <rect x="44" y="12" width="12" height="2" fill="#73503e"/>
+
+  <!-- Course 2 (y: 16..31) -->
+  <rect x="0" y="16" width="64" height="15" fill="#634229"/>
+  <rect x="0" y="17" width="46" height="13" fill="#69462c"/>
+  <rect x="48" y="17" width="16" height="13" fill="#724d31"/>
+  <!-- Broad 2-4px grain clusters Course 2 -->
+  <rect x="6" y="20" width="22" height="3" fill="#744e31"/>
+  <rect x="16" y="25" width="24" height="3" fill="#5e3e27"/>
+  <rect x="52" y="21" width="12" height="3" fill="#7b5436"/>
+  <rect x="0" y="21" width="4" height="3" fill="#7b5436"/>
+  <!-- Selectively clustered warm & lilac reflected highlights Course 2 -->
+  <rect x="12" y="17" width="14" height="2" fill="#80583b"/>
+  <rect x="52" y="17" width="8" height="2" fill="#865d3f"/>
+  <rect x="28" y="28" width="12" height="2" fill="#714e3d"/>
+  <rect x="2" y="28" width="8" height="2" fill="#6d4b3a"/>
+
+  <!-- Course 3 (y: 32..47) -->
+  <rect x="0" y="32" width="64" height="15" fill="#704b30"/>
+  <rect x="0" y="33" width="12" height="13" fill="#66442b"/>
+  <rect x="14" y="33" width="38" height="13" fill="#744e31"/>
+  <rect x="54" y="33" width="10" height="13" fill="#66442b"/>
+  <!-- Broad 2-4px grain clusters Course 3 -->
+  <rect x="18" y="36" width="20" height="3" fill="#7d5637"/>
+  <rect x="26" y="41" width="20" height="3" fill="#69462c"/>
+  <rect x="0" y="38" width="8" height="3" fill="#5e3e27"/>
+  <rect x="56" y="38" width="8" height="3" fill="#5e3e27"/>
+  <!-- Selectively clustered warm & lilac reflected highlights Course 3 -->
+  <rect x="20" y="33" width="14" height="2" fill="#885f40"/>
+  <rect x="24" y="35" width="8" height="2" fill="#91684a"/>
+  <rect x="36" y="44" width="12" height="2" fill="#765342"/>
+  <rect x="0" y="44" width="6" height="2" fill="#704d3c"/>
+  <rect x="58" y="44" width="6" height="2" fill="#704d3c"/>
+
+  <!-- Course 4 (y: 48..63) -->
+  <rect x="0" y="48" width="64" height="15" fill="#65432a"/>
+  <rect x="0" y="49" width="34" height="13" fill="#6d492e"/>
+  <rect x="36" y="49" width="28" height="13" fill="#634229"/>
+  <!-- Broad 2-4px grain clusters Course 4 -->
+  <rect x="4" y="53" width="18" height="3" fill="#765033"/>
+  <rect x="12" y="58" width="18" height="3" fill="#5f3f27"/>
+  <rect x="42" y="52" width="16" height="3" fill="#6c492e"/>
+  <rect x="46" y="57" width="18" height="3" fill="#5b3c25"/>
+  <rect x="0" y="57" width="4" height="3" fill="#5b3c25"/>
+  <!-- Selectively clustered warm & lilac reflected highlights Course 4 -->
+  <rect x="8" y="49" width="12" height="2" fill="#81593b"/>
+  <rect x="44" y="49" width="10" height="2" fill="#785236"/>
+  <rect x="18" y="60" width="10" height="2" fill="#724f3e"/>
+  <rect x="50" y="60" width="10" height="2" fill="#6c4a39"/>
+
+  <!-- Horizontal plank grooves (1-2px calm low-contrast warm lilac-umber seams + subtle top bevel) -->
+  <!-- Seam y=14..16 -->
+  <rect x="0" y="14" width="64" height="1" fill="#5a3c30"/>
+  <rect x="0" y="15" width="64" height="1" fill="#4c3128"/>
+  <rect x="0" y="16" width="64" height="1" fill="#775338"/>
+  <!-- Warm lilac reflected shadow pockets along seam 1 -->
+  <rect x="8" y="14" width="14" height="2" fill="#583c38"/>
+  <rect x="42" y="14" width="14" height="2" fill="#583c38"/>
+
+  <!-- Seam y=30..32 -->
+  <rect x="0" y="30" width="64" height="1" fill="#5a3c30"/>
+  <rect x="0" y="31" width="64" height="1" fill="#4c3128"/>
+  <rect x="0" y="32" width="64" height="1" fill="#7b563a"/>
+  <!-- Warm lilac reflected shadow pockets along seam 2 -->
+  <rect x="24" y="30" width="16" height="2" fill="#583c38"/>
+  <rect x="0" y="30" width="6" height="2" fill="#583c38"/>
+  <rect x="58" y="30" width="6" height="2" fill="#583c38"/>
+
+  <!-- Seam y=46..48 -->
+  <rect x="0" y="46" width="64" height="1" fill="#5a3c30"/>
+  <rect x="0" y="47" width="64" height="1" fill="#4c3128"/>
+  <rect x="0" y="48" width="64" height="1" fill="#765237"/>
+  <!-- Warm lilac reflected shadow pockets along seam 3 -->
+  <rect x="12" y="46" width="12" height="2" fill="#583c38"/>
+  <rect x="38" y="46" width="14" height="2" fill="#583c38"/>
+
+  <!-- Seam y=62..63 & y=0 (seamless vertical wrap) -->
+  <rect x="0" y="62" width="64" height="1" fill="#5a3c30"/>
+  <rect x="0" y="63" width="64" height="1" fill="#4c3128"/>
+  <rect x="0" y="0" width="64" height="1" fill="#775338"/>
+  <rect x="18" y="62" width="14" height="2" fill="#583c38"/>
+  <rect x="48" y="62" width="12" height="2" fill="#583c38"/>
+
+  <!-- Staggered short vertical plank joints (2px wide, calm low-contrast lilac-umber shadow + warm edge) -->
+  <!-- Course 1 joint at x=22 -->
+  <rect x="22" y="1" width="2" height="13" fill="#53372d"/>
+  <rect x="24" y="2" width="2" height="11" fill="#795438"/>
+  <rect x="20" y="3" width="2" height="9" fill="#634538"/>
+
+  <!-- Course 2 joint at x=46 -->
+  <rect x="46" y="17" width="2" height="13" fill="#53372d"/>
+  <rect x="48" y="18" width="2" height="11" fill="#7d573a"/>
+  <rect x="44" y="19" width="2" height="9" fill="#634538"/>
+
+  <!-- Course 3 joint at x=12 and x=52 -->
+  <rect x="12" y="33" width="2" height="13" fill="#53372d"/>
+  <rect x="14" y="34" width="2" height="11" fill="#805a3c"/>
+  <rect x="10" y="35" width="2" height="9" fill="#634538"/>
+
+  <rect x="52" y="33" width="2" height="13" fill="#53372d"/>
+  <rect x="54" y="34" width="2" height="11" fill="#765136"/>
+
+  <!-- Course 4 joint at x=34 -->
+  <rect x="34" y="49" width="2" height="13" fill="#53372d"/>
+  <rect x="36" y="50" width="2" height="11" fill="#755035"/>
+  <rect x="32" y="51" width="2" height="9" fill="#634538"/>
+
+  <!-- Subtle warm lilac ambient reflected sheen clusters (2-4px blocks, low contrast) -->
+  <rect x="14" y="11" width="6" height="2" fill="#7b594b"/>
+  <rect x="48" y="11" width="6" height="2" fill="#7b594b"/>
+  <rect x="32" y="27" width="6" height="2" fill="#795749"/>
+  <rect x="38" y="43" width="6" height="2" fill="#7e5c4e"/>
+  <rect x="20" y="59" width="6" height="2" fill="#795749"/>
+</svg>`

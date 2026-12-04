@@ -1,0 +1,113 @@
+DANH GIA MY THUAT VOXEL HERO, MECH VA DINH HUONG MENU CHINH
+Pham vi danh gia: Dua hoan toan tren du lieu runtime (ID, danh sach khop, bang mau hex) va thong so renderer duoc cung cap; khong gia dinh hay khang dinh da xem anh chup man hinh.
+
+----------------------------------------------------------------
+1. BOI CANH RENDERER VA TAC DONG TRUC TIEP DEN DOC HINH
+----------------------------------------------------------------
+- Camera FOV 28 + Hub pitch 66.6 do: Goc nhin hep (telephoto) va nhin doc tu tren xuong. Cac mat chiem dien tich lon nhat tren man hinh la dinh head, vai/lung body va mat tren armR/armL; nguc va legR/legL bi rut ngan manh. Moi chi tiet nhan dien quan trong nam o mat truoc bung/chan se rat kho doc.
+- Tron Lambert + MeshBasic + bong do mem + san linear mipmapped anisotropic + sprite nearest:
+  + San muot (linear/anisotropic) dat canh sprite sac canh (nearest) va voxel Lambert se lo ro bat ky hero nao co qua nhieu sac do mau gan nhau (tao cam giac nhiễu/ban khi anh sang Lambert chong len mau to san).
+  + MeshBasic khong nhan anh sang/bong nen neu dung qua nhieu se lam nhan vat phang, tach khoi mat san; chi nen danh cho loi nang luong/mat/diem phat sang nho (<10% dien tich nhin tu tren xuong).
+- Ti le hero 2.25 vs mech 2.6: Chenh lech chieu cao chi ~15.5%. Duoi FOV 28 va goc 66.6 do, khoang cach nay qua nho de tao uy luc "co may" neu footprint (be ngang vai/tay/than) cua mech khong rong hon ro ret.
+
+----------------------------------------------------------------
+2. BANG REVIEW TUNG HERO VA MECH (11 DONG)
+----------------------------------------------------------------
+Luu y chung: Ca 11 dinh nghia deu dung chung bo 6 khop [head, body, armR, armL, legR, legL].
+
+[1] den | Khop: head, body, armR, armL, legR, legL | 51 mau (14 tim nhat, 9 do, 8 vang, 8 nau/da, 6 kem, 5 xanh/tim dam, 1 hong da)
+- Van de cu the can kiem tra:
+  + Boi thuc bang mau nghiem trong (51 mau, gap 5 lan gio/lua), nhieu ma gan trung nhau (#FFFDF9/#FFFDF8, #B81D3A/#B81E39, hang loat tim nhat chenh rat it). Khi qua Lambert shading se gay loang/nhieu micro-noise tren khoi 2.25.
+  + Qua nhieu truc mau tranh chap (tim + do + vang + xanh dam + kem) lam mat trong tam thi giac o goc 66.6 do; de nham cum tim-do-vang voi nguyet. Can kiem tra vung dinh head/vai va ep bang mau xuong 12-16 mau ro bac sang.
+
+[2] suong | Khop: head, body, armR, armL, legR, legL | 17 mau (6 trang/xanh bang sang, 8 xanh lam dam-vua, 2 cyan sang, 1 vang kem)
+- Van de cu the can kiem tra:
+  + Nguy co chay sang (value clipping) o mat tren head/vai do cum #FFFFFF, #F2F8FF, #EBF4FC, #D8E8F8, #DCEBFA qua sat nhau duoi den Lambert; neu cyan #7CE0FF/#A8F5FF dung MeshBasic dat canh trang se mat tuong phan.
+  + Trung bang mau rat nang voi hon (cung truc xanh lam dam + trang bang + cyan + vang kem). Can kiem tra xem vien toi #131D33/#192642 co tach ro khop vai-tay va hinh bong co tach biet han voi hon hay khong.
+
+[3] gio | Khop: head, body, armR, armL, legR, legL | 10 mau (4 xanh ngoc tham/rung, 2 ngoc bich sang, 2 vang dong, 1 trang nga, 1 nau toi)
+- Van de cu the can kiem tra:
+  + Ky luat bang mau tot (10 mau gon), nhung 2 mau nen #162E2A va #244A43 rat toi: can kiem tra xem body va legR/legL co bi chim vao bong do mem tren san toi hay khong.
+  + Kiem tra vi tri cua #F4F7F2, #5CE6B8, #E8C266 xem co nam tren dinh head/vai/tay de giu do doc nhanh o goc 66.6 do va khong bi lan sang nhom xanh la cua cung/kim.
+
+[4] lua | Khop: head, body, armR, armL, legR, legL | 10 mau (2 than toi, 2 do tham, 6 cam-vang ruc)
+- Van de cu the can kiem tra:
+  + Bang mau gon va tuong phan manh, nhung can kiem tra ty le Lambert vs MeshBasic: neu 6 sac cam-vang (#FF5500 den #FFF099) gan MeshBasic qua nhieu se mat khoi 3D; nguoc lai neu #2B2629/#3D353A chiem da so mat tren thi bong Lambert se nuot mat ranh gioi giua cac khop tay/chan.
+  + Kiem tra do phan biet voi mech vi cung dung cum cam #FF5500/#FFB700 tren nen xam toi.
+
+[5] kysu | Khop: head, body, armR, armL, legR, legL | 17 mau (6 nau da/go, 4 cam dat/do, 3 vang/kem, 2 xam thep, 1 xanh co vit, 1 cyan #66F7FF)
+- Van de cu the can kiem tra:
+  + 10/17 mau la nau-cam tram, de bi bet am tren san tông dat/gach va trung manh voi cum nau-cam cua kim va cung.
+  + Kiem tra xem diem nhan ky thuat (#66F7FF, #1F8A70, #8A9BA8) co du dien tich o mat tren head/vai/armR o goc 66.6 do khong, va kiem tra su dong bo mau nang luong voi mech (kysu dung cyan #66F7FF trong khi mech dung xanh la neon #38FF9C).
+
+[6] mech | Khop: head, body, armR, armL, legR, legL | 9 mau (4 xam thep, 3 vang-cam co gioi, 1 xanh la neon #38FF9C, 1 trang)
+- Van de cu the can kiem tra:
+  + Scale 2.6 chi nhinh hon hero 2.25 khoang 15.5% va dung dung 6 khop nhu hero: can kiem tra truc tiep be ngang vai/body/armR/armL tu goc 66.6 do xem co ra silhouette co may nang ne khong hay trong giong mot hero thuong.
+  + Kiem tra su tach biet mau voi lua (trung #FF5500 va cam-toi): phan xam thep sang #5C6970/#8C9BA5 va den #38FF9C phai chiem uu the tren vai/giap lung de doc ngay la co gioi.
+
+[7] ninja | Khop: head, body, armR, armL, legR, legL | 26 mau (14 tim den/tim dam, 5 do hong/canh sen, 3 xam thep, 2 vang dong, 2 nau)
+- Van de cu the can kiem tra:
+  + 14 sac tim toi qua sat nhau (#261E3B vs #261D3B, #1F1930 vs #1E172E...): duoi Lambert + soft shadow se sup thanh mot khoi den-tim bet, mat ro hinh dang tay/chan khi di chuyen.
+  + Kiem tra xem mang do hong (#E03C67, #FF9BB3) va thep sang (#CED8E6) co du lon o vung khan/head/vu khi khi nhin tu 66.6 do hay khong; rut gon 14 tim toi xuong 3-4 bac sang cach xa nhau.
+
+[8] cung | Khop: head, body, armR, armL, legR, legL | 25 mau (10 nau da/go, 9 xanh reu/xanh la, 5 vang/kem/xam nhat, 1 do cam #E6533C)
+- Van de cu the can kiem tra:
+  + Nhieu vi-sac do trung lap (#6E472B vs #6E4427, #3B6347 vs #3B5E43, #2D4C36 vs #294531) khong doc duoc o FOV 28.
+  + Trung bo mau nau-vang-xanh rat nang voi kim (dung chung 7 ma hex y het nhau: #6E472B, #8C5832, #6E4427, #7A4E30, #593822, #3B2516, #D4AF5A). Can kiem tra xem xanh reu tram + mu/ao choang co tach han khoi kim khong, va diem nhan #E6533C/#B8F2C2 co bi lot thom khong.
+
+[9] hon | Khop: head, body, armR, armL, legR, legL | 20 mau (7 xanh lam/tim than, 5 cyan/ngoc sang, 3 trang xanh, 5 kem/vang/nau/do man)
+- Van de cu the can kiem tra:
+  + Va cham nhan dien lon nhat toan doi hinh la voi suong (cung xanh lam dam #161D33/#1C2542 + trang xanh #EBF2FA/#DCE6F2 + cyan #6CE8F5/#9DF7FF + vang kem).
+  + Can kiem tra ty le sang-toi tren head/body: neu suong chiem mang trang bang sang, hon can chiem nen toi tham (#161D33, #2E253B, #592838) kem diem sang linh hon #5CE1E6/#E3FCFF de doc tach biet trong 0.5 giay.
+
+[10] kim | Khop: head, body, armR, armL, legR, legL | 25 mau (7 xanh la/ngoc neon, 6 nau go/da, 6 vang/kem, 4 cam dat, 2 hong san ho)
+- Van de cu the can kiem tra:
+  + 4 nhom mau manh (cam dat + xanh neon + vang chanh + hong san ho) tren cung mo hinh 2.25 de gay roi/loe loet, pha do dong nhat vat lieu khi tron Lambert va MeshBasic.
+  + Trung cum nau voi cung va cum cam dat voi kysu. Can kiem tra xem mau nao la chu dao (60%) tren mat tren head/body, va 2 sac hong #FF6B8B/#FF85A1 co dang bi vut vun gay nhieu pixel khong.
+
+[11] nguyet | Khop: head, body, armR, armL, legR, legL | 21 mau (7 do ruou/den do, 6 trang/tim phan, 6 do hong tuoi, 2 vang kim)
+- Van de cu the can kiem tra:
+  + Tuong phan tong the tot (trang-tim phan vs do ruou + vang kim), nhung du ma gan trung (#D91E41/#C9183B, #FF4D6D/#FF335C, #FFB8C6/#FFB3C1) de gay loang bac gia duoi Lambert.
+  + Trung truc mau voi den (tim phan + trang kem #F5EFE6 + do ruou + do tuoi + vang kim). Can kiem tra xem nguyet co giu ty le trang-do sac net o dinh head/vai de tach han voi den (nen thien tim/xanh dam hoac vang) hay khong.
+
+----------------------------------------------------------------
+3. KHUYEN NGHI MY THUAT THUC TIEN (NGAN GON)
+----------------------------------------------------------------
+1. Khoa ngan sach mau theo chuan voxel: Gioi han 10-14 mau/hero va 8-10 mau/mech (lay do gon cua gio/lua/mech lam chuan). Cat bo moi ma hex chenh lech duoi 10-12% do sang; de den Lambert tu tao sac do chuyen tiep thay vi to san gradient.
+2. Quy tac 60-30-10 cho goc nhin 66.6 do:
+   - 60% mau nen/giap co do bao hoa vua phai.
+   - 30% mau phu tach ro dinh head, vai va 2 canh tay (armR/armL) — day la vung camera nhin thay nhieu nhat.
+   - 10% diem nhan sang/MeshBasic (mat, loi nang luong, vien vu khi). Khong gan MeshBasic len mang lon de tranh mat khoi.
+3. Giai quyet 4 cap va cham nhan dien uu tien cao nhat:
+   - suong vs hon: suong = trang bang + xanh duong sang; hon = tim than toi (#161D33/#592838) + anh ngoc ma mi.
+   - cung vs kim: cung = xanh reu rung + da nau tram; kim = kim loai vang/ngoc sang + loai bo bot nau/cam trung lap.
+   - den vs nguyet: nguyet = trang tinh khiet + do ruou sac; den = tim dam + vang den long (bo do dai tra hoac giam manh trang).
+   - lua vs mech: mech = xam thep sang + vang cong nghiep + den #38FF9C (hoac dong bo #66F7FF voi kysu); lua = than den + cam/do ruc.
+4. Tang do doc Mech va hoa hop San-Nhan vat:
+   - Giu scale 2.6 cung duoc neu mo rong footprint vai/tay mech rong hon hero it nhat 35-45% va ha head thap vao khung giap; neu khong thi nang scale mech len 2.9-3.1.
+   - Ha do tuong phan va do bao hoa cua texture san (anisotropic) xuong thap hon hero 20-30%, de nhan vat + bong do mem noi bat lap tuc ma khong can vien dam.
+   - Phan tach ro vai tro sprite nearest: chi dung cho UI/icon/hieu ung pixel co chu dich, tranh dat sprite nearest sat mat san muot lam lo su lech do phan giai.
+
+----------------------------------------------------------------
+4. DINH HUONG THIET KE LAI TITLE VA MODE SELECT (CHUNG 1 ARTWORK)
+----------------------------------------------------------------
+Van de hien tai: Dung cac anh JPEG toan man hinh tach roi kem the noi (floating card) tao cam giac chap va, dut mach thi giac giua man hinh Title va Mode Select, va lam card UI trong nhu dan de len tranh.
+
+Huong thiet ke lai:
+- Mot tac pham nen chung duy nhat (Shared Key Art / Diorama Canvas): Dung chung 1 buc anh/canh chu dao (uu tien khong gian hub hoac canh thanh/dau truong co chieu sau, vung trong ben trai hoac duoi duoc to toi/lam diu chu dich cho UI).
+- Chuyen canh bang bo cuc camera, khong doi anh JPEG roi:
+  + Man Title: Khung hinh rong (wide shot) cua Shared Artwork, logo tieu de dat vao vung trong tu nhien cua bo cuc (khong dong hop card), nut Start/Continue nam theo truc ngang/doc toi gian, co do mo nen (scrim/vignette) em thay vi khung vien day.
+  + Man Mode Select: Khong cat sang anh JPEG khac — chi pan/zoom nhe (5-10%) va tang lop phu toi (dim/blur nhe 15-25%) tren chinh Shared Artwork do. Cac che do choi hien ra dang danh sach/tab lien khoi neo vao mot canh (docked panel/rail dong bo mau sac voi tranh), thay cho cac floating card troi lo lung.
+- Dong bo ngon ngu thi giac voi in-game: Bo khung UI dung goc cat hinh hoc/pixel nhat quan voi phong cach voxel + sprite nearest, dung chung bang mau nen toi tram va 1 mau nhan vang kim/ngoc (khong dung them mau la ngoai bang mau game).
+
+----------------------------------------------------------------
+5. CHUAN PHE DUYET DUY NHAT: KEEPER
+----------------------------------------------------------------
+Chi ap dung DUY NHAT 1 chuan phe duyet — KEEPER (khong chia nhieu hang muc benchmark phu). Mot hero, mech hay man hinh UI chi duoc duyet khi dat tron ven chuan KEEPER:
+
+- Tinh than chuan KEEPER: "1 giay nhan ra — 12 mau tro xuong — 1 the gioi thong nhat."
+- 4 dieu kien bat buoc cua KEEPER (trung 1 khong dat la tra ve sua):
+  1. Doc nhanh o goc 66.6 do / FOV 28: Nhin tu tren xuong o khoang cach choi that, nhan dien ngay ID (khong nham voi bat ky hero/mech nao khac) chi qua silhouette dau-vai-tay va 2 mau chu dao.
+  2. Ky luat bang mau & vat lieu: Khong qua 12-14 mau/nhan vat (loai bo ma gan trung), Lambert tao khoi ro rang, MeshBasic chi dung cho diem phat sang nho (<10%), khong bet den va khong chay trang.
+  3. Tach biet chuc nang: Mech doc ra co may nang ne ngay canh hero 2.25; hero noi bat ro tren san linear mipmapped anisotropic nho tuong phan gia tri (value) va bong do mem.
+  4. Lien mach UI & Artwork: Title va Mode Select chia se chung 1 Shared Artwork khong dut gay, bo floating card roi rac, giu vung trong sach cho chu va nut bam.

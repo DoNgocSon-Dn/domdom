@@ -2,11 +2,12 @@
   "character": {
     "id": "den",
     "displayName": "Người Gác Đèn (Lantern Keeper)",
-    "version": "v2",
-    "status": "benchmark_pending_visual_approval",
+    "version": "v2_3q_integrated",
+    "status": "visual_integration_benchmark_ready",
     "scope": "lantern_keeper_only",
     "v1Preserved": true,
-    "v1Toggle": "?den_v1=1 or debug3d.setDenVersion('v1')"
+    "v2PrevPreserved": true,
+    "toggles": "?den_v1=1 | ?den_v2_prev=1 | debug3d.setDenVersion('v1'|'v2_prev'|'v2')"
   },
   "existingGameInspection": {
     "engine": "Three.js HD-2D hybrid renderer (js/three-view.js)",

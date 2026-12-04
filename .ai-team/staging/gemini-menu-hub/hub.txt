@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" shape-rendering="crispEdges">
+  <!-- Ground Contact Ambient Shadow (Transparent Grounding) -->
+  <path fill="#130b24" fill-opacity="0.45" d="M22,68 h52 v2 h4 v2 h2 v8 h-2 v2 h-4 v2 h-8 v2 h-4 v2 h-32 v-2 h-4 v-2 h-8 v-2 h-4 v-2 h-2 v-8 h2 v-2 h4 z"/>
+  <path fill="#130b24" fill-opacity="0.25" d="M18,70 h60 v2 h4 v8 h-4 v2 h-8 v2 h-4 v2 h-36 v-2 h-4 v-2 h-8 v-2 h-4 v-8 h4 z"/>
+
+  <!-- ================= HEXAGONAL RAISED STONE DAIS ================= -->
+  <!-- Outer Deep Violet Outline of Hexagonal Dais + Front Steps -->
+  <path fill="#1e1330" d="
+    M28,55 h40 v1 h3 v1 h3 v1 h2 v1 h2 v2 h2 v10 h-2 v2 h-2 v1 h-3 v1 h-3 v1 h-3 v1 h-3 v3 h-2 v2 h-32 v-2 h-2 v-3 h-3 v-1 h-3 v-1 h-3 v-1 h-2 v-2 h-2 v-10 h2 v-2 h2 v-1 h2 v-1 h3 v-1 h3 z
+  "/>
+
+  <!-- Dais Upper Top Surface (Hexagonal Stone Slab) -->
+  <path fill="#7c7894" d="
+    M29,56 h38 v1 h3 v1 h3 v1 h2 v1 h2 v2 h1 v5 h-2 v1 h-3 v1 h-3 v1 h-3 v1 h-3 v1 h-32 v-1 h-3 v-1 h-3 v-1 h-3 v-1 h-3 v-1 h-2 v-5 h1 v-2 h2 v-1 h2 v-1 h3 v-1 h3 z
+  "/>
+  <!-- Dais Top Rim Inner Highlight (Front & Side Bevels) -->
+  <path fill="#9d99b5" d="
+    M29,56 h38 v1 h-38 z
+    M19,62 h1 v4 h-1 z
+    M76,62 h1 v4 h-1 z
+    M20,66 h3 v1 h3 v1 h3 v1 h3 v1 h32 v-1 h3 v-1 h3 v-1 h3 v-1 h3 v1 h-3 v1 h-3 v1 h-3 v1 h-3 v1 h-32 v-1 h-3 v-1 h-3 v-1 h-3 v-1 h-3 z
+  "/>
+  <!-- Stone Tile Seams & Texture Clusters on Dais Top -->
+  <path fill="#625d7a" d="
+    M28,59 h40 v1 h-40 z
+    M23,63 h50 v1 h-50 z
+    M33,56 h1 v3 h-1 z
+    M62,56 h1 v3 h-1 z
+    M26,60 h1 v3 h-1 z
+    M69,60 h1 v3 h-1 z
+    M30,64 h1 v5 h-1 z
+    M48,66 h1 v4 h-1 z
+    M65,64 h1 v5 h-1 z
+  "/>
+  <!-- Subtle Stone Highlights by Seams -->
+  <path fill="#9d99b5" d="
+    M24,64 h5 v1 h-5 z
+    M66,64 h5 v1 h-5 z
+    M31,68 h6 v1 h-6 z
+    M59,68 h6 v1 h-6 z
+  "/>
+
+  <!-- Dais Vertical Risers (Left Angled, Right Angled, Center) -->
+  <!-- Left Angled Stone Wall -->
+  <path fill="#585370" d="
+    M18,63 h1 v4 h3 v1 h3 v1 h3 v1 h3 v5 h-2 v-1 h-3 v-1 h-3 v-1 h-3 v-2 h-2 z
+  "/>
+  <!-- Right Angled Stone Wall (Darker Shade for 2.5D Top-Left Light) -->
+  <path fill="#433e59" d="
+    M77,63 h1 v5 h-2 v2 h-3 v1 h-3 v1 h-3 v1 h-2 v-5 h3 v-1 h3 v-1 h3 v-1 h3 z
+  "/>
+  <!-- Mortar & Brick Joints on Angled Dais Walls -->
+  <path fill="#1e1330" d="
+    M24,69 h1 v5 h-1 z
+    M71,69 h1 v5 h-1 z
+    M18,68 h3 v1 h3 v1 h4 v1 h-4 v-1 h-3 v-1 h-3 z
+    M75,68 h3 v1 h-3 v1 h-3 v1 h-4 v-1 h4 v-1 h3 z
+  "/>
+  <path fill="#7c7894" d="M19,64 h2 v3 h-2 z M25,70 h3 v2 h-3 z"/>
+
+  <!-- ================= FRONT TWO-TIER ROYAL STEPS & CARPET RUNNER ================= -->
+  <!-- Upper Step Stone Tread & Riser -->
+  <path fill="#1e1330" d="M30,70 h36 v6 h-36 z"/>
+  <path fill="#8b87a3" d="M31,71 h34 v2 h-34 z"/>
+  <path fill="#9d99b5" d="M31,73 h34 v1 h-34 z"/>
+  <path fill="#585370" d="M31,74 h34 v2 h-34 z"/>
+
+  <!-- Lower Step Stone Tread & Riser -->
+  <path fill="#1e1330" d="M31,75 h34 v6 h-34 z"/>
+  <path fill="#8b87a3" d="M32,76 h32 v2 h-32 z"/>
+  <path fill="#9d99b5" d="M32,78 h32 v1 h-32 z"/>
+  <path fill="#433e59" d="M32,79 h32 v1 h-32 z"/>
+  <!-- Step Block Divisions -->
+  <path fill="#625d7a" d="M36,71 h1 v2 h-1 z M59,71 h1 v2 h-1 z M36,76 h1 v2 h-1 z M59,76 h1 v2 h-1 z"/>
+  <path fill="#1e1330" d="M35,74 h1 v2 h-1 z M60,74 h1 v2 h-1 z M36,79 h1 v1 h-1 z M59,79 h1 v1 h-1 z"/>
+
+  <!-- Royal Blue Velvet Runner Carpet Cascading Down Steps -->
+  <path fill="#1e1330" d="M39,65 h18 v16 h-18 z"/>
+  <!-- Gold Trim Border of Carpet -->
+  <path fill="#b87a28" d="M40,65 h16 v15 h-16 z"/>
+  <path fill="#e3ac42" d="M40,65 h2 v2 h-2 z M54,65 h2 v2 h-2 z M40,71 h2 v2 h-2 z M54,71 h2 v2 h-2 z M40,76 h2 v2 h-2 z M54,76 h2 v2 h-2 z"/>
+  <!-- Velvet Blue Center of Carpet (Shaded per Step Plane) -->
+  <path fill="#254d8a" d="M42,65 h12 v5 h-12 z"/>
+  <path fill="#3468b0" d="M42,69 h12 v1 h-12 z"/>
+  <path fill="#193361" d="M42,70 h12 v1 h-12 z"/>
+  <path fill="#254d8a" d="M42,71 h12 v2 h-12 z"/>
+  <path fill="#3468b0" d="M42,73 h12 v1 h-12 z"/>
+  <path fill="#193361" d="M42,74 h12 v2 h-12 z"/>
+  <path fill="#254d8a" d="M42,76 h12 v2 h-12 z"/>
+  <path fill="#3468b0" d="M42,78 h12 v1 h-12 z"/>
+  <path fill="#e3ac42" d="M41,79 h14 v1 h-14 z"/>
+  <path fill="#fae078" d="M43,79 h2 v1 h-2 z M47,79 h2 v1 h-2 z M51,79 h2 v1 h-2 z"/>
+
+  <!-- Dais Shadow Directly Under Throne Base -->
+  <path fill="#3a3352" d="M26,61 h44 v5 h-44 z"/>
+
+  <!-- ================= THRONE SILHOUETTE & CHERRYWOOD FRAME ================= -->
+  <!-- Master Deep Violet Silhouette Outline of Throne Backrest, Wings & Armrests -->
+  <path fill="#1e1330" d="
+    M44,10 h8 v2 h3 v2 h3 v2 h4 v-3 h4 v3 h2 v4 h-2 v3 h2 v5 h2 v9 h3 v4 h2 v10 h-2 v11 h-8 v-2 h-34 v2 h-8 v-11 h-2 v-10 h2 v-4 h3 v-9 h2 v-5 h2 v-3 h-2 v-4 h2 v-3 h4 v3 h4 v-2 h3 v-2 h3 z
+  "/>
+
+  <!-- Backrest Outer Dark Cherrywood Frame -->
+  <path fill="#4a1c24" d="
+    M45,12 h6 v1 h3 v2 h3 v2 h5 v6 h-2 v4 h2 v5 h2 v11 h-36 v-11 h2 v-5 h2 v-4 h-2 v-6 h5 v-2 h3 v-2 h3 z
+  "/>
+  <!-- Cherrywood Top-Left & Upper Bevel Highlights -->
+  <path fill="#873c44" d="
+    M45,11 h6 v1 h-6 z
+    M42,13 h3 v1 h-3 z
+    M51,13 h3 v1 h-3 z
+    M39,15 h3 v1 h-3 z
+    M54,15 h3 v1 h-3 z
+    M31,28 h2 v4 h-2 z
+    M29,33 h2 v9 h-2 z
+  "/>
+  <!-- Cherrywood Mid-Tone Richness & Right Side Shading -->
+  <path fill="#6b2b34" d="
+    M44,12 h8 v2 h-8 z
+    M40,14 h16 v3 h-16 z
+    M34,17 h28 v3 h-28 z
+    M32,27 h3 v15 h-3 z
+    M61,27 h3 v15 h-3 z
+  "/>
+  <path fill="#331118" d="
+    M64,28 h1 v4 h-1 z
+    M65,33 h2 v9 h-2 z
+    M35,19 h26 v1 h-26 z
+  "/>
+
+  <!-- Ornate Matte Golden Finials & Crown Trim on Backrest -->
+  <!-- Left & Right Spire Finials -->
+  <path fill="#b87a28" d="M31,14 h2 v3 h2 v3 h-6 v-3 h2 z M63,14 h2 v3 h2 v3 h-6 v-3 h2 z"/>
+  <path fill="#e3ac42" d="M31,14 h1 v3 h2 v2 h-4 v-2 h1 z M63,14 h1 v3 h2 v2 h-4 v-2 h1 z"/>
+  <path fill="#fae078" d="M31,14 h1 v2 h-1 z M30,17 h2 v1 h-2 z M63,14 h1 v2 h-1 z M62,17 h2 v1 h-2 z"/>
+  <!-- Top Crown Golden Crest -->
+  <path fill="#b87a28" d="M45,11 h6 v2 h3 v2 h-12 v-2 h3 z"/>
+  <path fill="#e3ac42" d="M46,11 h4 v2 h2 v1 h-8 v-1 h2 z"/>
+  <path fill="#fae078" d="M47,11 h2 v2 h-2 z"/>
+  <!-- Sapphire Gem Set in Crown -->
+  <path fill="#193361" d="M47,13 h2 v2 h-2 z"/>
+  <path fill="#528cd4" d="M47,13 h1 v1 h-1 z"/>
+
+  <!-- Matte Golden Inlay Trim Framing the Velvet Backrest -->
+  <path fill="#b87a28" d="
+    M42,18 h12 v1 h4 v2 h3 v22 h-26 v-22 h3 v-2 h4 z
+  "/>
+  <path fill="#e3ac42" d="
+    M42,18 h12 v1 h-12 z
+    M38,19 h4 v1 h-4 z
+    M54,19 h4 v1 h-4 z
+    M35,21 h2 v18 h-2 z
+    M59,21 h1 v16 h-1 z
+  "/>
+  <path fill="#fae078" d="M35,21 h1 v6 h-1 z M43,18 h4 v1 h-4 z"/>
+
+  <!-- ================= ROYAL BLUE VELVET BACKREST & GOLDEN WINGED FIREFLY CREST ================= -->
+  <!-- Deep Violet Inner Piping -->
+  <path fill="#1e1330" d="M42,19 h12 v2 h4 v22 h-20 v-22 h4 z"/>
+
+  <!-- Plush Royal Blue Velvet Backrest Cushion -->
+  <path fill="#254d8a" d="M42,20 h12 v2 h3 v20 h-18 v-20 h3 z"/>
+  <!-- Top Velvet Highlight & Tufted Texture -->
+  <path fill="#3468b0" d="
+    M42,20 h12 v2 h-12 z
+    M39,22 h3 v8 h-3 z
+    M54,22 h3 v5 h-3 z
+    M40,22 h16 v2 h-16 z
+  "/>
+  <path fill="#528cd4" d="M43,20 h8 v1 h-8 z M40,22 h3 v1 h-3 z"/>
+  <!-- Lower Backrest Cushion Shadow (Behind Seat) -->
+  <path fill="#193361" d="
+    M39,36 h18 v6 h-18 z
+    M41,34 h2 v2 h-2 z
+    M53,34 h2 v2 h-2 z
+  "/>
+
+  <!-- GOLDEN WINGED FIREFLY CREST (Centered on Upper Velvet Backrest) -->
+  <!-- Subtle Dark Drop-Outline for Crest Legibility -->
+  <path fill="#193361" d="
+    M45,23 h6 v2 h5 v4 h-2 v3 h-2 v2 h-2 v3 h-4 v-3 h-2 v-2 h-2 v-3 h-2 v-4 h5 z
+  "/>
+  <!-- Firefly Antennae -->
+  <path fill="#e3ac42" d="M46,23 h1 v2 h-1 z M49,23 h1 v2 h-1 z"/>
+  <path fill="#fae078" d="M45,22 h1 v1 h-1 z M50,22 h1 v1 h-1 z"/>
+  <!-- Upper Spread Golden Wings -->
+  <path fill="#b87a28" d="M40,25 h5 v4 h-4 v-1 h-1 z M51,25 h5 v3 h-1 v1 h-4 z"/>
+  <path fill="#e3ac42" d="M40,25 h5 v2 h-4 v-1 h-1 z M51,25 h5 v2 h-4 v-1 h-1 z"/>
+  <path fill="#fae078" d="M41,25 h3 v1 h-3 z M52,25 h3 v1 h-3 z"/>
+  <!-- Lower Smaller Golden Wings -->
+  <path fill="#b87a28" d="M42,29 h4 v2 h-3 v-1 h-1 z M50,29 h4 v1 h-1 v1 h-3 z"/>
+  <path fill="#e3ac42" d="M42,29 h3 v1 h-3 z M51,29 h3 v1 h-3 z"/>
+  <!-- Firefly Head & Thorax -->
+  <path fill="#b87a28" d="M46,25 h4 v6 h-4 z"/>
+  <path fill="#e3ac42" d="M47,25 h2 v5 h-2 z"/>
+  <path fill="#fae078" d="M47,25 h1 v2 h-1 z"/>
+  <!-- Glowing Lantern Tail (Warm Cozy Firefly Glow) -->
+  <path fill="#e3ac42" d="M46,31 h4 v3 h-1 v1 h-2 v-1 h-1 z"/>
+  <path fill="#fae078" d="M46,31 h4 v2 h-4 z M47,33 h2 v1 h-2 z"/>
+  <path fill="#fff6bd" d="M47,31 h2 v2 h-2 z"/>
+
+  <!-- ================= ELEVATED PLUSH BLUE VELVET SEAT & FRONT APRON ================= -->
+  <!-- Seat Outline Separation -->
+  <path fill="#1e1330" d="M33,42 h30 v19 h-30 z"/>
+
+  <!-- Top Surface of Seat Cushion (Visible from Elevated 2.5D RPG Camera) -->
+  <path fill="#254d8a" d="M34,43 h28 v9 h-28 z"/>
+  <!-- Plush Cushion Volume & Tufting -->
+  <path fill="#3468b0" d="
+    M35,45 h26 v6 h-26 z
+    M36,44 h10 v1 h-10 z
+    M50,44 h10 v1 h-10 z
+  "/>
+  <!-- Front Rounded Lip of Velvet Cushion Catching Light -->
+  <path fill="#528cd4" d="M35,50 h11 v2 h-11 z M50,50 h11 v2 h-11 z M46,51 h4 v1 h-4 z"/>
+  <!-- Center Cushion Tuft Dimples -->
+  <path fill="#193361" d="
+    M34,43 h28 v1 h-28 z
+    M42,47 h2 v1 h-2 z
+    M52,47 h2 v1 h-2 z
+    M47,49 h2 v1 h-2 z
+  "/>
+
+  <!-- Cushion Front Overhang & Golden Tassel Piping -->
+  <path fill="#1e1330" d="M34,52 h28 v1 h-28 z"/>
+  <path fill="#193361" d="M34,53 h28 v2 h-28 z"/>
+  <!-- Golden Trim & Center Royal Drape Under Seat -->
+  <path fill="#b87a28" d="M34,55 h28 v2 h-28 z"/>
+  <path fill="#e3ac42" d="M35,55 h9 v1 h-9 z M52,55 h9 v1 h-9 z"/>
+  <!-- Ornate Dark Cherrywood Front Apron & Matte Gold Inlay -->
+  <path fill="#1e1330" d="M34,57 h28 v1 h-28 z"/>
+  <path fill="#4a1c24" d="M34,58 h28 v4 h-28 z"/>
+  <path fill="#6b2b34" d="M35,58 h26 v2 h-26 z"/>
+  <path fill="#331118" d="M34,61 h28 v1 h-28 z"/>
+  <!-- Center Golden Crest Emblem on Front Seat Apron -->
+  <path fill="#b87a28" d="M44,55 h8 v5 h-2 v1 h-4 v-1 h-2 z"/>
+  <path fill="#e3ac42" d="M45,55 h6 v4 h-2 v1 h-2 v-1 h-2 z"/>
+  <path fill="#fae078" d="M47,56 h2 v2 h-2 z"/>
+  <!-- Matte Gold Filigree Dots on Wood Apron -->
+  <path fill="#e3ac42" d="M37,59 h3 v1 h-3 z M56,59 h3 v1 h-3 z"/>
+
+  <!-- ================= TWO STEPPED ARMRESTS WITH CHERRYWOOD & WARM BRASS ================= -->
+  <!-- LEFT STEPPED ARMREST (Upper Tier -> Lower Forward Tier) -->
+  <!-- Inner Outline Defining Stepped Armrest -->
+  <path fill="#1e1330" d="M24,37 h11 v27 h-9 v-11 h-2 z"/>
+
+  <!-- Upper Step of Left Armrest (Back Half, Higher) -->
+  <!-- Brass Rear Cap & Velvet Pad -->
+  <path fill="#b87a28" d="M26,38 h8 v2 h-8 z"/>
+  <path fill="#e3ac42" d="M26,38 h6 v1 h-6 z"/>
+  <path fill="#3468b0" d="M26,40 h8 v3 h-8 z"/>
+  <path fill="#528cd4" d="M26,40 h6 v1 h-6 z"/>
+  <!-- Upper Step Cherrywood Side Block -->
+  <path fill="#6b2b34" d="M26,43 h8 v2 h-8 z"/>
+  <path fill="#873c44" d="M26,43 h4 v1 h-4 z"/>
+  <path fill="#1e1330" d="M25,44 h9 v1 h-9 z"/>
+
+  <!-- Lower Step of Left Armrest (Front Half, Stepped Down & Forward) -->
+  <!-- Velvet Forearm Pad on Lower Step -->
+  <path fill="#3468b0" d="M25,45 h9 v4 h-9 z"/>
+  <path fill="#528cd4" d="M25,45 h7 v2 h-7 z"/>
+  <!-- Warm Brass Scroll Knuckle at Front of Armrest -->
+  <path fill="#1e1330" d="M24,49 h11 v1 h-11 z"/>
+  <path fill="#b87a28" d="M25,50 h9 v4 h-9 z"/>
+  <path fill="#e3ac42" d="M25,50 h8 v3 h-8 z"/>
+  <path fill="#fae078" d="M26,50 h5 v2 h-5 z"/>
+  <path fill="#6b2b34" d="M28,52 h3 v1 h-3 z"/>
+
+  <!-- Left Armrest Cherrywood Pillar & Brass Claw/Bracket Foot -->
+  <path fill="#1e1330" d="M25,54 h9 v1 h-9 z"/>
+  <path fill="#6b2b34" d="M27,55 h7 v6 h-7 z"/>
+  <path fill="#873c44" d="M27,55 h2 v6 h-2 z"/>
+  <path fill="#4a1c24" d="M32,55 h2 v6 h-2 z"/>
+  <!-- Matte Gold Inlay on Pillar -->
+  <path fill="#e3ac42" d="M29,56 h3 v3 h-3 z"/>
+  <path fill="#b87a28" d="M30,57 h2 v2 h-2 z"/>
+  <!-- Warm Brass Stepped Foot Base -->
+  <path fill="#1e1330" d="M26,61 h8 v1 h-8 z"/>
+  <path fill="#b87a28" d="M27,62 h7 v2 h-7 z"/>
+  <path fill="#e3ac42" d="M27,62 h5 v1 h-5 z"/>
+  <path fill="#fae078" d="M27,62 h2 v1 h-2 z"/>
+
+  <!-- RIGHT STEPPED ARMREST (Upper Tier -> Lower Forward Tier) -->
+  <!-- Inner Outline Defining Stepped Armrest -->
+  <path fill="#1e1330" d="M61,37 h11 v16 h-2 v11 h-9 z"/>
+
+  <!-- Upper Step of Right Armrest (Back Half, Higher) -->
+  <path fill="#b87a28" d="M62,38 h8 v2 h-8 z"/>
+  <path fill="#e3ac42" d="M62,38 h6 v1 h-6 z"/>
+  <path fill="#254d8a" d="M62,40 h8 v3 h-8 z"/>
+  <path fill="#3468b0" d="M62,40 h6 v1 h-6 z"/>
+  <!-- Upper Step Cherrywood Side Block -->
+  <path fill="#4a1c24" d="M62,43 h8 v2 h-8 z"/>
+  <path fill="#6b2b34" d="M62,43 h4 v1 h-4 z"/>
+  <path fill="#1e1330" d="M62,44 h9 v1 h-9 z"/>
+
+  <!-- Lower Step of Right Armrest (Front Half, Stepped Down & Forward) -->
+  <path fill="#254d8a" d="M62,45 h9 v4 h-9 z"/>
+  <path fill="#3468b0" d="M62,45 h7 v2 h-7 z"/>
+  <path fill="#528cd4" d="M63,45 h4 v1 h-4 z"/>
+  <!-- Warm Brass Scroll Knuckle at Front of Right Armrest -->
+  <path fill="#1e1330" d="M61,49 h11 v1 h-11 z"/>
+  <path fill="#b87a28" d="M62,50 h9 v4 h-9 z"/>
+  <path fill="#e3ac42" d="M62,50 h7 v3 h-7 z"/>
+  <path fill="#fae078" d="M63,50 h4 v2 h-4 z"/>
+  <path fill="#4a1c24" d="M65,52 h3 v1 h-3 z"/>
+
+  <!-- Right Armrest Cherrywood Pillar & Brass Foot -->
+  <path fill="#1e1330" d="M62,54 h9 v1 h-9 z"/>
+  <path fill="#4a1c24" d="M62,55 h7 v6 h-7 z"/>
+  <path fill="#6b2b34" d="M62,55 h2 v6 h-2 z"/>
+  <path fill="#331118" d="M67,55 h2 v6 h-2 z"/>
+  <!-- Matte Gold Inlay on Right Pillar -->
+  <path fill="#b87a28" d="M64,56 h3 v3 h-3 z"/>
+  <path fill="#e3ac42" d="M64,56 h2 v2 h-2 z"/>
+  <!-- Warm Brass Stepped Foot Base -->
+  <path fill="#1e1330" d="M62,61 h8 v1 h-8 z"/>
+  <path fill="#b87a28" d="M62,62 h7 v2 h-7 z"/>
+  <path fill="#e3ac42" d="M62,62 h4 v1 h-4 z"/>
+  <path fill="#fae078" d="M63,62 h2 v1 h-2 z"/>
+</svg>

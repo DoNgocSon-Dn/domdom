@@ -1,0 +1,1133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" shape-rendering="crispEdges">
+  <defs>
+    <!-- Subtle twilight star -->
+    <g id="star-crisp">
+      <rect x="1" y="0" width="1" height="3" fill="#6b678f"/>
+      <rect x="0" y="1" width="3" height="1" fill="#6b678f"/>
+      <rect x="1" y="1" width="1" height="1" fill="#dce0f2"/>
+    </g>
+
+    <!-- Distant moonlit plum pine silhouette (16x28) -->
+    <g id="pine-far">
+      <path d="M7 0H9V2H10V5H12V8H11V10H13V13H12V15H15V19H13V21H16V25H10V28H6V25H0V21H3V19H1V15H4V13H3V10H5V8H4V5H6V2H7Z" fill="#25243b"/>
+      <path d="M7 1H8V3H7V6H5V8H6V11H4V13H5V16H2V18H4V22H1V24H6V21H4V19H7V15H5V13H8V10H6V8H8V5H7Z" fill="#32304d"/>
+      <rect x="7" y="1" width="1" height="2" fill="#434166"/>
+      <rect x="5" y="6" width="1" height="2" fill="#434166"/>
+      <rect x="4" y="11" width="1" height="2" fill="#434166"/>
+      <rect x="2" y="16" width="2" height="1" fill="#434166"/>
+      <rect x="1" y="22" width="2" height="1" fill="#434166"/>
+    </g>
+
+    <!-- Mid-ground layered pine (22x38) -->
+    <g id="pine-mid">
+      <!-- Plum outline silhouette -->
+      <path d="M10 0H12V2H13V5H15V9H14V11H17V15H15V17H19V22H17V24H21V29H18V31H22V35H13V38H9V35H0V31H4V29H1V24H5V22H3V17H7V15H5V11H8V9H7V5H9V2H10Z" fill="#282638"/>
+      <!-- Deep shadow body -->
+      <path d="M10 1H12V3H13V6H14V9H13V12H16V15H14V18H18V22H16V25H20V29H17V32H21V34H1V32H5V29H2V25H6V22H4V18H8V15H6V12H9V9H8V6H9V3H10Z" fill="#1e3036"/>
+      <!-- Mid jade tiers -->
+      <path d="M10 2H11V5H12V8H9V6H10ZM8 10H13V12H15V14H7V12H8ZM6 16H14V18H16V21H5V18H6ZM4 23H16V25H18V28H3V25H4ZM2 30H17V32H19V33H2Z" fill="#2b4749"/>
+      <!-- NW moonlit jade tufts -->
+      <path d="M10 2H11V4H9V6H8V5H9V3H10ZM8 10H11V11H9V13H7V11H8ZM6 16H11V17H8V19H5V17H6ZM4 23H10V24H6V26H3V24H4ZM2 30H9V31H4V32H2Z" fill="#3a615c"/>
+      <rect x="10" y="2" width="1" height="1" fill="#528275"/>
+      <rect x="8" y="10" width="2" height="1" fill="#528275"/>
+      <rect x="6" y="16" width="2" height="1" fill="#528275"/>
+      <rect x="4" y="23" width="3" height="1" fill="#528275"/>
+      <rect x="2" y="30" width="3" height="1" fill="#528275"/>
+      <!-- Trunk -->
+      <rect x="10" y="34" width="2" height="4" fill="#3d2424"/>
+      <rect x="10" y="34" width="1" height="3" fill="#59342c"/>
+    </g>
+
+    <!-- Hero foreground/mid jade pine (28x48) -->
+    <g id="pine-hero">
+      <path d="M13 0H15V2H16V5H18V9H17V11H21V16H19V18H23V24H21V26H26V32H23V34H28V40H24V42H17V48H11V42H4V40H0V34H5V32H2V26H7V24H5V18H9V16H7V11H11V9H10V5H12V2H13Z" fill="#282638"/>
+      <path d="M13 1H15V3H16V6H17V9H16V12H20V16H18V19H22V24H20V27H25V32H22V35H27V39H23V41H5V39H1V35H6V32H3V27H8V24H6V19H10V16H8V12H12V9H11V6H12V3H13Z" fill="#22363a"/>
+      <!-- Mid jade boughs -->
+      <path d="M12 3H15V6H16V8H12V6H11V4H12ZM10 10H16V12H19V15H9V12H10ZM8 17H18V19H21V23H7V19H8ZM5 25H20V27H23V31H4V27H5ZM3 33H22V35H25V38H2V35H3Z" fill="#365c58"/>
+      <!-- NW lit jade foliage clusters -->
+      <path d="M13 2H14V5H12V7H11V4H12V3H13ZM10 10H15V11H12V13H9V11H10ZM8 17H15V18H11V20H7V18H8ZM5 25H14V26H9V28H4V26H5ZM3 33H14V34H8V36H2V34H3Z" fill="#47756b"/>
+      <!-- Crisp NW moonlit needle rim -->
+      <path d="M13 2H14V3H12V5H11V4H13ZM10 10H13V11H10ZM8 17H12V18H8ZM5 25H10V26H5ZM3 33H9V34H3Z" fill="#5e9180"/>
+      <rect x="13" y="2" width="1" height="1" fill="#7db09a"/>
+      <rect x="10" y="10" width="2" height="1" fill="#7db09a"/>
+      <rect x="8" y="17" width="2" height="1" fill="#7db09a"/>
+      <rect x="5" y="25" width="3" height="1" fill="#7db09a"/>
+      <rect x="3" y="33" width="3" height="1" fill="#7db09a"/>
+      <!-- Under-bough deep shadows -->
+      <rect x="11" y="9" width="6" height="1" fill="#1b292e"/>
+      <rect x="9" y="16" width="10" height="1" fill="#1b292e"/>
+      <rect x="7" y="24" width="14" height="1" fill="#1b292e"/>
+      <rect x="5" y="32" width="18" height="1" fill="#1b292e"/>
+      <!-- Exposed sienna trunk -->
+      <rect x="12" y="41" width="4" height="7" fill="#3d2424"/>
+      <rect x="12" y="41" width="2" height="6" fill="#59342c"/>
+      <rect x="12" y="42" width="1" height="4" fill="#7a4734"/>
+    </g>
+
+    <!-- Small hillside pine sapling (14x22) -->
+    <g id="pine-small">
+      <path d="M6 0H8V2H9V5H11V9H10V11H13V15H11V17H14V20H8V22H6V20H0V17H3V15H1V11H4V9H3V5H5V2H6Z" fill="#282638"/>
+      <path d="M6 1H8V3H9V6H10V9H9V12H12V15H10V18H13V19H1V18H4V15H2V12H5V9H4V6H5V3H6Z" fill="#22363a"/>
+      <path d="M6 2H7V5H5V8H8V5H7ZM4 10H9V12H10V14H3V12H4ZM2 16H10V18H2Z" fill="#365c58"/>
+      <rect x="6" y="2" width="1" height="2" fill="#5e9180"/>
+      <rect x="4" y="10" width="3" height="1" fill="#5e9180"/>
+      <rect x="2" y="16" width="4" height="1" fill="#5e9180"/>
+      <rect x="6" y="20" width="2" height="2" fill="#59342c"/>
+    </g>
+
+    <!-- Jade shrubbery cluster (16x10) -->
+    <g id="bush-jade">
+      <path d="M4 0H11V1H13V3H15V5H16V9H14V10H2V9H0V5H1V3H3V1H4Z" fill="#282638"/>
+      <path d="M4 1H11V2H13V4H14V6H15V8H13V9H3V8H1V6H2V4H3V2H4Z" fill="#22363a"/>
+      <path d="M4 1H10V2H12V4H13V7H3V6H2V4H3V2H4Z" fill="#365c58"/>
+      <path d="M4 1H9V2H10V4H6V5H3V3H4Z" fill="#47756b"/>
+      <rect x="4" y="1" width="4" height="1" fill="#5e9180"/>
+      <rect x="3" y="3" width="2" height="1" fill="#5e9180"/>
+      <rect x="8" y="3" width="2" height="1" fill="#5e9180"/>
+      <rect x="5" y="1" width="2" height="1" fill="#7db09a"/>
+    </g>
+
+    <!-- Warm-lit jade shrub near lanterns/windows (16x10) -->
+    <g id="bush-warm">
+      <path d="M4 0H11V1H13V3H15V5H16V9H14V10H2V9H0V5H1V3H3V1H4Z" fill="#282638"/>
+      <path d="M4 1H11V2H13V4H14V6H15V8H13V9H3V8H1V6H2V4H3V2H4Z" fill="#2b4749"/>
+      <path d="M4 1H10V2H12V4H13V7H3V6H2V4H3V2H4Z" fill="#47756b"/>
+      <path d="M4 1H10V3H11V5H6V4H3V2H4Z" fill="#6f8a62"/>
+      <rect x="5" y="1" width="4" height="1" fill="#919e66"/>
+      <rect x="8" y="2" width="2" height="1" fill="#b59466"/>
+      <rect x="3" y="3" width="2" height="1" fill="#7db09a"/>
+    </g>
+
+    <!-- Stepped blue roof tile course (16x6) -->
+    <g id="tile-band">
+      <rect x="0" y="0" width="16" height="5" fill="#2d3d5c"/>
+      <rect x="0" y="5" width="16" height="1" fill="#232d45"/>
+      <!-- Scalloped ceramic tiles -->
+      <rect x="0" y="0" width="3" height="4" fill="#3c5378"/>
+      <rect x="4" y="0" width="3" height="4" fill="#3c5378"/>
+      <rect x="8" y="0" width="3" height="4" fill="#3c5378"/>
+      <rect x="12" y="0" width="3" height="4" fill="#3c5378"/>
+      <!-- Vertical grooves -->
+      <rect x="3" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="7" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="11" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="15" y="0" width="1" height="5" fill="#232d45"/>
+      <!-- NW moonlit edges -->
+      <rect x="0" y="0" width="2" height="2" fill="#4f6c96"/>
+      <rect x="4" y="0" width="2" height="2" fill="#4f6c96"/>
+      <rect x="8" y="0" width="2" height="2" fill="#4f6c96"/>
+      <rect x="12" y="0" width="2" height="2" fill="#4f6c96"/>
+      <rect x="0" y="0" width="1" height="1" fill="#6b8cb8"/>
+      <rect x="8" y="0" width="1" height="1" fill="#6b8cb8"/>
+    </g>
+
+    <!-- Roof tile course catching warm lantern glow (16x6) -->
+    <g id="tile-band-lit">
+      <rect x="0" y="0" width="16" height="5" fill="#3c5378"/>
+      <rect x="0" y="5" width="16" height="1" fill="#232d45"/>
+      <rect x="0" y="0" width="3" height="4" fill="#4f6c96"/>
+      <rect x="4" y="0" width="3" height="4" fill="#4f6c96"/>
+      <rect x="8" y="0" width="3" height="4" fill="#4f6c96"/>
+      <rect x="12" y="0" width="3" height="4" fill="#3c5378"/>
+      <rect x="3" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="7" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="11" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="15" y="0" width="1" height="5" fill="#232d45"/>
+      <rect x="0" y="0" width="2" height="2" fill="#6b8cb8"/>
+      <rect x="4" y="0" width="2" height="2" fill="#8fb0d4"/>
+      <rect x="8" y="0" width="2" height="2" fill="#6b8cb8"/>
+      <rect x="1" y="3" width="2" height="1" fill="#9c7e58"/>
+      <rect x="5" y="3" width="2" height="1" fill="#b59466"/>
+    </g>
+
+    <!-- Ornamental roof ridge finial (5x8) -->
+    <g id="finial-roof">
+      <rect x="2" y="0" width="1" height="2" fill="#282638"/>
+      <rect x="1" y="2" width="3" height="3" fill="#282638"/>
+      <rect x="0" y="5" width="5" height="3" fill="#282638"/>
+      <rect x="2" y="1" width="1" height="1" fill="#edbc65"/>
+      <rect x="2" y="2" width="1" height="2" fill="#8fb0d4"/>
+      <rect x="1" y="3" width="1" height="1" fill="#6b8cb8"/>
+      <rect x="1" y="5" width="3" height="2" fill="#4f6c96"/>
+      <rect x="1" y="5" width="2" height="1" fill="#8fb0d4"/>
+    </g>
+
+    <!-- Carved engraved stone lintel (26x7) -->
+    <g id="lintel-carved">
+      <rect x="0" y="0" width="26" height="7" fill="#282638"/>
+      <rect x="1" y="1" width="24" height="5" fill="#5e5c78"/>
+      <!-- Top NW beveled stone highlight -->
+      <rect x="1" y="1" width="24" height="1" fill="#9190ad"/>
+      <rect x="1" y="1" width="10" height="1" fill="#adaec7"/>
+      <!-- Bottom recessed bevel -->
+      <rect x="1" y="5" width="24" height="1" fill="#38364d"/>
+      <!-- Engraved fretwork and central firefly diamond sigil -->
+      <rect x="3" y="3" width="2" height="1" fill="#282638"/>
+      <rect x="6" y="2" width="1" height="3" fill="#282638"/>
+      <rect x="8" y="3" width="2" height="1" fill="#282638"/>
+      <rect x="12" y="2" width="2" height="1" fill="#282638"/>
+      <rect x="11" y="3" width="1" height="1" fill="#282638"/>
+      <rect x="14" y="3" width="1" height="1" fill="#282638"/>
+      <rect x="12" y="4" width="2" height="1" fill="#282638"/>
+      <rect x="12" y="3" width="2" height="1" fill="#edbc65"/>
+      <rect x="16" y="3" width="2" height="1" fill="#282638"/>
+      <rect x="19" y="2" width="1" height="3" fill="#282638"/>
+      <rect x="21" y="3" width="2" height="1" fill="#282638"/>
+      <!-- Subtle carved relief highlights -->
+      <rect x="3" y="2" width="2" height="1" fill="#757391"/>
+      <rect x="8" y="2" width="2" height="1" fill="#757391"/>
+      <rect x="16" y="2" width="2" height="1" fill="#757391"/>
+      <rect x="21" y="2" width="2" height="1" fill="#757391"/>
+    </g>
+
+    <!-- Smaller engraved stone lintel (16x5) -->
+    <g id="lintel-small">
+      <rect x="0" y="0" width="16" height="5" fill="#282638"/>
+      <rect x="1" y="1" width="14" height="3" fill="#5e5c78"/>
+      <rect x="1" y="1" width="14" height="1" fill="#9190ad"/>
+      <rect x="1" y="1" width="6" height="1" fill="#adaec7"/>
+      <rect x="3" y="2" width="2" height="1" fill="#282638"/>
+      <rect x="7" y="2" width="2" height="1" fill="#282638"/>
+      <rect x="11" y="2" width="2" height="1" fill="#282638"/>
+      <rect x="1" y="3" width="14" height="1" fill="#38364d"/>
+    </g>
+
+    <!-- Grand arched honey-lit archive window (14x20) -->
+    <g id="win-arch-lg">
+      <!-- Outer stone arch frame -->
+      <path d="M3 0H11V1H12V2H13V4H14V18H0V4H1V2H2V1H3Z" fill="#282638"/>
+      <path d="M4 1H10V2H11V3H12V5H13V17H1V5H2V3H3V2H4Z" fill="#5e5c78"/>
+      <!-- NW moonlit arch stone trim -->
+      <rect x="4" y="1" width="5" height="1" fill="#9190ad"/>
+      <rect x="2" y="2" width="2" height="1" fill="#9190ad"/>
+      <rect x="1" y="3" width="1" height="13" fill="#757391"/>
+      <!-- Recessed dark timber casing -->
+      <path d="M4 2H10V3H11V5H12V16H2V5H3V3H4Z" fill="#3d2424"/>
+      <!-- Warm honey-golden interior glow -->
+      <path d="M5 3H9V4H10V6H11V15H3V6H4V4H5Z" fill="#d99d4a"/>
+      <path d="M5 4H9V5H10V14H4V5H5Z" fill="#edbc65"/>
+      <rect x="5" y="6" width="4" height="7" fill="#f7d88b"/>
+      <rect x="6" y="8" width="2" height="4" fill="#fff4cc"/>
+      <!-- Subtle archive bookshelf silhouettes inside -->
+      <rect x="3" y="12" width="2" height="3" fill="#b57f3d"/>
+      <rect x="9" y="11" width="2" height="4" fill="#b57f3d"/>
+      <!-- Leaded timber mullions -->
+      <rect x="6" y="3" width="2" height="12" fill="#3d2424"/>
+      <rect x="3" y="7" width="8" height="1" fill="#3d2424"/>
+      <rect x="3" y="11" width="8" height="1" fill="#3d2424"/>
+      <!-- Warm-lit projecting stone sill -->
+      <rect x="0" y="17" width="14" height="3" fill="#282638"/>
+      <rect x="1" y="17" width="12" height="2" fill="#757391"/>
+      <rect x="2" y="17" width="10" height="1" fill="#b59466"/>
+      <rect x="4" y="17" width="6" height="1" fill="#edbc65"/>
+    </g>
+
+    <!-- Tall leaded honey-lit window (10x16) -->
+    <g id="win-tall">
+      <rect x="0" y="0" width="10" height="16" fill="#282638"/>
+      <rect x="1" y="1" width="8" height="13" fill="#59342c"/>
+      <rect x="2" y="2" width="6" height="11" fill="#d99d4a"/>
+      <rect x="2" y="3" width="6" height="9" fill="#edbc65"/>
+      <rect x="3" y="4" width="4" height="6" fill="#f7d88b"/>
+      <rect x="4" y="6" width="2" height="3" fill="#fff4cc"/>
+      <!-- Mullions -->
+      <rect x="5" y="2" width="1" height="11" fill="#3d2424"/>
+      <rect x="2" y="6" width="6" height="1" fill="#3d2424"/>
+      <rect x="2" y="10" width="6" height="1" fill="#3d2424"/>
+      <!-- Warm stone sill -->
+      <rect x="0" y="14" width="10" height="2" fill="#282638"/>
+      <rect x="1" y="14" width="8" height="1" fill="#b59466"/>
+      <rect x="3" y="14" width="4" height="1" fill="#edbc65"/>
+    </g>
+
+    <!-- Small glowing keeper's window (8x10) -->
+    <g id="win-sm">
+      <rect x="0" y="0" width="8" height="10" fill="#282638"/>
+      <rect x="1" y="1" width="6" height="7" fill="#59342c"/>
+      <rect x="2" y="2" width="4" height="5" fill="#edbc65"/>
+      <rect x="3" y="3" width="2" height="3" fill="#fff4cc"/>
+      <rect x="4" y="2" width="1" height="5" fill="#3d2424"/>
+      <rect x="2" y="4" width="4" height="1" fill="#3d2424"/>
+      <rect x="1" y="8" width="6" height="1" fill="#b59466"/>
+    </g>
+
+    <!-- Magical hanging firefly-keeper's lantern (13x19) -->
+    <g id="lantern-magic">
+      <!-- Stepped golden pixel halo dots -->
+      <rect x="6" y="0" width="1" height="1" fill="#b57f3d"/>
+      <rect x="1" y="7" width="1" height="1" fill="#b57f3d"/>
+      <rect x="11" y="7" width="1" height="1" fill="#b57f3d"/>
+      <rect x="0" y="10" width="1" height="1" fill="#7d5630"/>
+      <rect x="12" y="10" width="1" height="1" fill="#7d5630"/>
+      <rect x="2" y="13" width="1" height="1" fill="#b57f3d"/>
+      <rect x="10" y="13" width="1" height="1" fill="#b57f3d"/>
+      <rect x="6" y="18" width="1" height="1" fill="#b57f3d"/>
+      <!-- Hanging chain & ornate cap -->
+      <rect x="6" y="1" width="1" height="3" fill="#282638"/>
+      <rect x="4" y="4" width="5" height="2" fill="#282638"/>
+      <rect x="5" y="4" width="3" height="1" fill="#9e5f40"/>
+      <rect x="3" y="6" width="7" height="2" fill="#282638"/>
+      <rect x="4" y="6" width="5" height="1" fill="#7a4734"/>
+      <!-- Glowing lantern housing -->
+      <rect x="3" y="8" width="7" height="7" fill="#282638"/>
+      <rect x="4" y="8" width="5" height="6" fill="#d99d4a"/>
+      <rect x="4" y="9" width="5" height="4" fill="#edbc65"/>
+      <rect x="5" y="9" width="3" height="4" fill="#f7d88b"/>
+      <rect x="6" y="10" width="1" height="2" fill="#fff4cc"/>
+      <!-- Delicate filigree ribs -->
+      <rect x="3" y="10" width="1" height="3" fill="#59342c"/>
+      <rect x="9" y="10" width="1" height="3" fill="#59342c"/>
+      <!-- Base finial -->
+      <rect x="4" y="15" width="5" height="1" fill="#282638"/>
+      <rect x="5" y="15" width="3" height="1" fill="#7a4734"/>
+      <rect x="6" y="16" width="1" height="2" fill="#282638"/>
+      <!-- Orbiting firefly sparkles -->
+      <rect x="2" y="9" width="1" height="1" fill="#edbc65"/>
+      <rect x="10" y="11" width="1" height="1" fill="#f7d88b"/>
+    </g>
+
+    <!-- Stone hillside path lantern post (9x17) -->
+    <g id="lantern-post">
+      <!-- Stepped stone cap -->
+      <rect x="3" y="0" width="3" height="1" fill="#282638"/>
+      <rect x="1" y="1" width="7" height="2" fill="#282638"/>
+      <rect x="2" y="1" width="5" height="1" fill="#757391"/>
+      <rect x="2" y="1" width="3" height="1" fill="#adaec7"/>
+      <rect x="0" y="3" width="9" height="2" fill="#282638"/>
+      <rect x="1" y="3" width="7" height="1" fill="#5e5c78"/>
+      <rect x="1" y="3" width="4" height="1" fill="#9190ad"/>
+      <!-- Glowing hearth box -->
+      <rect x="2" y="5" width="5" height="4" fill="#282638"/>
+      <rect x="3" y="5" width="3" height="3" fill="#edbc65"/>
+      <rect x="4" y="6" width="1" height="2" fill="#fff4cc"/>
+      <!-- Stone pedestal & moss -->
+      <rect x="2" y="9" width="5" height="2" fill="#282638"/>
+      <rect x="3" y="9" width="3" height="1" fill="#9c7e58"/>
+      <rect x="3" y="11" width="3" height="4" fill="#282638"/>
+      <rect x="4" y="11" width="1" height="4" fill="#5e5c78"/>
+      <rect x="2" y="15" width="5" height="2" fill="#282638"/>
+      <rect x="3" y="15" width="3" height="1" fill="#47756b"/>
+    </g>
+
+    <!-- Carved mossy stone step tread (18x5) -->
+    <g id="stone-step">
+      <rect x="0" y="0" width="18" height="5" fill="#282638"/>
+      <rect x="1" y="1" width="16" height="2" fill="#757391"/>
+      <rect x="1" y="1" width="11" height="1" fill="#9190ad"/>
+      <rect x="1" y="1" width="4" height="1" fill="#adaec7"/>
+      <!-- Mortar joints -->
+      <rect x="6" y="1" width="1" height="2" fill="#494761"/>
+      <rect x="12" y="1" width="1" height="2" fill="#494761"/>
+      <!-- Shadowed riser -->
+      <rect x="1" y="3" width="16" height="1" fill="#494761"/>
+      <!-- Moss tufts -->
+      <rect x="14" y="1" width="3" height="1" fill="#47756b"/>
+      <rect x="15" y="2" width="2" height="1" fill="#365c58"/>
+    </g>
+
+    <!-- Chiseled mossy boulder cluster (16x10) -->
+    <g id="rock-cluster">
+      <path d="M4 0H10V1H12V2H14V4H16V9H14V10H2V9H0V5H2V2H4Z" fill="#282638"/>
+      <path d="M4 1H10V2H12V4H14V6H15V8H13V9H3V8H1V5H3V3H4Z" fill="#494761"/>
+      <path d="M4 1H9V2H11V5H8V6H2V5H3V3H4Z" fill="#5e5c78"/>
+      <path d="M4 1H8V2H6V4H3V3H4Z" fill="#757391"/>
+      <rect x="4" y="1" width="3" height="1" fill="#9190ad"/>
+      <!-- Moss cap -->
+      <rect x="9" y="2" width="3" height="2" fill="#365c58"/>
+      <rect x="9" y="2" width="2" height="1" fill="#5e9180"/>
+    </g>
+
+    <!-- Trailing archive ivy vine (8x16) -->
+    <g id="ivy-hang">
+      <path d="M2 0H6V3H7V6H5V9H6V12H4V15H3V16H2V13H1V10H3V7H1V4H2Z" fill="#282638"/>
+      <rect x="3" y="1" width="2" height="2" fill="#365c58"/>
+      <rect x="2" y="4" width="3" height="2" fill="#47756b"/>
+      <rect x="4" y="6" width="2" height="2" fill="#365c58"/>
+      <rect x="2" y="9" width="2" height="2" fill="#47756b"/>
+      <rect x="3" y="12" width="2" height="2" fill="#365c58"/>
+      <rect x="3" y="1" width="1" height="1" fill="#5e9180"/>
+      <rect x="2" y="4" width="1" height="1" fill="#7db09a"/>
+      <rect x="2" y="9" width="1" height="1" fill="#5e9180"/>
+    </g>
+
+    <!-- Firefly sprites (large, medium, small) -->
+    <g id="firefly-lg">
+      <rect x="2" y="0" width="1" height="1" fill="#b57f3d"/>
+      <rect x="0" y="2" width="1" height="1" fill="#b57f3d"/>
+      <rect x="4" y="2" width="1" height="1" fill="#b57f3d"/>
+      <rect x="2" y="4" width="1" height="1" fill="#b57f3d"/>
+      <rect x="2" y="1" width="1" height="3" fill="#edbc65"/>
+      <rect x="1" y="2" width="3" height="1" fill="#edbc65"/>
+      <rect x="2" y="2" width="1" height="1" fill="#fff4cc"/>
+    </g>
+    <g id="firefly-md">
+      <rect x="1" y="0" width="1" height="3" fill="#d99d4a"/>
+      <rect x="0" y="1" width="3" height="1" fill="#d99d4a"/>
+      <rect x="1" y="1" width="1" height="1" fill="#fff4cc"/>
+    </g>
+    <g id="firefly-sm">
+      <rect x="0" y="0" width="2" height="1" fill="#b57f3d"/>
+      <rect x="0" y="0" width="1" height="1" fill="#edbc65"/>
+    </g>
+  </defs>
+
+  <!-- ====================================================================== -->
+  <!-- 1. TWILIGHT SKY (Stepped horizontal pixel bands, calm low-contrast L)  -->
+  <!-- ====================================================================== -->
+  <rect x="0" y="0" width="320" height="26" fill="#1d1c2e"/>
+  <rect x="0" y="26" width="320" height="20" fill="#232238"/>
+  <rect x="0" y="46" width="320" height="18" fill="#2b2944"/>
+  <rect x="0" y="64" width="320" height="16" fill="#353352"/>
+  <rect x="0" y="80" width="320" height="14" fill="#423f63"/>
+  <rect x="0" y="94" width="320" height="16" fill="#4f4c73"/>
+
+  <!-- Hand-dithered sky band transitions (subtle pixel stippling) -->
+  <path d="M0 25H4V26H0ZM10 25H16V26H10ZM24 25H32V26H24ZM44 25H54V26H44ZM70 25H78V26H70ZM98 25H110V26H98ZM132 25H142V26H132ZM166 25H180V26H166ZM210 25H226V26H210ZM260 25H280V26H260Z" fill="#232238"/>
+  <path d="M6 45H16V46H6ZM28 45H40V46H28ZM60 45H72V46H60ZM92 45H106V46H92ZM126 45H144V46H126ZM170 45H184V46H170ZM238 45H254V46H238ZM286 45H306V46H286Z" fill="#2b2944"/>
+  <path d="M0 63H14V64H0ZM24 63H38V64H24ZM54 63H70V64H54ZM88 63H108V64H88ZM128 63H150V64H128ZM284 63H312V64H284Z" fill="#353352"/>
+
+  <!-- Soft stepped twilight cloud ribbons (kept subtle so left UI zone stays clean) -->
+  <path d="M108 50H142V51H154V53H164V55H118V53H104V51H108Z" fill="#32304d"/>
+  <path d="M114 51H140V52H150V53H120V52H114Z" fill="#3d3a5c"/>
+  <path d="M18 68H56V69H74V71H88V73H28V71H10V69H18Z" fill="#3c3959"/>
+  <path d="M24 69H54V70H68V71H30V70H24Z" fill="#49466b"/>
+  <path d="M266 30H298V31H316V34H276V32H262V31H266Z" fill="#2b2944"/>
+  <path d="M272 31H296V32H308V33H278V32H272Z" fill="#363454"/>
+
+  <!-- Restrained twilight stars (sparse in far-left title zone) -->
+  <rect x="18" y="14" width="1" height="1" fill="#575278"/>
+  <rect x="48" y="21" width="1" height="1" fill="#6b678f"/>
+  <rect x="86" y="11" width="1" height="1" fill="#6b678f"/>
+  <rect x="112" y="16" width="1" height="1" fill="#8f8db3"/>
+  <use href="#star-crisp" x="150" y="10"/>
+  <rect x="196" y="8" width="1" height="1" fill="#8f8db3"/>
+  <rect x="224" y="14" width="1" height="1" fill="#6b678f"/>
+  <use href="#star-crisp" x="252" y="9"/>
+  <rect x="284" y="16" width="1" height="1" fill="#8f8db3"/>
+  <rect x="306" y="8" width="1" height="1" fill="#6b678f"/>
+  <rect x="102" y="34" width="1" height="1" fill="#575278"/>
+  <rect x="212" y="22" width="1" height="1" fill="#575278"/>
+  <rect x="298" y="24" width="1" height="1" fill="#575278"/>
+
+  <!-- Crescent moon positioned gently at x=132, y=18 (NW light anchor, clear of far-left title) -->
+  <g id="crescent-moon">
+    <!-- Soft stepped moon aura pixels -->
+    <rect x="131" y="16" width="1" height="1" fill="#353352"/>
+    <rect x="129" y="19" width="1" height="1" fill="#353352"/>
+    <rect x="128" y="23" width="1" height="1" fill="#353352"/>
+    <rect x="131" y="29" width="1" height="1" fill="#353352"/>
+    <!-- Crescent body -->
+    <path d="M135 17H138V18H135V19H134V21H133V24H134V26H135V27H138V28H135V29H133V28H131V27H130V25H129V20H130V18H131V17H133V16H135Z" fill="#b7b7d4"/>
+    <path d="M133 17H135V18H133V19H132V21H131V25H132V27H133V28H131V26H130V20H131V18H133Z" fill="#dce0f2"/>
+    <rect x="134" y="18" width="1" height="1" fill="#8f8db3"/>
+    <rect x="134" y="26" width="1" height="1" fill="#8f8db3"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- 2. FAR MOUNTAINS & MOONLIT PLUM VALLEY MIST                            -->
+  <!-- ====================================================================== -->
+  <!-- Distant twilight mountain silhouette -->
+  <path d="M0 84H12V82H24V80H36V79H48V81H62V83H76V85H92V83H108V80H122V77H136V75H150V78H166V82H184V86H320V116H0Z" fill="#2c2a45"/>
+  <!-- Discreet NW moonlit mountain crest rim -->
+  <path d="M12 82H24V83H12ZM24 80H36V81H24ZM36 79H46V80H36ZM108 80H122V81H108ZM122 77H136V78H122ZM136 75H146V76H136Z" fill="#434066"/>
+
+  <!-- Closer forested ridge silhouette -->
+  <path d="M0 94H18V92H34V90H52V92H70V95H88V97H104V99H120V102H138V105H156V102H174V98H320V126H0Z" fill="#242338"/>
+  <!-- Soft moonlit plum mist band cradling the distant woods -->
+  <path d="M0 100H26V101H54V103H84V105H118V107H148V109H166V113H0Z" fill="#32304d"/>
+  <path d="M6 102H22V103H6ZM36 103H56V104H36ZM72 105H96V106H72ZM112 107H140V108H112Z" fill="#444166"/>
+
+  <!-- Distant twilight pine line (left & central gorge behind archive) -->
+  <use href="#pine-far" x="2" y="76"/>
+  <use href="#pine-far" x="14" y="79"/>
+  <use href="#pine-far" x="28" y="75"/>
+  <use href="#pine-far" x="42" y="80"/>
+  <use href="#pine-far" x="56" y="83"/>
+  <use href="#pine-far" x="72" y="85"/>
+  <use href="#pine-far" x="88" y="88"/>
+  <use href="#pine-far" x="104" y="90"/>
+  <use href="#pine-far" x="120" y="91"/>
+  <use href="#pine-far" x="136" y="87"/>
+  <use href="#pine-far" x="150" y="81"/>
+  <use href="#pine-far" x="296" y="64"/>
+  <use href="#pine-far" x="308" y="58"/>
+
+  <!-- ====================================================================== -->
+  <!-- 3. MID-GROUND PLUM FOREST SLOPES (LEFT LOW-CONTRAST) & HILLSIDE BACK   -->
+  <!-- ====================================================================== -->
+  <!-- Left dark forest hillside mass -->
+  <path d="M0 106H24V109H46V113H68V118H88V124H106V130H120V138H0Z" fill="#1c272e"/>
+  <path d="M0 112H20V115H42V119H62V124H82V130H98V136H0Z" fill="#213238"/>
+
+  <!-- Mid-ground layered pines on the left slope (kept dark & atmospheric) -->
+  <use href="#pine-mid" x="-6" y="84"/>
+  <use href="#pine-mid" x="10" y="88"/>
+  <use href="#pine-mid" x="28" y="92"/>
+  <use href="#pine-mid" x="48" y="96"/>
+  <use href="#pine-mid" x="68" y="102"/>
+  <use href="#pine-small" x="88" y="110"/>
+  <use href="#pine-small" x="102" y="114"/>
+
+  <!-- Mid-ground pines framing behind the Archive's left & right shoulders -->
+  <use href="#pine-mid" x="138" y="86"/>
+  <use href="#pine-mid" x="150" y="76"/>
+  <use href="#pine-hero" x="286" y="42"/>
+  <use href="#pine-mid" x="302" y="50"/>
+  <use href="#pine-mid" x="274" y="48"/>
+
+  <!-- ====================================================================== -->
+  <!-- 4. HILLSIDE ROCKY TERRACE, GORGE WATERFALL & ARCHIVE EMBANKMENT        -->
+  <!-- ====================================================================== -->
+  <!-- Deep ravine backdrop behind brook & waterfall -->
+  <path d="M108 124H158V148H108Z" fill="#1b1c2e"/>
+  <!-- Trickling moonlit cascade feeding the brook -->
+  <path d="M126 124H134V142H124V136H126Z" fill="#2a3250"/>
+  <rect x="128" y="125" width="2" height="14" fill="#465278"/>
+  <rect x="131" y="127" width="1" height="12" fill="#3a4569"/>
+  <rect x="128" y="126" width="1" height="5" fill="#7784ab"/>
+  <rect x="129" y="133" width="1" height="4" fill="#7784ab"/>
+  <rect x="126" y="140" width="8" height="2" fill="#5e6b91"/>
+  <rect x="127" y="140" width="5" height="1" fill="#99a6cc"/>
+
+  <!-- Right hillside earth & mossy grass mass supporting the Archive -->
+  <path d="M148 122H166V116H192V112H234V110H278V106H320V180H136V146H142V132H148Z" fill="#282638"/>
+  <path d="M149 123H167V117H193V113H235V111H279V107H320V180H138V147H144V133H149Z" fill="#22363a"/>
+  <!-- Terraced jade grassy slope bands -->
+  <path d="M150 124H174V119H212V115H268V112H320V136H294V144H250V152H198V158H146V134H150Z" fill="#2b4749"/>
+  <path d="M156 126H186V122H230V118H282V115H320V128H286V136H236V144H178V148H154Z" fill="#365c58"/>
+  <!-- NW moonlit turf highlights on hillside ridges -->
+  <path d="M156 126H180V127H156ZM234 118H264V119H234ZM282 115H312V116H282ZM258 144H284V145H258ZM204 152H234V153H204Z" fill="#47756b"/>
+  <rect x="158" y="126" width="12" height="1" fill="#5e9180"/>
+  <rect x="284" y="115" width="14" height="1" fill="#5e9180"/>
+
+  <!-- Massive battered ashlar stone foundation retaining wall under Archive -->
+  <path d="M164 112H312V138H292V144H244V148H198V142H164Z" fill="#282638"/>
+  <path d="M165 113H311V137H291V143H243V147H199V141H165Z" fill="#494761"/>
+  <!-- Stone masonry courses & recessed mortar lines -->
+  <path d="M166 114H310V117H166ZM166 119H310V122H166ZM166 124H308V127H166ZM166 129H304V132H166ZM166 134H296V137H166ZM199 139H288V142H199ZM202 144H242V146H202Z" fill="#5e5c78"/>
+  <!-- Vertical stone joints -->
+  <path d="M178 113V118M194 113V118M212 113V118M230 113V118M248 113V118M266 113V118M284 113V118M300 113V118M172 118V123M188 118V123M206 118V123M224 118V123M242 118V123M260 118V123M278 118V123M296 118V123M180 123V128M198 123V128M218 123V128M236 123V128M254 123V128M272 123V128M290 123V128M174 128V133M192 128V133M210 128V133M228 128V133M246 128V133M264 128V133M282 128V133M204 133V138M222 133V138M240 133V138M258 133V138M276 133V138M214 138V143M232 138V143M250 138V143M268 138V143" stroke="#38364d" stroke-width="1"/>
+  <!-- NW stone block highlights -->
+  <rect x="166" y="114" width="11" height="1" fill="#757391"/>
+  <rect x="195" y="114" width="16" height="1" fill="#757391"/>
+  <rect x="231" y="114" width="16" height="1" fill="#757391"/>
+  <rect x="267" y="114" width="16" height="1" fill="#757391"/>
+  <rect x="173" y="119" width="14" height="1" fill="#757391"/>
+  <rect x="207" y="119" width="16" height="1" fill="#757391"/>
+  <rect x="243" y="119" width="16" height="1" fill="#757391"/>
+  <rect x="181" y="124" width="16" height="1" fill="#757391"/>
+  <rect x="219" y="124" width="16" height="1" fill="#757391"/>
+  <rect x="205" y="134" width="16" height="1" fill="#757391"/>
+  <!-- Arched cellar/drainage grate in foundation wall -->
+  <path d="M249 131H259V133H261V144H247V133H249Z" fill="#282638"/>
+  <path d="M250 132H258V134H259V143H249V134H250Z" fill="#1b1a29"/>
+  <rect x="252" y="132" width="1" height="11" fill="#38364d"/>
+  <rect x="255" y="132" width="1" height="11" fill="#38364d"/>
+  <rect x="249" y="136" width="10" height="1" fill="#38364d"/>
+  <rect x="249" y="140" width="10" height="1" fill="#38364d"/>
+  <!-- Ivy & moss creeping over the foundation stones -->
+  <use href="#ivy-hang" x="166" y="114"/>
+  <use href="#ivy-hang" x="236" y="124"/>
+  <use href="#ivy-hang" x="278" y="118"/>
+
+  <!-- ====================================================================== -->
+  <!-- 5. HERO BUILDING: OLD MEDIEVAL HILLSIDE ARCHIVE OF FIREFLY KEEPERS     -->
+  <!-- ====================================================================== -->
+
+  <!-- 5A. Slender stone chimney rising behind main roof ridge -->
+  <g id="archive-chimney">
+    <rect x="264" y="21" width="11" height="24" fill="#282638"/>
+    <rect x="265" y="22" width="9" height="22" fill="#494761"/>
+    <rect x="265" y="22" width="4" height="22" fill="#5e5c78"/>
+    <rect x="265" y="22" width="2" height="20" fill="#757391"/>
+    <!-- Chimney crown cap -->
+    <rect x="262" y="20" width="15" height="3" fill="#282638"/>
+    <rect x="263" y="21" width="13" height="1" fill="#9190ad"/>
+    <rect x="263" y="21" width="5" height="1" fill="#adaec7"/>
+    <!-- Delicate stepped twilight smoke wisps -->
+    <rect x="268" y="17" width="3" height="2" fill="#423f63"/>
+    <rect x="270" y="14" width="4" height="2" fill="#4f4c73"/>
+    <rect x="273" y="11" width="5" height="2" fill="#423f63"/>
+    <rect x="277" y="9" width="4" height="1" fill="#353352"/>
+  </g>
+
+  <!-- 5B. RIGHT WING: HILLSIDE SCRIPTORIUM APSE (x=270..314, y=58..126) -->
+  <g id="archive-right-wing">
+    <!-- Stone & timber wall body -->
+    <rect x="272" y="76" width="40" height="44" fill="#282638"/>
+    <rect x="273" y="77" width="38" height="42" fill="#494761"/>
+    <rect x="273" y="77" width="26" height="42" fill="#5e5c78"/>
+    <!-- Horizontal & vertical sienna timber framing -->
+    <rect x="273" y="77" width="38" height="3" fill="#59342c"/>
+    <rect x="273" y="102" width="38" height="3" fill="#59342c"/>
+    <rect x="273" y="102" width="38" height="1" fill="#7a4734"/>
+    <rect x="276" y="77" width="3" height="42" fill="#59342c"/>
+    <rect x="276" y="77" width="1" height="42" fill="#7a4734"/>
+    <rect x="304" y="77" width="3" height="42" fill="#59342c"/>
+    <rect x="304" y="77" width="1" height="42" fill="#7a4734"/>
+    <!-- Diagonal timber braces -->
+    <path d="M279 80H281V82H283V84H285V86H282V84H280V82H279Z" fill="#59342c"/>
+    <path d="M304 80H302V82H300V84H298V86H301V84H303V82H304Z" fill="#59342c"/>
+    <!-- Engraved lintel & tall glowing window -->
+    <use href="#lintel-small" x="283" y="81"/>
+    <use href="#win-tall" x="286" y="86"/>
+    <!-- Warm light spill onto stone plaster beside window -->
+    <rect x="284" y="88" width="2" height="11" fill="#7d6c5d"/>
+    <rect x="296" y="88" width="2" height="11" fill="#7d6c5d"/>
+    <!-- Small wooden firefly-jar balcony railing -->
+    <rect x="279" y="103" width="24" height="8" fill="#282638"/>
+    <rect x="280" y="104" width="22" height="2" fill="#7a4734"/>
+    <rect x="280" y="104" width="22" height="1" fill="#9e5f40"/>
+    <rect x="282" y="106" width="2" height="4" fill="#59342c"/>
+    <rect x="287" y="106" width="2" height="4" fill="#59342c"/>
+    <rect x="293" y="106" width="2" height="4" fill="#59342c"/>
+    <rect x="298" y="106" width="2" height="4" fill="#59342c"/>
+    <!-- Tiny glowing firefly jars sitting on the wooden rail -->
+    <rect x="283" y="101" width="3" height="3" fill="#282638"/>
+    <rect x="284" y="102" width="1" height="2" fill="#edbc65"/>
+    <rect x="295" y="101" width="3" height="3" fill="#282638"/>
+    <rect x="296" y="102" width="1" height="2" fill="#f7d88b"/>
+
+    <!-- Stepped tiled blue roof of right wing -->
+    <path d="M272 58H304V61H308V64H312V68H316V72H318V78H268V72H270V66H272Z" fill="#282638"/>
+    <path d="M273 59H303V62H307V65H311V69H315V73H317V76H269V73H271V67H273Z" fill="#2d3d5c"/>
+    <!-- Roof tile courses -->
+    <use href="#tile-band" x="274" y="61"/>
+    <use href="#tile-band" x="290" y="61"/>
+    <use href="#tile-band" x="272" y="67"/>
+    <use href="#tile-band" x="288" y="67"/>
+    <use href="#tile-band" x="270" y="72"/>
+    <use href="#tile-band" x="286" y="72"/>
+    <use href="#tile-band" x="301" y="72"/>
+    <!-- Crisp NW roof ridge & eaves trim -->
+    <rect x="273" y="59" width="28" height="2" fill="#4f6c96"/>
+    <rect x="273" y="59" width="18" height="1" fill="#8fb0d4"/>
+    <rect x="269" y="76" width="48" height="2" fill="#282638"/>
+    <rect x="270" y="75" width="46" height="1" fill="#6b8cb8"/>
+    <use href="#finial-roof" x="299" y="52"/>
+  </g>
+
+  <!-- 5C. MAIN GRAND ARCHIVE HALL (x=196..278, y=24..128) -->
+  <g id="archive-main-hall">
+    <!-- Ground floor stone facade (y=96..126) -->
+    <rect x="198" y="94" width="78" height="32" fill="#282638"/>
+    <rect x="199" y="95" width="76" height="30" fill="#5e5c78"/>
+    <!-- Subtle shadow under upper story overhang -->
+    <rect x="199" y="95" width="76" height="4" fill="#38364d"/>
+    <!-- Ground floor stone block detailing -->
+    <rect x="199" y="101" width="12" height="5" fill="#757391"/>
+    <rect x="199" y="101" width="8" height="1" fill="#9190ad"/>
+    <rect x="199" y="109" width="10" height="5" fill="#757391"/>
+    <rect x="263" y="101" width="12" height="5" fill="#494761"/>
+    <rect x="263" y="110" width="12" height="5" fill="#494761"/>
+    <rect x="263" y="118" width="12" height="6" fill="#494761"/>
+    <!-- Warm glow spill on stonework flanking doorway & window -->
+    <rect x="208" y="108" width="4" height="16" fill="#7a685b"/>
+    <rect x="234" y="108" width="4" height="16" fill="#7a685b"/>
+
+    <!-- Arched Archive Entrance Doorway + Carved Lintel -->
+    <use href="#lintel-carved" x="210" y="100"/>
+    <path d="M212 107H234V125H212Z" fill="#282638"/>
+    <path d="M214 108H232V125H214Z" fill="#494761"/>
+    <!-- Recessed timber double doors -->
+    <path d="M216 109H230V111H231V125H215V111H216Z" fill="#3d2424"/>
+    <path d="M217 110H229V112H230V125H216V112H217Z" fill="#59342c"/>
+    <rect x="217" y="112" width="5" height="12" fill="#7a4734"/>
+    <rect x="224" y="112" width="5" height="12" fill="#7a4734"/>
+    <rect x="217" y="112" width="2" height="10" fill="#9e5f40"/>
+    <!-- Warm golden transom light & glowing doorway crack -->
+    <rect x="218" y="110" width="10" height="3" fill="#edbc65"/>
+    <rect x="220" y="110" width="6" height="2" fill="#fff4cc"/>
+    <rect x="222" y="110" width="2" height="3" fill="#3d2424"/>
+    <rect x="222" y="113" width="2" height="12" fill="#282638"/>
+    <!-- Brass ring door handles -->
+    <rect x="220" y="118" width="1" height="2" fill="#edbc65"/>
+    <rect x="225" y="118" width="1" height="2" fill="#edbc65"/>
+    <!-- Warm light spilling onto entry stone threshold -->
+    <rect x="214" y="124" width="18" height="2" fill="#9c7e58"/>
+    <rect x="218" y="124" width="10" height="1" fill="#edbc65"/>
+
+    <!-- Ground-floor right archive window -->
+    <use href="#win-arch-lg" x="246" y="102"/>
+
+    <!-- Projecting timber-and-tile porch canopy over Archive entrance -->
+    <path d="M204 92H242V95H244V100H202V95H204Z" fill="#282638"/>
+    <path d="M205 93H241V96H243V99H203V96H205Z" fill="#2d3d5c"/>
+    <use href="#tile-band-lit" x="206" y="93"/>
+    <use href="#tile-band" x="222" y="93"/>
+    <rect x="205" y="93" width="34" height="1" fill="#6b8cb8"/>
+    <rect x="203" y="99" width="40" height="1" fill="#59342c"/>
+    <!-- Porch timber corbel brackets -->
+    <rect x="206" y="100" width="3" height="6" fill="#59342c"/>
+    <rect x="206" y="100" width="1" height="5" fill="#9e5f40"/>
+    <rect x="237" y="100" width="3" height="6" fill="#59342c"/>
+    <rect x="237" y="100" width="1" height="5" fill="#9e5f40"/>
+
+    <!-- Upper story half-timbered stone facade (y=64..95) -->
+    <rect x="196" y="64" width="80" height="32" fill="#282638"/>
+    <rect x="197" y="65" width="78" height="30" fill="#5e5c78"/>
+    <!-- Plaster/stone wall panel NW shading -->
+    <rect x="198" y="66" width="38" height="28" fill="#757391"/>
+    <rect x="238" y="66" width="36" height="28" fill="#5e5c78"/>
+    <!-- Subtle ashlar stone speckles -->
+    <rect x="202" y="72" width="5" height="2" fill="#9190ad"/>
+    <rect x="204" y="84" width="4" height="2" fill="#9190ad"/>
+    <rect x="239" y="74" width="4" height="2" fill="#757391"/>
+    <rect x="266" y="80" width="5" height="2" fill="#494761"/>
+
+    <!-- Sienna timber frame beams (posts, plates, diagonal struts) -->
+    <rect x="197" y="65" width="78" height="3" fill="#59342c"/>
+    <rect x="197" y="92" width="78" height="3" fill="#59342c"/>
+    <rect x="197" y="92" width="78" height="1" fill="#9e5f40"/>
+    <!-- Vertical posts -->
+    <rect x="197" y="65" width="4" height="30" fill="#59342c"/>
+    <rect x="198" y="66" width="1" height="28" fill="#9e5f40"/>
+    <rect x="235" y="65" width="4" height="30" fill="#59342c"/>
+    <rect x="236" y="66" width="1" height="28" fill="#7a4734"/>
+    <rect x="271" y="65" width="4" height="30" fill="#59342c"/>
+    <rect x="272" y="66" width="1" height="28" fill="#7a4734"/>
+    <!-- Diagonal medieval knee braces -->
+    <path d="M201 68H203V70H205V72H207V74H204V72H202V70H201Z" fill="#59342c"/>
+    <path d="M201 91H203V89H205V87H207V85H204V87H202V89H201Z" fill="#59342c"/>
+    <path d="M235 68H233V70H231V72H229V74H232V72H234V70H235Z" fill="#59342c"/>
+    <path d="M239 68H241V70H243V72H245V74H242V72H240V70H239Z" fill="#59342c"/>
+    <path d="M271 68H269V70H267V72H265V74H268V72H270V70H271Z" fill="#59342c"/>
+    <path d="M271 91H269V89H267V87H265V85H268V87H270V89H271Z" fill="#59342c"/>
+    <!-- Warm golden glow wash behind upper windows -->
+    <rect x="209" y="73" width="18" height="17" fill="#8c765a"/>
+    <rect x="246" y="73" width="18" height="17" fill="#8c765a"/>
+    <!-- Engraved lintels & grand arched honey-lit archive windows -->
+    <use href="#lintel-carved" x="205" y="66"/>
+    <use href="#win-arch-lg" x="211" y="73"/>
+    <use href="#lintel-carved" x="242" y="66"/>
+    <use href="#win-arch-lg" x="248" y="73"/>
+
+    <!-- GRAND STEPPED TILED BLUE MAIN ROOF (x=188..286, y=34..68) -->
+    <!-- Outer plum silhouette with flared upturned eaves -->
+    <path d="M202 36H272V39H275V42H277V46H279V50H281V55H284V59H287V63H285V67H190V63H188V59H191V55H194V50H196V46H198V42H200V39H202Z" fill="#282638"/>
+    <!-- Base slate-blue tiled plane -->
+    <path d="M203 37H271V40H274V43H276V47H278V51H280V56H283V60H285V65H191V60H193V56H196V51H198V47H200V43H202V40H203Z" fill="#2d3d5c"/>
+    <!-- Reusable stepped blue ceramic tile courses across the roof -->
+    <use href="#tile-band-lit" x="203" y="40"/>
+    <use href="#tile-band" x="219" y="40"/>
+    <use href="#tile-band" x="235" y="40"/>
+    <use href="#tile-band" x="251" y="40"/>
+    <use href="#tile-band" x="260" y="40"/>
+    <use href="#tile-band-lit" x="199" y="46"/>
+    <use href="#tile-band" x="215" y="46"/>
+    <use href="#tile-band" x="231" y="46"/>
+    <use href="#tile-band" x="247" y="46"/>
+    <use href="#tile-band" x="263" y="46"/>
+    <use href="#tile-band-lit" x="196" y="52"/>
+    <use href="#tile-band" x="212" y="52"/>
+    <use href="#tile-band" x="228" y="52"/>
+    <use href="#tile-band" x="244" y="52"/>
+    <use href="#tile-band" x="260" y="52"/>
+    <use href="#tile-band-lit" x="192" y="58"/>
+    <use href="#tile-band" x="208" y="58"/>
+    <use href="#tile-band" x="224" y="58"/>
+    <use href="#tile-band" x="240" y="58"/>
+    <use href="#tile-band" x="256" y="58"/>
+    <use href="#tile-band" x="268" y="58"/>
+    <!-- Crisp main roof crest & stepped NW hip highlights -->
+    <rect x="202" y="37" width="69" height="3" fill="#4f6c96"/>
+    <rect x="202" y="37" width="69" height="1" fill="#8fb0d4"/>
+    <!-- Stepped NW left gable edge highlight -->
+    <path d="M202 39H204V42H202V46H200V50H198V55H195V59H193V63H191V59H193V55H196V50H198V46H200V42H202Z" fill="#6b8cb8"/>
+    <rect x="202" y="39" width="1" height="3" fill="#8fb0d4"/>
+    <rect x="200" y="43" width="1" height="3" fill="#8fb0d4"/>
+    <rect x="198" y="47" width="1" height="3" fill="#8fb0d4"/>
+    <rect x="195" y="52" width="1" height="3" fill="#8fb0d4"/>
+    <!-- Eave fascia shadow & decorative ceramic trim -->
+    <rect x="191" y="64" width="94" height="2" fill="#232d45"/>
+    <rect x="191" y="63" width="94" height="1" fill="#4f6c96"/>
+    <!-- Roof crest finials -->
+    <use href="#finial-roof" x="201" y="30"/>
+    <use href="#finial-roof" x="268" y="30"/>
+
+    <!-- CENTRAL CLERESTORY DORMER GABLE WITH GLOWING ROSE OCULUS (x=221..255, y=24..56) -->
+    <g id="archive-dormer">
+      <!-- Stepped triangular blue gable roof -->
+      <path d="M236 24H240V26H243V28H246V30H249V33H252V36H255V40H252V42H224V40H221V36H224V33H227V30H230V28H233V26H236Z" fill="#282638"/>
+      <path d="M236 25H240V27H243V29H246V31H249V34H252V37H254V39H222V37H224V34H227V31H230V29H233V27H236Z" fill="#3c5378"/>
+      <!-- NW moonlit gable slope highlight -->
+      <path d="M236 25H238V27H235V29H232V31H229V34H226V37H223V39H222V37H224V34H227V31H230V29H233V27H236Z" fill="#6b8cb8"/>
+      <path d="M236 25H237V27H234V29H231V31H228V34H225V36H224V34H227V31H230V29H233V27H236Z" fill="#8fb0d4"/>
+      <!-- Gable peak finial -->
+      <use href="#finial-roof" x="235" y="18"/>
+      <!-- Timber-framed stone dormer front wall -->
+      <path d="M226 39H250V56H226Z" fill="#282638"/>
+      <path d="M227 39H249V55H227Z" fill="#5e5c78"/>
+      <path d="M227 39H238V55H227Z" fill="#757391"/>
+      <!-- Timber gable bargeboards & crossbeams -->
+      <rect x="227" y="39" width="22" height="2" fill="#59342c"/>
+      <rect x="227" y="53" width="22" height="2" fill="#59342c"/>
+      <rect x="227" y="39" width="2" height="16" fill="#7a4734"/>
+      <rect x="247" y="39" width="2" height="16" fill="#59342c"/>
+      <!-- Glowing circular archive rose-window (oculus) -->
+      <path d="M235 41H241V42H243V44H244V49H243V51H241V52H235V51H233V49H232V44H233V42H235Z" fill="#282638"/>
+      <path d="M236 42H240V43H242V45H243V48H242V50H240V51H236V50H234V48H233V45H234V43H236Z" fill="#d99d4a"/>
+      <path d="M236 43H240V44H241V49H240V50H236V49H235V44H236Z" fill="#edbc65"/>
+      <rect x="237" y="44" width="2" height="5" fill="#f7d88b"/>
+      <rect x="236" y="45" width="4" height="3" fill="#fff4cc"/>
+      <!-- Delicate cross mullions in oculus -->
+      <rect x="238" y="42" width="1" height="9" fill="#3d2424"/>
+      <rect x="234" y="46" width="8" height="1" fill="#3d2424"/>
+    </g>
+  </g>
+
+  <!-- 5D. LEFT SHOULDER: TALL FIREFLY KEEPER'S LANTERN TURRET (x=158..206, y=10..124) -->
+  <g id="archive-turret">
+    <!-- Stone tower shaft (y=60..124) -->
+    <rect x="166" y="60" width="34" height="64" fill="#282638"/>
+    <rect x="167" y="61" width="32" height="62" fill="#494761"/>
+    <rect x="167" y="61" width="22" height="62" fill="#5e5c78"/>
+    <!-- NW corner stone quoins -->
+    <rect x="167" y="62" width="5" height="4" fill="#757391"/>
+    <rect x="167" y="62" width="3" height="1" fill="#9190ad"/>
+    <rect x="167" y="70" width="4" height="4" fill="#757391"/>
+    <rect x="167" y="70" width="3" height="1" fill="#9190ad"/>
+    <rect x="167" y="78" width="5" height="4" fill="#757391"/>
+    <rect x="167" y="78" width="3" height="1" fill="#9190ad"/>
+    <rect x="167" y="88" width="4" height="4" fill="#757391"/>
+    <rect x="167" y="96" width="5" height="4" fill="#757391"/>
+    <rect x="167" y="96" width="3" height="1" fill="#9190ad"/>
+    <rect x="167" y="106" width="4" height="5" fill="#757391"/>
+    <rect x="167" y="114" width="5" height="5" fill="#757391"/>
+    <!-- Decorative stone stringcourse belt -->
+    <rect x="165" y="60" width="36" height="3" fill="#282638"/>
+    <rect x="166" y="61" width="34" height="1" fill="#9190ad"/>
+    <rect x="166" y="61" width="16" height="1" fill="#adaec7"/>
+    <rect x="165" y="92" width="36" height="3" fill="#282638"/>
+    <rect x="166" y="93" width="34" height="1" fill="#757391"/>
+    <rect x="166" y="93" width="12" height="1" fill="#9190ad"/>
+    <!-- Warm golden glow reflected on left turret stone from hanging lantern -->
+    <rect x="167" y="84" width="6" height="16" fill="#8c765a"/>
+    <rect x="167" y="87" width="3" height="10" fill="#b59466"/>
+    <!-- Engraved lintel & tall glowing turret window -->
+    <use href="#lintel-small" x="175" y="66"/>
+    <use href="#win-tall" x="178" y="71"/>
+    <!-- Lower small glowing turret window -->
+    <use href="#win-sm" x="179" y="100"/>
+    <!-- Trailing ivy climbing the left tower seam -->
+    <use href="#ivy-hang" x="192" y="84"/>
+
+    <!-- Open timber Firefly-Keeper's Belfry / Beacon Sanctuary (y=42..61) -->
+    <rect x="167" y="42" width="32" height="19" fill="#282638"/>
+    <!-- Glowing sanctuary chamber inside -->
+    <rect x="169" y="44" width="28" height="15" fill="#7d5630"/>
+    <rect x="172" y="45" width="22" height="13" fill="#b57f3d"/>
+    <rect x="175" y="46" width="16" height="11" fill="#d99d4a"/>
+    <rect x="178" y="47" width="10" height="9" fill="#edbc65"/>
+    <rect x="180" y="48" width="6" height="6" fill="#f7d88b"/>
+    <!-- Hanging sacred firefly beacon inside turret -->
+    <rect x="182" y="44" width="2" height="3" fill="#3d2424"/>
+    <rect x="181" y="47" width="4" height="6" fill="#fff4cc"/>
+    <rect x="180" y="48" width="1" height="4" fill="#59342c"/>
+    <rect x="185" y="48" width="1" height="4" fill="#59342c"/>
+    <!-- Sienna timber corner pillars & curved belfry railing -->
+    <rect x="168" y="43" width="3" height="17" fill="#59342c"/>
+    <rect x="168" y="43" width="1" height="16" fill="#9e5f40"/>
+    <rect x="176" y="43" width="2" height="17" fill="#59342c"/>
+    <rect x="188" y="43" width="2" height="17" fill="#59342c"/>
+    <rect x="195" y="43" width="3" height="17" fill="#59342c"/>
+    <rect x="168" y="55" width="30" height="3" fill="#59342c"/>
+    <rect x="168" y="55" width="30" height="1" fill="#bf7c52"/>
+
+    <!-- TWO-TIERED STEPPED TILED BLUE TURRET ROOF (x=156..210, y=14..45) -->
+    <!-- Lower sweeping flare -->
+    <path d="M164 31H202V34H205V37H208V40H210V44H156V40H158V37H161V34H164Z" fill="#282638"/>
+    <path d="M165 32H201V35H204V38H207V41H209V43H157V41H159V38H162V35H165Z" fill="#2d3d5c"/>
+    <use href="#tile-band-lit" x="162" y="34"/>
+    <use href="#tile-band" x="178" y="34"/>
+    <use href="#tile-band" x="192" y="34"/>
+    <use href="#tile-band-lit" x="159" y="38"/>
+    <use href="#tile-band" x="175" y="38"/>
+    <use href="#tile-band" x="191" y="38"/>
+    <!-- Warm upward light bounce on underside of turret eaves -->
+    <rect x="166" y="42" width="34" height="2" fill="#9c7e58"/>
+    <rect x="174" y="42" width="18" height="1" fill="#edbc65"/>
+    <!-- NW flared edge highlights -->
+    <path d="M164 32H166V35H163V38H160V41H157V40H159V37H162V34H164Z" fill="#6b8cb8"/>
+    <rect x="162" y="34" width="2" height="1" fill="#8fb0d4"/>
+    <rect x="159" y="38" width="2" height="1" fill="#8fb0d4"/>
+
+    <!-- Upper steep spire-cap tier -->
+    <path d="M181 15H185V17H187V19H190V22H193V25H196V28H200V32H166V28H170V25H173V22H176V19H179V17H181Z" fill="#282638"/>
+    <path d="M181 16H185V18H187V20H189V23H192V26H195V29H198V31H168V29H171V26H174V23H177V20H179V18H181Z" fill="#3c5378"/>
+    <!-- Stepped NW moonlit ridge on upper turret roof -->
+    <path d="M181 16H183V18H181V20H179V23H176V26H173V29H170V31H168V29H171V26H174V23H177V20H179V18H181Z" fill="#6b8cb8"/>
+    <path d="M181 16H182V19H180V22H177V25H174V28H171V30H170V28H173V25H176V22H179V19H181Z" fill="#8fb0d4"/>
+    <!-- Tile shadow grooves on turret spire -->
+    <rect x="174" y="24" width="18" height="1" fill="#232d45"/>
+    <rect x="170" y="28" width="26" height="1" fill="#232d45"/>
+    <rect x="183" y="20" width="1" height="11" fill="#232d45"/>
+    <!-- Tall turret finial spire -->
+    <use href="#finial-roof" x="180" y="9"/>
+
+    <!-- CANTILEVERED TIMBER BRACKET & HERO MAGICAL LANTERN (x=154..170, y=79..102) -->
+    <g id="cantilever-lantern">
+      <rect x="155" y="80" width="14" height="4" fill="#282638"/>
+      <rect x="156" y="81" width="12" height="2" fill="#7a4734"/>
+      <rect x="156" y="81" width="12" height="1" fill="#bf7c52"/>
+      <!-- Curved diagonal timber support strut -->
+      <path d="M167 84H169V91H165V89H163V87H161V84H164V86H166V88H167Z" fill="#282638"/>
+      <path d="M166 84H168V89H166V87H164V85H162V84Z" fill="#7a4734"/>
+      <!-- Hanging Magical Lantern -->
+      <use href="#lantern-magic" x="151" y="83"/>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- 6. WINDING CARVED STONE STEPS & PATH LANTERN (x=136..226, y=114..152)  -->
+  <!-- ====================================================================== -->
+  <g id="winding-stone-steps">
+    <!-- Stone retaining wall supporting the climbing stairs -->
+    <path d="M138 143H158V137H178V131H198V125H216V138H198V146H172V153H140Z" fill="#282638"/>
+    <path d="M139 144H159V138H179V132H199V126H215V137H197V145H171V152H141Z" fill="#494761"/>
+    <path d="M142 146H164V149H142ZM166 140H188V143H166ZM188 134H208V137H188Z" fill="#5e5c78"/>
+    <!-- Upper staircase treads ascending to Archive doorway -->
+    <use href="#stone-step" x="206" y="121"/>
+    <use href="#stone-step" x="196" y="124"/>
+    <use href="#stone-step" x="186" y="127"/>
+    <!-- Mid stone landing bathed in warm path-lantern glow -->
+    <rect x="168" y="130" width="22" height="5" fill="#282638"/>
+    <rect x="169" y="131" width="20" height="3" fill="#757391"/>
+    <rect x="171" y="131" width="14" height="2" fill="#9c7e58"/>
+    <rect x="174" y="131" width="8" height="1" fill="#edbc65"/>
+    <!-- Lower staircase treads descending to bridge -->
+    <use href="#stone-step" x="156" y="133"/>
+    <use href="#stone-step" x="146" y="136"/>
+    <use href="#stone-step" x="137" y="139"/>
+    <!-- Stone path-lantern pillar on the bend of the stairs -->
+    <use href="#lantern-post" x="173" y="116"/>
+    <!-- Low stone parapet bollards along the steps -->
+    <rect x="152" y="130" width="4" height="6" fill="#282638"/>
+    <rect x="153" y="131" width="2" height="4" fill="#757391"/>
+    <rect x="153" y="131" width="2" height="1" fill="#adaec7"/>
+    <rect x="195" y="120" width="4" height="6" fill="#282638"/>
+    <rect x="196" y="121" width="2" height="4" fill="#757391"/>
+    <rect x="196" y="121" width="2" height="1" fill="#adaec7"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- 7. MOONLIT TWILIGHT BROOK, SHIMMERING REFLECTIONS & LEFT BANK          -->
+  <!-- ====================================================================== -->
+  <!-- Dark moonlit stream bed carving between left bank & hillside -->
+  <path d="M52 180V164H64V156H78V148H98V142H144V152H138V162H128V172H118V180Z" fill="#1b2036"/>
+  <path d="M58 180V166H70V158H84V150H104V144H138V154H130V164H120V174H112V180Z" fill="#232b47"/>
+  <path d="M68 180V168H80V160H94V152H126V162H116V172H106V180Z" fill="#2d3859"/>
+  <!-- Deep shadow cast directly under bridge arch -->
+  <path d="M84 148H128V155H84Z" fill="#161829"/>
+
+  <!-- Horizontal pixel water ripples (cool moonlight + warm golden reflections) -->
+  <rect x="122" y="146" width="8" height="1" fill="#5e6b91"/>
+  <rect x="114" y="156" width="12" height="1" fill="#465278"/>
+  <rect x="92" y="158" width="10" height="1" fill="#5e6b91"/>
+  <rect x="78" y="164" width="14" height="1" fill="#465278"/>
+  <rect x="86" y="168" width="12" height="1" fill="#5e6b91"/>
+  <rect x="66" y="174" width="16" height="1" fill="#465278"/>
+  <!-- Golden firefly & archive lantern shimmer on stream surface -->
+  <rect x="108" y="159" width="8" height="1" fill="#9c7138"/>
+  <rect x="110" y="159" width="4" height="1" fill="#edbc65"/>
+  <rect x="102" y="163" width="10" height="1" fill="#9c7138"/>
+  <rect x="105" y="163" width="4" height="1" fill="#d99d4a"/>
+  <rect x="96" y="169" width="8" height="1" fill="#7d5630"/>
+  <rect x="98" y="169" width="3" height="1" fill="#edbc65"/>
+  <rect x="90" y="175" width="7" height="1" fill="#9c7138"/>
+
+  <!-- Left grassy bank & approaching mossy flagstone path -->
+  <path d="M0 132H44V136H68V140H84V150H74V158H62V168H54V180H0Z" fill="#282638"/>
+  <path d="M0 133H43V137H67V141H82V149H72V157H60V167H52V180H0Z" fill="#1e3036"/>
+  <path d="M0 136H38V140H62V144H76V150H64V158H50V168H38V180H0Z" fill="#2b4749"/>
+  <path d="M8 142H34V146H56V152H42V162H24V174H8Z" fill="#365c58"/>
+  <!-- Winding mossy flagstones leading from lower-left onto the bridge -->
+  <g id="left-path-stones">
+    <rect x="20" y="172" width="14" height="5" fill="#282638"/>
+    <rect x="21" y="173" width="12" height="3" fill="#494761"/>
+    <rect x="21" y="173" width="8" height="1" fill="#757391"/>
+    <rect x="30" y="164" width="14" height="5" fill="#282638"/>
+    <rect x="31" y="165" width="12" height="3" fill="#5e5c78"/>
+    <rect x="31" y="165" width="7" height="1" fill="#757391"/>
+    <rect x="42" y="157" width="13" height="5" fill="#282638"/>
+    <rect x="43" y="158" width="11" height="3" fill="#5e5c78"/>
+    <rect x="43" y="158" width="7" height="1" fill="#9190ad"/>
+    <rect x="54" y="151" width="13" height="5" fill="#282638"/>
+    <rect x="55" y="152" width="11" height="3" fill="#5e5c78"/>
+    <rect x="55" y="152" width="6" height="1" fill="#9190ad"/>
+    <rect x="65" y="145" width="14" height="5" fill="#282638"/>
+    <rect x="66" y="146" width="12" height="3" fill="#757391"/>
+    <rect x="66" y="146" width="7" height="1" fill="#9190ad"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- 8. ARCHED STONE & TIMBER BRIDGE (x=74..142, y=132..158)                -->
+  <!-- ====================================================================== -->
+  <g id="stone-bridge">
+    <!-- Far-side timber handrail behind traveler -->
+    <path d="M78 136H92V134H122V136H136V138H122V136H92V138H78Z" fill="#282638"/>
+    <path d="M79 136H92V134H122V136H135V137H122V135H92V137H79Z" fill="#59342c"/>
+    <rect x="82" y="136" width="2" height="6" fill="#3d2424"/>
+    <rect x="96" y="134" width="2" height="6" fill="#3d2424"/>
+    <rect x="114" y="134" width="2" height="6" fill="#3d2424"/>
+    <rect x="130" y="136" width="2" height="6" fill="#3d2424"/>
+
+    <!-- Main arched stone masonry bridge body -->
+    <path d="M74 142H88V140H126V142H140V156H128V152H124V149H118V147H96V149H90V152H86V156H74Z" fill="#282638"/>
+    <path d="M75 143H89V141H125V143H139V155H129V151H125V148H119V146H95V148H89V151H85V155H75Z" fill="#494761"/>
+    <!-- Stepped stone arch voussoirs & flagstone deck -->
+    <path d="M76 143H90V141H124V143H138V146H122V144H92V146H76Z" fill="#757391"/>
+    <path d="M76 143H90V141H124V143H138V144H124V142H90V144H76Z" fill="#9190ad"/>
+    <rect x="92" y="141" width="16" height="1" fill="#adaec7"/>
+    <!-- Warm golden glow spilling onto right side of bridge deck -->
+    <rect x="116" y="141" width="10" height="2" fill="#9c7e58"/>
+    <rect x="124" y="143" width="12" height="2" fill="#9c7e58"/>
+    <!-- Voussoir arch ring stones -->
+    <rect x="86" y="149" width="3" height="2" fill="#5e5c78"/>
+    <rect x="90" y="146" width="4" height="2" fill="#5e5c78"/>
+    <rect x="96" y="145" width="5" height="2" fill="#757391"/>
+    <rect x="103" y="145" width="8" height="2" fill="#757391"/>
+    <rect x="113" y="145" width="5" height="2" fill="#5e5c78"/>
+    <rect x="120" y="146" width="4" height="2" fill="#5e5c78"/>
+    <rect x="125" y="149" width="3" height="2" fill="#5e5c78"/>
+    <!-- Stone abutments & mossy waterlines -->
+    <rect x="76" y="149" width="8" height="5" fill="#5e5c78"/>
+    <rect x="130" y="149" width="8" height="5" fill="#5e5c78"/>
+    <rect x="76" y="153" width="9" height="2" fill="#365c58"/>
+    <rect x="129" y="153" width="9" height="2" fill="#365c58"/>
+
+    <!-- LAVENDER-HAIRED SMALL TRAVELER ON BRIDGE (x=97..110, y=123..143) -->
+    <g id="lavender-traveler">
+      <!-- Ground contact shadow on bridge deck -->
+      <rect x="99" y="142" width="8" height="1" fill="#282638"/>
+      <!-- Wooden walking staff angled gently toward Archive -->
+      <rect x="108" y="128" width="1" height="14" fill="#282638"/>
+      <rect x="108" y="129" width="1" height="12" fill="#7a4734"/>
+      <rect x="108" y="128" width="1" height="2" fill="#edbc65"/>
+      <!-- Dark traveler silhouette outline -->
+      <path d="M100 124H106V126H107V130H106V132H107V139H106V142H100V139H98V133H99V131H97V128H98V126H100Z" fill="#282638"/>
+      <!-- Boots & legs -->
+      <rect x="101" y="139" width="2" height="3" fill="#3d2424"/>
+      <rect x="104" y="139" width="2" height="3" fill="#3d2424"/>
+      <rect x="101" y="139" width="1" height="2" fill="#59342c"/>
+      <!-- Indigo-teal traveler's cloak with NW moonlit fold & warm right rim -->
+      <path d="M99 133H106V139H99Z" fill="#314357"/>
+      <path d="M100 132H105V138H100Z" fill="#455e75"/>
+      <rect x="100" y="132" width="2" height="4" fill="#63809c"/>
+      <rect x="105" y="133" width="1" height="5" fill="#9c7e58"/>
+      <!-- Leather pack & tiny glowing firefly vial at hip -->
+      <rect x="98" y="133" width="2" height="4" fill="#59342c"/>
+      <rect x="98" y="133" width="1" height="2" fill="#7a4734"/>
+      <rect x="100" y="136" width="1" height="1" fill="#edbc65"/>
+      <!-- Fluttering cream travel scarf -->
+      <rect x="97" y="131" width="8" height="2" fill="#b5a693"/>
+      <rect x="98" y="131" width="6" height="1" fill="#e3d6be"/>
+      <!-- Face profile gazing up-right toward the Archive -->
+      <rect x="104" y="128" width="2" height="3" fill="#e8c7b0"/>
+      <rect x="105" y="129" width="1" height="1" fill="#282638"/>
+      <!-- Flowing lavender hair caught in twilight breeze -->
+      <path d="M100 125H105V127H106V128H104V130H100V129H98V127H100Z" fill="#69568a"/>
+      <path d="M100 125H105V127H104V129H100V128H98V127H100Z" fill="#9880bd"/>
+      <rect x="100" y="125" width="4" height="2" fill="#c7b3e6"/>
+      <rect x="98" y="127" width="2" height="1" fill="#c7b3e6"/>
+      <rect x="101" y="125" width="2" height="1" fill="#e8dcfa"/>
+    </g>
+
+    <!-- Near-side timber bridge railing (in front of bridge deck & traveler feet) -->
+    <path d="M77 141H91V139H123V141H137V144H123V142H91V144H77Z" fill="#282638"/>
+    <path d="M78 142H91V140H123V142H136V143H123V141H91V143H78Z" fill="#7a4734"/>
+    <path d="M78 142H91V140H123V142H136V142H123V140H91V142H78Z" fill="#bf7c52"/>
+    <!-- Bridge railing posts with NW lit caps -->
+    <rect x="78" y="140" width="4" height="8" fill="#282638"/>
+    <rect x="79" y="141" width="2" height="6" fill="#7a4734"/>
+    <rect x="79" y="141" width="1" height="4" fill="#bf7c52"/>
+    <rect x="94" y="138" width="4" height="8" fill="#282638"/>
+    <rect x="95" y="139" width="2" height="6" fill="#7a4734"/>
+    <rect x="95" y="139" width="1" height="4" fill="#bf7c52"/>
+    <rect x="116" y="138" width="4" height="8" fill="#282638"/>
+    <rect x="117" y="139" width="2" height="6" fill="#7a4734"/>
+    <rect x="117" y="139" width="1" height="4" fill="#bf7c52"/>
+    <rect x="132" y="140" width="4" height="8" fill="#282638"/>
+    <rect x="133" y="141" width="2" height="6" fill="#7a4734"/>
+    <rect x="133" y="141" width="1" height="4" fill="#bf7c52"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- 9. FOREGROUND LAYERED PINES, MOSSY BOULDERS & JADE FOLIAGE FRAMING     -->
+  <!-- ====================================================================== -->
+  <!-- Rocks and bushes along the hillside terrace & stream banks -->
+  <use href="#rock-cluster" x="136" y="148"/>
+  <use href="#rock-cluster" x="62" y="156"/>
+  <use href="#rock-cluster" x="184" y="148"/>
+  <use href="#rock-cluster" x="234" y="150"/>
+
+  <!-- Bushes near lanterns catching warm golden glow -->
+  <use href="#bush-warm" x="156" y="122"/>
+  <use href="#bush-warm" x="182" y="134"/>
+  <use href="#bush-warm" x="218" y="138"/>
+
+  <!-- Cool moonlit jade shrubbery clusters -->
+  <use href="#bush-jade" x="42" y="134"/>
+  <use href="#bush-jade" x="56" y="137"/>
+  <use href="#bush-jade" x="16" y="158"/>
+  <use href="#bush-jade" x="148" y="158"/>
+  <use href="#bush-jade" x="166" y="156"/>
+  <use href="#bush-jade" x="200" y="154"/>
+  <use href="#bush-jade" x="250" y="146"/>
+  <use href="#bush-jade" x="268" y="140"/>
+  <use href="#bush-jade" x="292" y="134"/>
+
+  <!-- Foreground framing hero pines (dark left anchor, lush right anchor) -->
+  <use href="#pine-hero" x="-10" y="114"/>
+  <use href="#pine-mid" x="10" y="126"/>
+  <use href="#pine-small" x="30" y="142"/>
+
+  <use href="#pine-hero" x="294" y="110"/>
+  <use href="#pine-mid" x="276" y="128"/>
+  <use href="#pine-small" x="260" y="146"/>
+
+  <!-- Deep foreground foliage vignette along bottom edges for strong depth -->
+  <path d="M0 166H18V170H32V175H46V180H0Z" fill="#282638"/>
+  <path d="M0 167H16V171H30V176H44V180H0Z" fill="#1b292e"/>
+  <rect x="4" y="168" width="8" height="2" fill="#2b4749"/>
+  <rect x="16" y="172" width="10" height="2" fill="#2b4749"/>
+
+  <path d="M132 174H152V170H174V166H204V162H236V158H268V152H296V146H320V180H132Z" fill="#282638"/>
+  <path d="M134 175H154V171H176V167H206V163H238V159H270V153H298V147H320V180H134Z" fill="#1b292e"/>
+  <path d="M158 173H184V169H216V165H250V161H284V155H314V164H288V172H234V178H158Z" fill="#22363a"/>
+  <path d="M178 170H202V171H178ZM214 166H242V167H214ZM252 162H278V163H252ZM286 156H310V157H286Z" fill="#365c58"/>
+  <rect x="216" y="166" width="10" height="1" fill="#47756b"/>
+  <rect x="254" y="162" width="10" height="1" fill="#47756b"/>
+  <rect x="288" y="156" width="12" height="1" fill="#5e9180"/>
+
+  <!-- ====================================================================== -->
+  <!-- 10. DRIFTING GOLDEN FIREFLIES (Storytelling trail leading to Archive)  -->
+  <!-- ====================================================================== -->
+  <!-- Sparse, quiet accents near lower left / bridge -->
+  <use href="#firefly-sm" x="58" y="148"/>
+  <use href="#firefly-md" x="86" y="128"/>
+  <use href="#firefly-lg" x="115" y="121"/>
+  <use href="#firefly-sm" x="128" y="132"/>
+
+  <!-- Rich firefly trail rising along stone steps toward magical lantern & turret -->
+  <use href="#firefly-md" x="142" y="122"/>
+  <use href="#firefly-lg" x="150" y="106"/>
+  <use href="#firefly-md" x="163" y="114"/>
+  <use href="#firefly-lg" x="144" y="92"/>
+  <use href="#firefly-md" x="158" y="75"/>
+  <use href="#firefly-sm" x="148" y="66"/>
+  <use href="#firefly-lg" x="166" y="54"/>
+  <use href="#firefly-md" x="196" y="52"/>
+  <use href="#firefly-sm" x="172" y="34"/>
+
+  <!-- Fireflies hovering gently around Archive eaves, windows & terrace -->
+  <use href="#firefly-md" x="206" y="84"/>
+  <use href="#firefly-lg" x="234" y="88"/>
+  <use href="#firefly-sm" x="264" y="76"/>
+  <use href="#firefly-md" x="278" y="98"/>
+  <use href="#firefly-lg" x="256" y="126"/>
+  <use href="#firefly-md" x="212" y="144"/>
+  <use href="#firefly-sm" x="192" y="154"/>
+  <use href="#firefly-sm" x="292" y="74"/>
+  <use href="#firefly-sm" x="226" y="34"/>
+</svg>
