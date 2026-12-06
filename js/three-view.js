@@ -73,7 +73,16 @@ if(window.createHubAssets){
   img.hall_glass_new=ha.hall_glass;
   img.hall_throne_new=ha.hall_throne;
 }
-Promise.all(Object.entries(PIX).map(([n,src])=>new Promise(done=>{
+const hubImages = {
+  ...PIX,
+  libraryWood: "assets/pixel/library/wood.png",
+  libraryRug: "assets/pixel/library/rug.png",
+  libraryShelf: "assets/pixel/library/shelf.png",
+  libraryShelfTop: "assets/pixel/library/shelf-top.png",
+  libraryWindow: "assets/pixel/library/window.png",
+  libraryFolio: "assets/pixel/library/folio.png"
+};
+Promise.all(Object.entries(hubImages).map(([n,src])=>new Promise(done=>{
   const i=new Image();i.onload=()=>{img[n]=i;done()};i.onerror=done;i.src=src;
 }))).then(build);
 
@@ -874,14 +883,6 @@ function flat(geo,color,x,z,rot,life,grow){let f=flats.find(f=>!f.m.visible);if(
 function stepFlats(){for(const f of flats){if(!f.m.visible)continue;const a=(time-f.at)/f.life;if(a>=1){f.m.visible=false;continue}
   f.m.material.opacity=1-a;const k=f.grow?.2+a*.8:1;f.m.scale.set(k,k,1)}}
 const arcGeo=new T.RingGeometry(16,22,16,1,0,2.2),ringGeo=new T.RingGeometry(.9,1,48),plateGeo=new T.PlaneGeometry(1,1);
-const skillSeen=new Set(),heroFxSeen=new WeakSet();
-function skillVfx(ox,oz){
-  for(const fx of skillFx){if(skillSeen.has(fx))continue;skillSeen.add(fx);
-    const c={flash:"#fff2a0",ice:"#9fdcff",wind:"#7affd4",shield:"#ff9933",rain:"#8aff66",cloneboom:"#d95cff",mech:"#4ce8ff",moon:"#ff2448",summon:"#5cf2dc",poison:"#8cff5a",stealth:"#c27cff"}[fx.kind];
-    if(c){burstLight.color.set(c);burst(ox+(fx.kind==="rain"?(fx.x2??fx.x):fx.x),oz+(fx.kind==="rain"?(fx.y2??fx.y):fx.y),45)}
-  }
-  if(skillSeen.size>40)for(const fx of skillSeen)if(!skillFx.includes(fx))skillSeen.delete(fx);
-}
 // ---------- Vật lý riêng từng hang: nước bắn (rêu), tuyết tung + dấu chân (băng), bụi mù (bụi) ----------
 const KN=300,kPos=new Float32Array(KN*3).fill(-999),kV=new Float32Array(KN*4);let kNext=0;
 const kGeo=new T.BufferGeometry();kGeo.setAttribute("position",new T.BufferAttribute(kPos,3));
@@ -1473,31 +1474,13 @@ function lifeFigure(m){
   m.userData.emote=h.emote;
 }
 // Hiệu ứng kéo dài của chiêu Q: mây độc, mưa tên, linh hồn, phân thân, huyết nguyệt, quá tải, khiên.
-const vfxPool=[];let vfxUsed=0;
-function vfxGlow(color,size,x,y,z,op){let s=vfxPool[vfxUsed++];if(!s){s=glowSprite(color,size);scene.add(s);vfxPool.push(s)}
-  s.visible=true;s.material.color.set(color);s.scale.set(size,size,1);s.position.set(x,y,z);s.material.opacity=op;return s}
-let cloneFig=null,auraRing=null;
+let cloneFig=null;
 function heroSkillVfx(ox,oz){
-  vfxUsed=0;
-  for(const z of zones){const pulse=.5+.5*Math.sin(time*6+z.x);
-    if(z.kind==="poison"){vfxGlow("#7dff4a",z.r*2.4,ox+z.x,10,oz+z.y,.28+.1*pulse);if(Math.random()<.3)emitTrail(ox+z.x+(Math.random()-.5)*z.r,6,oz+z.y+(Math.random()-.5)*z.r)}
-    else{vfxGlow("#d9ff9a",z.r*2.2,ox+z.x,8,oz+z.y,.22+.1*pulse);for(let i=0;i<3;i++){const a=Math.random()*tau,r=Math.random()*z.r;vfxGlow("#fff6c0",10,ox+z.x+Math.cos(a)*r,(time*400+i*37)%90,oz+z.y+Math.sin(a)*r,.9)}}}
-  for(const n of minions){vfxGlow("#6ff2dd",34,ox+n.x,16,oz+n.y,.75);vfxGlow("#e6fffb",14,ox+n.x,22,oz+n.y,.95);if(time-(n.swingAt??-9)<.15)burst(ox+n.x,oz+n.y,6)}
   if(clone){
     if(!cloneFig||cloneFig.base!=="hero7_"+heroId){if(cloneFig)scene.remove(cloneFig);cloneFig=heroBody(heroId);if(cloneFig){cloneFig.mat.transparent=true;cloneFig.mat.opacity=.6;cloneFig.mat.color.set("#b48cff");scene.add(cloneFig)}}
     if(cloneFig){cloneFig.visible=true;cloneFig.rotation.y=heroYaw;animModel(cloneFig,time*6,.3);cloneFig.position.set(ox+clone.x,heightAt(clone.x,clone.y),oz+clone.y+V.feet);cloneFig.mat.opacity=.45+.2*Math.sin(time*10)}
-    vfxGlow("#9a6cff",70,ox+clone.x,14,oz+clone.y,.35);
   }else if(cloneFig)cloneFig.visible=false;
-  const px=hero.position.x,pz=hero.position.z;
-  if(!auraRing){auraRing=new T.Mesh(new T.RingGeometry(.86,1,48),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));auraRing.rotation.x=-Math.PI/2;scene.add(auraRing)}
-  const aura=p.moonT>0?["#ff2a44",skill.radius??60]:p.shieldT>0?["#ffd27a",40]:p.mechT>0?["#ffa040",34]:null;
-  auraRing.visible=!!aura&&hero.visible;
-  if(aura){auraRing.material.color.set(aura[0]);auraRing.scale.set(aura[1],aura[1],1);auraRing.position.set(px,2.5,pz-V.feet);auraRing.material.opacity=.55+.25*Math.sin(time*8);
-    const n=p.moonT>0?3:p.shieldT>0?Math.max(1,flies.filter(f=>f.state==="orbit").length):4;
-    for(let i=0;i<n;i++){const a=time*(p.moonT>0?7:4)+tau*i/n;vfxGlow(aura[0],p.moonT>0?26:16,px+Math.cos(a)*aura[1],14,pz-V.feet+Math.sin(a)*aura[1],.9)}
-    if(p.mechT>0&&Math.random()<.5)emitTrail(px,20,pz)}
   const hidden=p.stealthT>0;hero.mat.transparent=hidden;hero.mat.opacity=hidden?.35:1;
-  for(let i=vfxUsed;i<vfxPool.length;i++)vfxPool[i].visible=false;
 }
 
 // ---------- Thú cưng đi theo (sprite 2D sắc nét chuẩn HD-2D) ----------
@@ -1528,8 +1511,8 @@ function spikeAt(x,z,color,h){let m=spikes.find(m=>!m.visible);
   m.visible=true;m.material.color.set(color);m.position.set(x,0,z);m.userData={at:time,h,life:1.1};return m}
 function signatureVfx(ox,oz){
   const hx=hero.position.x,hz=hero.position.z-V.feet;
-  if(!customSkillVfx&&window.createSkillVfx)customSkillVfx=window.createSkillVfx({T,scene,glowSprite});
-  if(customSkillVfx)customSkillVfx.update(ox,oz,hx,hz,time,p,zones,skillFx);
+  if(!customSkillVfx&&window.createSkillVfx)customSkillVfx=window.createSkillVfx({T,scene,glowSprite,heightAt});
+  if(customSkillVfx)customSkillVfx.update(ox,oz,hx,hz,time,p,zones,skillFx,minions,clone);
   // Tia cáo: vệt sáng ngắn tới quái bị làm chậm.
   for(const fx of skillFx)if(fx.kind==="petbolt"&&time-fx.at<.3&&!sigSeen.has(fx)){sigSeen.add(fx);const dx=fx.x2-fx.x,dy=fx.y2-fx.y,L=Math.hypot(dx,dy)||1,f=flat(plateGeo,"#ffd999",ox+(fx.x+fx.x2)/2,oz+(fx.y+fx.y2)/2,-Math.atan2(dy,dx),.3,false);f.m.geometry=new T.PlaneGeometry(L,6);f.m.position.y=14}
 }
@@ -1958,7 +1941,7 @@ render=function(){
     // Nắp xoay quanh mép sau, bật mở có nảy nhẹ.
     if(c.m.lid){const r=c.m.lid.rotation;r.x+=((open?-1.9:0)-r.x)*Math.min(1,dt*10)}
   }
-  stepBurst(dt);tMat.color.set(hfx().trail);stepTrail(dt);stepFx(dt);stepFlats();skillVfx(ox,oz);heroSkillVfx(ox,oz);signatureVfx(ox,oz);syncPet(ox,oz,sliding);
+  stepBurst(dt);tMat.color.set(hfx().trail);stepTrail(dt);stepFx(dt);stepFlats();heroSkillVfx(ox,oz);signatureVfx(ox,oz);syncPet(ox,oz,sliding);
   // Hồi mana: hạt riêng bay quanh người; đổi anh hùng: bùng đàn đóm mới.
   if(mana>lastMana+4){emitFx(selectedHero,hero.position.x,20,hero.position.z-V.feet,8,14,35);flat(new T.RingGeometry(14,18,32),hfx().c[0],hero.position.x,hero.position.z-V.feet,0,.5,true)}lastMana=mana;
   bossLight.intensity=0;

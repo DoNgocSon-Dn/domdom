@@ -21,7 +21,7 @@ const smithRoute=[
   {x:388,y:345,face:0,act:"idle",dur:4}
 ];
 const librarianRoute=[
-  {x:396,y:805,face:-Math.PI/2,act:"tend",dur:6.5},
+  {x:310,y:774,face:0,act:"tend",dur:14},
   {x:240,y:682,face:Math.PI,act:"tend",dur:5},
   {x:420,y:682,face:Math.PI,act:"tend",dur:4.5},
   {x:452,y:910,face:Math.PI,act:"idle",dur:5}
@@ -68,7 +68,7 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   }
   for(const [kind,x,y,label,line] of [
     ["smith",435,285,"Thợ rèn","Thép trong lò đã đỏ. Ta đang chuẩn bị những khuôn kiếm mới."],
-    ["librarian",425,830,"Thủ thư","Cuốn sách trên bục ghi lại bí quyết gọi đàn của bốn anh hùng."],
+    ["librarian",310,774,"Thủ thư","Nhìn vòng sáng dưới bục nhé. Mỗi khi ta đọc tên một cuốn, nó sẽ bay qua đây để ta đối chiếu mục lục."],
     ["quest",828,155,"Người giao nhiệm vụ","Một con trùm đang canh giữ tầng sâu."],
     ["gardener",505,1350,"Người làm vườn","Hãy ngửi mùi bạc hà khi đi qua luống cây nhé."],
     ["walker",760,1650,"Khách dạo vườn","Tôi thích nghe tiếng nước khi đi dạo quanh đài phun."]]){

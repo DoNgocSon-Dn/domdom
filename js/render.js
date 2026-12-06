@@ -346,7 +346,65 @@ function drawHeroAtlas2D(){
   g.drawImage(image,48*col,64*row,48,64,-15,-28,30,40);
   return true;
 }
+const skillArt2D = new Image();
+skillArt2D.src = "assets/pixel/skill-signatures.png";
+const skillCells2D = ["flash","ice","wind","shield","mech","stealth","rain","summon","poison","moon"];
+const skillColors2D = ["#ffd44b","#66deff","#63f2bf","#ff9138","#63dafa","#ba7df7","#95e95e","#63ebda","#a4dc43","#f55777"];
+
+function drawSkills2D(){
+  g.save();
+  g.imageSmoothingEnabled=false;
+  function stamp(kind,x,y,size){
+    const i=skillCells2D.indexOf(kind);
+    if(i>=0 && skillArt2D.naturalWidth)g.drawImage(skillArt2D,24*i,0,24,24,Math.round(x-size/2),Math.round(y-size/2),size,size);
+  }
+  function boundary(kind,x,y,r){
+    const color=skillColors2D[skillCells2D.indexOf(kind)];
+    circle(x,y,r,color+"20");
+    ring(x,y,r,"#282234",5);
+    ring(x,y,r,color,2);
+  }
+  for(const fx of skillFx){
+    const age=time-fx.at;
+    if(age<0||age>.8)continue;
+    g.globalAlpha=Math.min(1,(.8-age)*4);
+    if(fx.kind==="wind"){
+      for(const [color,width] of [["#282234",9],["#63f2bf",4]]){
+        g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(fx.x,fx.y);g.lineTo(fx.x2,fx.y2);g.stroke();
+      }
+      const progress=Math.min(1,age*4);
+      stamp("wind",fx.x+(fx.x2-fx.x)*progress,fx.y+(fx.y2-fx.y)*progress,36);
+    }else if(["flash","ice","cloneboom"].includes(fx.kind)){
+      const kind=fx.kind==="cloneboom"?"stealth":fx.kind;
+      boundary(kind,fx.x,fx.y,fx.r);
+      const r=fx.r*Math.min(.86,.28+age*2.7);
+      for(let i=0;i<6;i++){
+        const a=tau*i/6;
+        stamp(kind,fx.x+r*Math.cos(a),fx.y+r*Math.sin(a),27);
+      }
+    }
+  }
+  g.globalAlpha=1;
+  for(const z of zones){
+    boundary(z.kind,z.x,z.y,z.r);
+    for(let i=0;i<3;i++){
+      const a=i*tau/3, phase=(time*2+i/3)%1;
+      stamp(z.kind,z.x+Math.cos(a)*z.r*.54,z.y+Math.sin(a)*z.r*.54+(z.kind==="rain"?phase:1-phase)*18-10,26);
+    }
+  }
+  for(const m of minions)stamp("summon",m.x,m.y-9,28);
+  if(clone)stamp("stealth",clone.x,clone.y-12,30);
+  for(const [kind,t,r] of [["shield",p.shieldT,40],["mech",p.mechT,32],["moon",p.moonT,skill.radius??60]]){
+    if(!(t>0))continue;
+    boundary(kind,p.x,p.y,r);
+    const a=time*3;
+    stamp(kind,p.x+r*Math.cos(a),p.y+r*Math.sin(a),26);
+  }
+  g.restore();
+}
+
 function drawPlayerAndFlies(){
+  drawSkills2D();
   g.save();
   g.translate(p.x,p.y);
   g.globalAlpha=p.safe&&Math.floor(time*15)%2?.48:1;
@@ -364,7 +422,6 @@ function drawPlayerAndFlies(){
   p.hitFrame=false;
   g.restore();
   if(hubState.pet)circle(hubState.pet.x,hubState.pet.y,7,{cat:"#d8a568",fox:"#f27d54",owl:"#b0aeea"}[hubState.pet.kind]);
-  if(p.shieldT>0)ring(p.x,p.y,40,"#ffe49c",2);
   for(const f of flies){
     if(f.state==="spent")continue;
     const back=f.state==="back",col=back?"#bfffe8":"#e3f68c";

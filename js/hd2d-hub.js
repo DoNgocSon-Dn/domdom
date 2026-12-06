@@ -110,9 +110,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   b.imageSmoothingEnabled = false;
   b.scale(0.5, 0.5); // draw in 1920x2240 hub world coordinates
 
-  function fillPat(canvasSrc, x, z, w, d) {
+  function fillPat(canvasSrc, x, z, w, d, scale = 2) {
     const pat = b.createPattern(canvasSrc, "repeat");
-    pat.setTransform(new DOMMatrix([2, 0, 0, 2, 0, 0]));
+    pat.setTransform(new DOMMatrix([scale, 0, 0, scale, 0, 0]));
     b.fillStyle = pat;
     b.fillRect(x, z, w, d);
   }
@@ -120,7 +120,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   // Base zones
   fillPat(C.royalFloor, 0, 0, 1920, 1100);
   fillPat(img.forge_floor_new || C.workshopFloor, 24, 24, 596, 496);
-  fillPat(C.woodFloor, 24, 544, 596, 536);
+  fillPat(img.libraryWood || C.woodFloor, 24, 544, 596, 536, img.libraryWood ? 4 : 2);
   fillPat(img.ritual_floor_new || C.ritualFloor, 1300, 24, 596, 496);
   fillPat(img.gate_floor_new || C.balconyFloor, 1300, 544, 596, 536);
 
@@ -282,9 +282,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     b.fillRect(x - 3, z - 3, w + 6, d + 6);
     b.drawImage(src, x, z, w, d);
   }
-  drawStudyRug(214, 738, 212, 148, img.lib_rug_rune || C.studyRug);  // central glowing rune lectern rug
-  drawStudyRug(66, 912, 186, 134, img.lib_rug_crown || C.studyRug);  // SW study desk crown rug
-  drawStudyRug(386, 908, 192, 136, img.lib_rug_crown || C.studyRug); // SE royal crown reading rug
+  drawStudyRug(214, 738, 212, 148, img.libraryRug || C.studyRug);
+  drawStudyRug(66, 912, 186, 134, img.libraryRug || C.studyRug);
+  drawStudyRug(386, 908, 192, 136, img.libraryRug || C.studyRug);
   // Balcony crimson tea rug + Inlaid Gold Geometric Floor Trim framing the Dungeon Portal
   drawStudyRug(1344, 944, 136, 106, img.lib_rug_crown || C.studyRug);
   b.save();
@@ -471,18 +471,28 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   // Sculpted 3D Bookshelf (wall-aligned, crisp pixel-art book front, dark oak sides & crown!)
+  const shelfFace = new T.MeshLambertMaterial({map: img.libraryShelf ? tx("libraryShelf") : TX.bookshelf});
+  const shelfTop = img.libraryShelfTop && new T.MeshLambertMaterial({map:tx("libraryShelfTop")});
+  const frontShelves = [];
   function buildBookshelf(x, z, w = 96, d = 28, h = 82, rotY = 0) {
     const sg = new T.Group();
     const oakSide = getMat("#4e301d");
     const oakDark = getMat("#3b2314");
-    const frontMat = new T.MeshLambertMaterial({ map: TX.bookshelf });
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), [oakSide, oakSide, oakDark, oakDark, frontMat, oakDark]);
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), [oakSide, oakSide, oakDark, oakDark, shelfFace, oakDark]);
     m.position.set(0, h / 2, 0);
     m.castShadow = m.receiveShadow = true;
     sg.add(m);
     // Crown cornice & top book stacks
     blk(sg, 0, 0, w + 6, d + 4, h, 5, "#5e3b24");
     blk(sg, 0, 0, w + 2, d + 2, 0, 5, "#362013");
+    if (shelfTop) {
+      const surface = new T.Mesh(new T.PlaneGeometry(w+6,d+4),shelfTop);
+      surface.name = "Library shelf top";
+      surface.rotation.x = -Math.PI/2;
+      surface.position.y = h+5.05;
+      surface.receiveShadow = true;
+      sg.add(surface);
+    }
     sg.position.set(x, 0, z);
     sg.rotation.y = rotY;
     g.add(sg);
@@ -502,7 +512,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     } else if (kind === "pillar") {
       buildColumn(cx, cz);
     } else if (kind === "shelf") {
-      buildBookshelf(cx, cz, w, d, 82, 0);
+      frontShelves.push(buildBookshelf(cx, cz, w, d, 82));
     } else if (kind === "hedge") {
       buildOrganicHedge(x, z, w, d);
     }
@@ -949,23 +959,66 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     buildMagicCrystal(572, 608);
     buildMagicCrystal(572, 1028);
 
-    // Warm cozy library illumination (1 shared warm light)
-    addLight(320, 125, 815, "#ffd494", 145, 480, 44, 0.05, "castle");
+    addLight(320, 125, 815, "#ffcf91", 145, 480, 0, 0.018, "castle");
 
-    // Gently levitating magical grimoires with subtle blue motes
+    if (img.libraryWindow) {
+      const glass = new T.MeshBasicMaterial({map:tx("libraryWindow"),alphaTest:.5});
+      const [lightCanvas, brush] = sheet(48,80);
+      brush.imageSmoothingEnabled = false;
+      brush.drawImage(img.libraryWindow,0,0,48,80);
+      brush.globalCompositeOperation = "destination-in";
+      const fade = brush.createLinearGradient(0,0,0,80);
+      fade.addColorStop(0,"#fff9"); fade.addColorStop(.65,"#fff7"); fade.addColorStop(1,"#fff0");
+      brush.fillStyle = fade;
+      brush.fillRect(0,0,48,80);
+      const reflection = new T.MeshBasicMaterial({map:texOf(lightCanvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+      for (const x of [236,420]) {
+        const pane = new T.Mesh(new T.PlaneGeometry(72,88),glass);
+        pane.name = "Library stained glass"; pane.position.set(x,108,548); g.add(pane);
+        const pool = new T.Mesh(new T.PlaneGeometry(78,144),reflection);
+        pool.name = "Library window reflection"; pool.position.set(x,1.1,684); pool.rotation.x = -Math.PI/2;
+        pool.renderOrder = 2; pool.userData._dyn = true; g.add(pool);
+        animated.push(() => {
+          const shift = 18*Math.sin(2*Math.PI*(hubState.time01-.5));
+          pool.position.x = x+shift; pool.rotation.z = shift*.004;
+        });
+      }
+      animated.push((t,night) => {
+        reflection.opacity = .52-.4*night;
+        reflection.color.setRGB(1-.48*night,.90-.26*night,.8+.2*night);
+        glass.color.setRGB(1-.27*night,1-.18*night,1);
+      });
+    }
+
+    const station = HUB.props.find(prop=>prop.kind==="book");
+    const seal = new T.Mesh(new T.PlaneGeometry(146,146),new T.MeshBasicMaterial({
+      map:tx("p_runecircle"),color:"#bd9aff",transparent:true,opacity:.62,depthWrite:false,blending:T.AdditiveBlending
+    }));
+    seal.name = "Library summoning seal"; seal.rotation.x = -Math.PI/2;
+    seal.position.set(station.x,1.7,station.y); seal.userData._dyn = true; g.add(seal);
+    animated.push(t => {seal.rotation.z=t*.09;seal.material.opacity=.60+.12*Math.cos(t*1.15)});
+
     for (let i = 0; i < 5; i++) {
       const bk = new T.Group();
-      const coverCol = ["#7a2636", "#2b4f82", "#3a6e4a", "#6e3d82", "#9e6f28"][i];
-      blk(bk, -5, 0, 10, 14, 0, 2, coverCol).rotation.z = 0.25;
-      blk(bk, 5, 0, 10, 14, 0, 2, coverCol).rotation.z = -0.25;
-      blk(bk, -4, 0, 8, 12, 1.5, 1.2, "#f5ead0").rotation.z = 0.22;
-      blk(bk, 4, 0, 8, 12, 1.5, 1.2, "#f5ead0").rotation.z = -0.22;
-      const glow = glowSprite("#6ad3ff", 24); glow.material.opacity = 0.28; bk.add(glow);
-      markDynamic(bk);
-      g.add(bk);
-      animated.push(t => {
-        bk.position.set(145 + i * 86 + Math.sin(t * 0.65 + i * 1.3) * 18, 52 + (i % 3) * 10 + Math.sin(t * 2.1 + i) * 5, 718 + Math.cos(t * 0.55 + i) * 26);
-        bk.rotation.y = t * 0.8 + i;
+      const cover = ["#7a2636","#2b4f82","#3a6e4a","#6e3d82","#9e6f28"][i];
+      blk(bk,-5,0,10,14,0,2,cover).rotation.z=.25;
+      blk(bk,5,0,10,14,0,2,cover).rotation.z=-.25;
+      const page = blk(bk,-4,0,8,12,1.5,1.2,"#f5ead0");page.rotation.z=.22;
+      blk(bk,4,0,8,12,1.5,1.2,"#f5ead0").rotation.z=-.22;
+      if (i<2) {
+        bk.name = "Shelved grimoire"; bk.rotation.y=(i-1)*.1;
+        const bottom = new T.Box3().setFromObject(bk).min.y;
+        bk.position.set(i?-18:18,87.05-bottom,0);frontShelves[i].add(bk);
+        continue;
+      }
+      bk.name="Flying library grimoire";bk.scale.setScalar(1.38);
+      const glow=glowSprite(i===3?"#ffc584":"#b6a1ff",24);glow.material.opacity=.28;bk.add(glow);
+      markDynamic(bk);g.add(bk);
+      animated.push(t=>{
+        const angle=t*.43+(i-2)*Math.PI*2/3;
+        bk.position.set(station.x+(79+5*Math.cos(t*1.15))*Math.cos(angle),47+12*Math.sin(angle*2+t*.6),station.y+62*Math.sin(angle));
+        bk.rotation.set(.18+.14*Math.sin(t+i-2),-angle+.4,.14*Math.cos(t*1.1+i-2));
+        page.rotation.z=.25+.27*Math.max(0,Math.sin(t*2+i-2));
       });
     }
   }
@@ -1531,9 +1584,26 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       blk(lg, 0, 0, 34, 28, 0, 6, "#3d2415");
       blk(lg, 0, 0, 18, 18, 6, 27, "#54341e");
       const desk = blk(lg, 0, 0, 62, 42, 33, 5, "#6b4226"); desk.rotation.x = 0.2;
-      const pageL = blk(lg, -13, 0, 24, 30, 38, 2.8, "#fff8d6", { emissive: "#ffd975", ei: 0.72 }); pageL.rotation.set(0.2, 0, 0.08);
-      const pageR = blk(lg, 13, 0, 24, 30, 38, 2.8, "#fff8d6", { emissive: "#ffd975", ei: 0.72 }); pageR.rotation.set(0.2, 0, -0.08);
-      const glow = glowSprite("#ffe89e", 66); glow.position.set(0, 46, 0); glow.material.opacity = 0.5; lg.add(glow);
+      if (img.libraryFolio) {
+        const map=tx("libraryFolio");map.repeat.set(1/3,1);
+        const book=new T.Mesh(new T.PlaneGeometry(43,31),new T.MeshLambertMaterial({map,alphaTest:.45}));
+        book.name="library-desk-folio"; book.rotation.x=.2-Math.PI/2;
+        book.position.set(0,38.28,.55);book.receiveShadow=true;lg.add(book);
+        const npc=hubState.npcs.find(n=>n.kind==="librarian");
+        let readingTime=0,lastTime;
+        animated.push(t=>{
+          const reading=!npc.talking && npc.act==="tend" && Math.hypot(npc.x-x,npc.y-z)<85;
+          if(reading && lastTime!==undefined)readingTime+=Math.max(0,Math.min(.1,t-lastTime));
+          lastTime=t;
+          const beat=reading?readingTime%4.8:0;
+          map.offset.x=beat>3.85 && beat<4.65 ? (beat>4.08 && beat<4.42 ? 2/3 : 1/3) : 0;
+        });
+      } else {
+        for(const side of [-1,1]){
+          const page=blk(lg,side*13,0,24,30,38,2.8,"#fff8d6");
+          page.rotation.set(.2,0,-side*.08);
+        }
+      }
       lg.position.set(x, 0, z);
       g.add(lg);
       addContact(g, x, z, 36, 26, 0.54);
@@ -1547,7 +1617,6 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
         motes.push({ m, a: i * 1.05, r: 16 + (i % 3) * 14, ph: i / 6 });
       }
       animated.push(t => {
-        glow.material.opacity = 0.42 + 0.12 * Math.sin(t * 2.8);
         for (const s of motes) {
           const ang = t * 0.95 + s.a;
           s.m.position.set(x + Math.cos(ang) * s.r, 42 + ((t * 14 + s.ph * 36) % 36), z + Math.sin(ang) * s.r);
