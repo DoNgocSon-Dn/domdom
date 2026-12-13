@@ -13,6 +13,10 @@ function updateHeroPrompt(){
   }
   interactTarget=nearest;heroPrompt=nearest?.kind==="hero"?nearest.id:null;
   const prompt=el("hero-prompt");
+  if(p.sitting&&!room&&mode==="play"){
+    const th=benchTheme(),gTxt=hubState.bench?.gifts?" (đã nhận "+hubState.bench.gifts+" quà)":"";
+    prompt.hidden=false;prompt.textContent=th.prompt+gTxt+" · E hoặc di chuyển để đứng dậy";return;
+  }
   prompt.hidden=!nearest;
   let label=nearest?"E: "+nearest.label:"";
   if(nearest?.id==="pond"){

@@ -99,6 +99,10 @@ function damageEnemy(e,damage){
   e.hitAt=time;
   if(e.type==="boss"&&!e.summoned&&e.hp<=C.boss.hp*(runNight?1.1:1)*C.boss.reinforceAt){
     e.summoned=true;
+    for(let j=0;j<10;j++){
+      const a=j*tau/10;
+      shots.push({x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),speed:215});
+    }
     const formation=C.boss.reinforcements.map(([x,y])=>dist(p,{x,y})<C.door.clearance
       ? [x<C.width/2?820:197,y] : [x,y]);
     enemies.push(...spawn(formation.map(([x,y],i)=>[x,y,C.biomeFoes[floor.biome][i%C.biomeFoes[floor.biome].length]]),C.warning));
@@ -274,13 +278,15 @@ function enemyStep(e,dt){
   move(e,(goal.x-e.x)*k,(goal.y-e.y)*k,e.r);
 }
 
-function bossHazard(e){
-  const base={x:e.x,y:e.y,a:Math.atan2(e.dy,e.dx),r:0,w:0,len:0,warn:.8,active:false};
+function bossEnraged(e){return e.hp<=C.boss.hp*(runNight?1.1:1)*C.boss.reinforceAt}
+function bossHazard(e,angOffset=0){
+  const enr=bossEnraged(e);
+  const base={x:e.x,y:e.y,a:Math.atan2(e.dy,e.dx)+angOffset,r:0,w:0,len:0,warn:enr?.56:.66,active:false};
   switch(e.bossKind){
-    case "scarecrow": return {...base,kind:"cone",r:160,w:Math.PI/2};
-    case "walrus": return {...base,kind:"line",w:30,len:300};
-    case "mothqueen": return {...base,kind:"circle",r:e.r,warn:.9};
-    case "toad": return {...base,kind:"circle",x:p.x,y:p.y,r:50,warn:.9};
+    case "scarecrow": return {...base,kind:"cone",r:enr?225:200,w:Math.PI*.64};
+    case "walrus": return {...base,kind:"line",w:44,len:420};
+    case "mothqueen": return {...base,kind:"circle",r:e.r+12,warn:enr?.58:.7};
+    case "toad": return {...base,kind:"circle",x:p.x,y:p.y,r:enr?72:66,warn:enr?.62:.72};
   }
 }
 
@@ -293,6 +299,7 @@ function inHazard(h,target){
 }
 
 function specialStep(e,dt){
+  const enr=bossEnraged(e);
   for(let i=hazards.length-1;i>=0;i--){
     const h=hazards[i];
     if(h.frog)continue;
@@ -305,54 +312,86 @@ function specialStep(e,dt){
     if(h.warn>0)continue;
     h.active=true;h.life=.18;
     if(e.bossKind==="mothqueen"){
-      for(let j=0;j<8;j++){
-        const a=h.a+j*tau/8;
-        shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),speed:90});
+      const n=enr?16:12,spd=enr?220:195;
+      for(let j=0;j<n;j++){
+        const a=h.a+j*tau/n+(e.waveIdx?.18:0);
+        shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),speed:spd});
       }
-    }else if(inHazard(h,p))hurt();
+      e.waveIdx=(e.waveIdx||0)+1;
+    }else{
+      if(inHazard(h,p))hurt();
+      if(e.bossKind==="scarecrow"){
+        const fan=enr?[-.54,-.36,-.18,0,.18,.36,.54]:[-.4,-.2,0,.2,.4];
+        for(const off of fan){
+          const a=h.a+off;
+          shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),speed:enr?255:230});
+        }
+      }else if(e.bossKind==="toad"){
+        for(let j=0;j<4;j++){
+          const a=j*tau/4+Math.PI/4;
+          shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),speed:enr?205:180});
+        }
+      }
+    }
   }
   if(e.bubbles>0&&(e.timer-=dt)<=0){
-    hazards.push(bossHazard(e));e.bubbles--;e.timer+=.3;
+    aim(e);
+    hazards.push(bossHazard(e));e.bubbles--;e.timer+=enr?.22:.26;
   }
-  if(!hazards.some(h=>!h.frog)){e.phase="stun";e.timer=C.boss.stun}
+  if(!hazards.some(h=>!h.frog)){e.phase="orbit";e.timer=(enr?C.boss.period*.66:C.boss.period)*.75}
 }
 
 function bossStep(e,dt){
-  const b=C.boss;
+  const b=C.boss,enr=bossEnraged(e);
   if(e.phase==="special")return specialStep(e,dt);
   if(e.phase==="dash"){
-    const remaining=flightLength(e,e.r);
-    if(b.dash*dt<remaining){
-      e.x+=e.dx*b.dash*dt;
-      e.y+=e.dy*b.dash*dt;
+    const dashSpd=b.dash*(enr?1.15:1),remaining=flightLength(e,e.r);
+    if(dashSpd*dt<remaining){
+      e.x+=e.dx*dashSpd*dt;
+      e.y+=e.dy*dashSpd*dt;
     }else{
       // Tính khoảng lùi từ vị trí trước va chạm để tránh sai số ngay sát mặt cột.
       const behind=flightLength({...e,dx:-e.dx,dy:-e.dy},e.r);
       const travel=remaining-Math.min(b.rebound,remaining+behind);
       e.x+=e.dx*travel;
       e.y+=e.dy*travel;
-      e.phase="stun";
-      e.timer=b.stun;
+      if(e.dashChain>0){
+        e.dashChain--;aim(e);e.phase="warn";e.timer=b.warning*.72;
+      }else{
+        e.phase="stun";
+        e.timer=enr?b.stun*.78:b.stun;
+      }
     }
     return;
   }
-  e.timer-=dt*(e.phase==="orbit"&&e.hp<b.hp*(runNight?1.1:1)/2?1.25:1);
+  e.timer-=dt*(e.phase==="orbit"&&enr?1.45:1);
   if(e.phase==="orbit"){
     aim(e);
-    move(e,-e.dy*b.speed*dt,e.dx*b.speed*dt,e.r);
+    const spd=b.speed*(enr?1.32:1);
+    move(e,-e.dy*spd*dt,e.dx*spd*dt,e.r);
     if(e.timer<=0){
       aim(e);
       if(e.nextSpecial){
-        e.phase="special";hazards.push(bossHazard(e));
-        e.bubbles=e.bossKind==="toad"?2:0;e.timer=.3;
-      }else{e.phase="warn";e.timer=b.warning}
+        e.phase="special";e.waveIdx=0;
+        if(e.bossKind==="walrus"&&enr){
+          for(const off of [-.26,0,.26])hazards.push(bossHazard(e,off));
+          e.bubbles=0;
+        }else{
+          hazards.push(bossHazard(e));
+          e.bubbles=e.bossKind==="toad"?(enr?5:3):e.bossKind==="mothqueen"&&enr?1:0;
+        }
+        e.timer=e.bossKind==="mothqueen"?.38:.24;
+      }else{
+        e.phase="warn";e.timer=enr?b.warning*.82:b.warning;
+        e.dashChain=enr?1:0;
+      }
       e.nextSpecial=!e.nextSpecial;
     }
   }else if(e.timer<=0){
     if(e.phase==="warn")e.phase="dash";
     else {
       e.phase="orbit";
-      e.timer=b.period
+      e.timer=enr?b.period*.72:b.period;
     }
   }
 }

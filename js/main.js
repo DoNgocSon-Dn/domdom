@@ -73,12 +73,18 @@ function step(dt){
   if(walkTime){
     const dx=movementAxis("KeyD","ArrowRight","KeyA","ArrowLeft"),dy=movementAxis("KeyS","ArrowDown","KeyW","ArrowUp");
     const len=Math.hypot(dx,dy);
-    if(len){p.dx=dx/len;p.dy=dy/len}
-    const terrain=C.seasons[roomBiome(room)]?.debuff;
-    const speed=C.playerSpeed*(time<p.webUntil?C.spider.slowFactor:1)*(terrain?.walk&&flies.some(f=>f.state!=="orbit")?terrain.walk:1);
-    const tx=len?p.dx*speed:0,ty=len?p.dy*speed:0,k=terrain?.ice?1-Math.exp(-C.iceGrip*walkTime):1;
-    p.vx=(p.vx||0)+(tx-(p.vx||0))*k;p.vy=(p.vy||0)+(ty-(p.vy||0))*k;
-    if(Math.abs(p.vx)+Math.abs(p.vy)>1)(room?move:moveHub)(p,p.vx*walkTime,p.vy*walkTime,C.playerRadius);
+    if(p.sitting){
+      if(len||p.dashT>0)standUpBench();
+      else{p.vx=p.vy=0}
+    }
+    if(!p.sitting){
+      if(len){p.dx=dx/len;p.dy=dy/len}
+      const terrain=C.seasons[roomBiome(room)]?.debuff;
+      const speed=C.playerSpeed*(time<p.webUntil?C.spider.slowFactor:1)*(terrain?.walk&&flies.some(f=>f.state!=="orbit")?terrain.walk:1);
+      const tx=len?p.dx*speed:0,ty=len?p.dy*speed:0,k=terrain?.ice?1-Math.exp(-C.iceGrip*walkTime):1;
+      p.vx=(p.vx||0)+(tx-(p.vx||0))*k;p.vy=(p.vy||0)+(ty-(p.vy||0))*k;
+      if(Math.abs(p.vx)+Math.abs(p.vy)>1)(room?move:moveHub)(p,p.vx*walkTime,p.vy*walkTime,C.playerRadius);
+    }
   }
   followPet(dt);collectCoins();
   tickHeroSkills(dt);if(mode!=="play")return;
@@ -143,12 +149,29 @@ function step(dt){
     if(e.type==="boss")bossStep(e,enemyDt);else enemyStep(e,enemyDt);
     if(e.x!==oldX)e.facing=Math.sign(e.x-oldX);
     const contact=!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge";
+    if(contact&&p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(e,p)<e.r+C.playerRadius+24){
+      p.perfectDashAt=time;
+      setMana(mana+18);
+      p.dashCd*=.45;
+      reward={name:"⚡ Né Hoàn Hảo! +18 Mana",at:time};
+      beep(0,false,C.pickup.chime);
+      launchFly();
+    }
     if(contact&&dist(e,p)<e.r+C.playerRadius)hurt();
     if(mode!=="play")return;
   }
   shots=shots.filter(s=>{
     if(mode!=="play"||!advance(s,(s.speed??C.shooter.shotSpeed)*dt,C.shooter.shotRadius))return false;
     if(p.shieldT>0&&dist(s,p)<=40+C.shooter.shotRadius)return false;
+    if(p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(s,p)<=34+C.shooter.shotRadius){
+      p.perfectDashAt=time;
+      setMana(mana+18);
+      p.dashCd*=.45;
+      reward={name:"⚡ Né Hoàn Hảo! +18 Mana",at:time};
+      beep(0,false,C.pickup.chime);
+      launchFly();
+      return true;
+    }
     if(save.equipment.weapon==="shield"&&dist(s,p)<=C.orbit+C.shooter.shotRadius){
       const guard=flies.find(f=>f.state==="orbit");
       if(guard){guard.state="spent";guard.restoreAt=time+6;guard.x=p.x;guard.y=p.y;return false}
@@ -179,7 +202,8 @@ function frame(now){
   else render();
   requestAnimationFrame(frame);
 }
-start();
+const _qb=Number(new URLSearchParams(location.search).get("biome"));
+start(0,false,undefined,_qb>=1&&_qb<=4?_qb:undefined);
 mode="intro";
 updateHeroPrompt();
 el("intro").hidden=false;

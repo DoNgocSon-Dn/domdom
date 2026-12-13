@@ -127,17 +127,24 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   // Garden lush grass base
   fillPat(img.garden_grass_v1, 0, 1100, 1920, 1140);
 
-  // Soft organic garden soil around greenhouse beds (with feathered organic edge)
+  // Expanded rustic farmyard earth for the 6-plot Royal Herb Farm (Vườn thảo dược)
   b.save();
   b.beginPath();
-  b.roundRect(70, 1150, 520, 290, 48);
+  b.roundRect(118, 1158, 418, 278, 32);
   b.clip();
-  fillPat(C.soil, 70, 1150, 520, 290);
+  fillPat(C.soil, 118, 1158, 418, 278);
   b.restore();
   // Soft grassy soil border
   b.strokeStyle = "rgba(42, 74, 38, 0.55)";
   b.lineWidth = 10;
-  b.beginPath(); b.roundRect(70, 1150, 520, 290, 48); b.stroke();
+  b.beginPath(); b.roundRect(118, 1158, 418, 278, 32); b.stroke();
+  // Central stone stepping path running between Row 1 and Row 2 of the 6 herb plots
+  for (let sx = 152; sx <= 548; sx += 34) {
+    b.fillStyle = "rgba(74, 62, 48, 0.55)";
+    b.fillRect(sx - 12, 1288, 24, 20);
+    b.fillStyle = "#a39c8e";
+    b.fillRect(sx - 10, 1290, 20, 16);
+  }
 
   // Distinct Sword Training Courtyard sparring ground (warm packed sandy dirt)
   b.save();
@@ -162,7 +169,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   const pathShapes = [
     ctx2 => ctx2.roundRect(862, 1096, 196, 1152, 24),   // Main N-S promenade
     ctx2 => ctx2.roundRect(20, 1566, 1880, 108, 28),    // E-W garden avenue
-    ctx2 => ctx2.arc(960, 1620, 178, 0, Math.PI * 2),   // Circular Royal Fountain Plaza
+    ctx2 => ctx2.arc(960, 1620, 252, 0, Math.PI * 2),   // Colossal Royal Sanctuary Plaza
     ctx2 => ctx2.roundRect(570, 1298, 310, 48, 22),     // Lane to greenhouse
     ctx2 => ctx2.roundRect(1040, 1298, 444, 48, 22),    // Lane to sakura pet pavilion
     ctx2 => ctx2.roundRect(1040, 1924, 384, 52, 22),    // Lane to koi pond & archery
@@ -188,10 +195,17 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
   b.restore();
 
-  // Subtle decorative stone mosaic inlay ring around fountain plaza (strictly around fountain, not cutting paths)
-  b.strokeStyle = "rgba(218, 210, 192, 0.55)";
+  // Crisp pixel-stepped stone & double gold mosaic inlay rings around the Colossal Royal Sanctuary Plaza
+  b.save();
+  b.strokeStyle = "rgba(214, 176, 92, 0.52)";
   b.lineWidth = 4;
-  b.beginPath(); b.arc(960, 1620, 124, 0, Math.PI * 2); b.stroke();
+  b.setLineDash([16, 8]);
+  b.beginPath(); b.arc(960, 1620, 198, 0, Math.PI * 2); b.stroke();
+  b.setLineDash([]);
+  b.strokeStyle = "rgba(180, 152, 92, 0.36)";
+  b.lineWidth = 2.5;
+  b.beginPath(); b.arc(960, 1620, 182, 0, Math.PI * 2); b.stroke();
+  b.restore();
 
   // Subtle fallen sakura petals painted gently on grass around sakura trees
   for (const { kind, x, y: z } of HUB.props) {
@@ -276,15 +290,21 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   drawRoomBorder(1304, 28, 588, 488, "rgba(116, 86, 170, 0.38)");
   drawRoomBorder(1304, 548, 588, 528, "rgba(68, 84, 104, 0.45)");
 
-  // Cozy Library Study Rugs with Royal Golden Rune Circle & Crown Crests (matching reference!)
+  // Cozy Library Study Rugs: Central Sanctuary Rug + 2 Symmetrical South Reading Nook Rugs
   function drawStudyRug(x, z, w, d, src = C.studyRug) {
     b.fillStyle = "rgba(14,8,4,.42)";
     b.fillRect(x - 3, z - 3, w + 6, d + 6);
     b.drawImage(src, x, z, w, d);
   }
-  drawStudyRug(214, 738, 212, 148, img.libraryRug || C.studyRug);
-  drawStudyRug(66, 912, 186, 134, img.libraryRug || C.studyRug);
-  drawStudyRug(386, 908, 192, 136, img.libraryRug || C.studyRug);
+  drawStudyRug(186, 720, 268, 164, img.libraryRug || C.studyRug);
+  drawStudyRug(76, 918, 176, 128, img.libraryRug || C.studyRug);
+  drawStudyRug(382, 918, 176, 128, img.libraryRug || C.studyRug);
+  // Subtle inlaid oak & gold perimeter border around the central library sanctuary rug
+  b.save();
+  b.strokeStyle = "rgba(196, 154, 78, 0.36)";
+  b.lineWidth = 3;
+  b.strokeRect(178, 712, 284, 180);
+  b.restore();
   // Balcony crimson tea rug + Inlaid Gold Geometric Floor Trim framing the Dungeon Portal
   drawStudyRug(1344, 944, 136, 106, img.lib_rug_crown || C.studyRug);
   b.save();
@@ -305,14 +325,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     b.fillRect(x, z + d, w, 28);
   }
 
-  // Luminous floor light pools under stained glass windows (castle hall + gothic balcony)
-  for (const [wx, wz, col] of [[712, 58, "rgba(140, 198, 255, 0.22)"], [1208, 58, "rgba(140, 198, 255, 0.22)"], [1400, 568, "rgba(255, 194, 102, 0.20)"], [1740, 568, "rgba(255, 194, 102, 0.20)"]]) {
-    const gr = b.createLinearGradient(wx, wz, wx, wz + 140);
-    gr.addColorStop(0, col);
-    gr.addColorStop(1, "rgba(255, 255, 255, 0)");
-    b.fillStyle = gr;
-    b.fillRect(wx - 44, wz, 88, 140);
-  }
+  // (Dynamic crisp pixel-art window reflections are rendered in 3D per exterior window below)
 
   const floorMesh = new T.Mesh(
     new T.PlaneGeometry(HUB.w, HUB.h),
@@ -462,12 +475,32 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   function buildOrganicHedge(x, z, w, d) {
-    blk(g, x + w / 2, z + d / 2, w + 2, d + 2, 0, 6, "#756e62");
-    const count = Math.max(1, Math.round(w / 28));
+    // Carved stone planter curb + lush continuous 3D voxel-sculpted royal hedge with flower tufts
+    blk(g, x + w / 2, z + d / 2, w + 4, d + 4, 0, 7, "#6c685f");
+    blk(g, x + w / 2, z + d / 2, w + 6, d + 6, 7, 2.5, "#9c9688");
+    // Continuous dense 3D voxel foliage core (zero gaps, zero coplanar z-fighting!)
+    blk(g, x + w / 2, z + d / 2, w - 2, d - 2, 9, 14, "#274c2e");
+    const count = Math.max(2, Math.round(w / 24));
+    const step = w / count;
+    const bloomCols = ["#f5a8c4", "#ffe07d", "#c9a8ff", "#ff9ab8"];
     for (let i = 0; i < count; i++) {
-      paintedProp(g, i % 4 === 1 ? "p_flowerbush" : "bush3",
-        x + (i + 0.5) * w / count, z + d / 2 + Math.cos(i * 2.3) * 3, 25 + i % 3, 5);
+      const hx = x + (i + 0.5) * step;
+      const hz = z + d / 2 + ((i % 3) - 1) * 2.4;
+      const yBase = 10.2 + (i % 4) * 0.45;
+      const hMid = 13.5 + ((i * 5) % 4) * 1.6;
+      const topY = yBase + hMid;
+      // Mid-layer sculpted leaf block (unique y & topY per neighbor -> zero z-fighting)
+      blk(g, hx, hz, step + 2.5, d + 1.5 - (i % 3) * 0.6, yBase, hMid, i % 2 ? "#35653a" : "#3f7442");
+      // Upper sunlit voxel foliage crown
+      blk(g, hx + ((i % 2) ? 2 : -2), hz - 1.5, step * 0.7, d * 0.68, topY - 0.5, 4.8 + (i % 3) * 0.7, i % 3 === 0 ? "#5a9650" : "#4b8546");
+      // Delicate pixel blossom accents sitting cleanly above crown
+      if (i % 2 === 1) {
+        const crownTop = topY + 4.3 + (i % 3) * 0.7;
+        blk(g, hx - 4, hz + 3, 4.5, 4.5, crownTop - 0.5, 3.2, bloomCols[i % bloomCols.length]);
+        blk(g, hx + 5, hz - 2, 3.5, 3.5, crownTop - 0.2, 2.8, bloomCols[(i + 1) % bloomCols.length]);
+      }
     }
+    addContact(g, x + w / 2, z + d / 2, w * 0.52, d * 0.65, 0.38);
   }
 
   // Sculpted 3D Bookshelf (wall-aligned, crisp pixel-art book front, dark oak sides & crown!)
@@ -512,7 +545,7 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     } else if (kind === "pillar") {
       buildColumn(cx, cz);
     } else if (kind === "shelf") {
-      frontShelves.push(buildBookshelf(cx, cz, w, d, 82));
+      frontShelves.push(buildBookshelf(cx, cz, w, d, 64));
     } else if (kind === "hedge") {
       buildOrganicHedge(x, z, w, d);
     }
@@ -523,6 +556,187 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   for (const dx of [632, 1288]) {
     buildArchway(dx, 298, 134, false, 96, "#b89348");
     buildArchway(dx, 800, 150, false, 96, "#b89348");
+  }
+
+  // ============================================================================
+  // SHARED 3D PIXEL-VOXEL GOTHIC CASTLE WINDOWS & ROYAL KNIGHT ARMOR GUARDS
+  // ============================================================================
+  const castleWindows = [];
+  function makeStainedGlassCanvas(theme) {
+    const [cv, c] = sheet(24, 32);
+    c.imageSmoothingEnabled = false;
+    const pal = {
+      royal:  { bg1: "#3c5fa8", bg2: "#6ea4e8", mid: "#f7d472", hi: "#fff6cc", acc: "#d64d68" },
+      forge:  { bg1: "#245b78", bg2: "#56b8d6", mid: "#ffd266", hi: "#e6fbff", acc: "#9d6bff" },
+      ritual: { bg1: "#2d2866", bg2: "#6b54b8", mid: "#d9b8ff", hi: "#f6ecff", acc: "#5ce0ff" }
+    }[theme] || { bg1: "#3c5fa8", bg2: "#6ea4e8", mid: "#f7d472", hi: "#fff6cc", acc: "#d64d68" };
+    // Arched gothic stained-glass silhouette (transparent outside arch corners)
+    for (let y = 0; y < 32; y++) {
+      for (let x = 0; x < 24; x++) {
+        const dx = (x - 11.5) / 11.2, dy = (y - 10) / 10.2;
+        if (y < 10 && dx * dx + dy * dy > 1.02) continue;
+        // Lead border
+        if (x === 0 || x === 23 || y === 31 || (y < 10 && dx * dx + dy * dy > 0.82)) {
+          c.fillStyle = "#1c2230"; c.fillRect(x, y, 1, 1); continue;
+        }
+        // Vertical gradient + stained-glass diamond mosaic
+        let col = y < 12 ? pal.bg1 : y < 23 ? pal.bg2 : pal.bg1;
+        if ((x + y) % 6 === 0 || (x - y + 32) % 6 === 0) col = pal.bg2;
+        // Central rose/firefly medallion
+        const r2 = (x - 11.5) ** 2 + (y - 11) ** 2;
+        if (r2 < 11) col = pal.hi;
+        else if (r2 < 23) col = pal.mid;
+        else if (Math.abs(x - 11.5) < 1.8 && y >= 15 && y <= 27) col = pal.mid;
+        else if ((y === 19 || y === 25) && x > 4 && x < 19) col = pal.acc;
+        c.fillStyle = col;
+        c.fillRect(x, y, 1, 1);
+      }
+    }
+    return cv;
+  }
+
+  function buildCastleWindow(x, z, rotY, theme, w = 58, h = 66, baseY = 12, castFloor = true) {
+    const wg = new T.Group();
+    // Carved 3D stepped stone gothic frame (fits strictly below wall cornice, zero protrusion!)
+    blk(wg, 0, 0, w + 12, 9, 0, h + 8, "#4b5466");
+    blk(wg, 0, 1, w + 6, 7, 3, h + 2, "#242a38");
+    // Stepped gothic crown cap & keystone
+    blk(wg, 0, 2, w + 16, 10, h + 7, 4, "#667185");
+    blk(wg, 0, 3.5, 10, 11, h + 5, 7, "#828da3");
+    // Protruding carved stone sill & 2 corbels
+    blk(wg, 0, 4, w + 18, 12, -2, 4, "#747f94");
+    for (const sx of [-w * 0.36, w * 0.36]) blk(wg, sx, 4, 7, 9, -6, 4, "#566073");
+
+    // Crisp pixel-art stained-glass pane
+    const srcCanvas = (theme === "library" && img.libraryWindow) ? img.libraryWindow : makeStainedGlassCanvas(theme);
+    const glassTex = texOf(srcCanvas, 1, 1, false);
+    const glassMat = new T.MeshBasicMaterial({ map: glassTex, alphaTest: 0.45 });
+    const pane = new T.Mesh(new T.PlaneGeometry(w, h), glassMat);
+    pane.name = "Castle stained glass";
+    pane.position.set(0, h / 2 + 4, 4.9);
+    wg.add(pane);
+
+    // True 3D voxel dark-iron mullions & transoms (sitting cleanly in front of glass)
+    blk(wg, 0, 5.8, 2.4, 2, 4, h - 2, "#1f2533");
+    for (const my of [h * 0.36 + 4, h * 0.68 + 4]) blk(wg, 0, 5.8, w - 2, 2, my, 2.2, "#1f2533");
+
+    wg.position.set(x, baseY, z);
+    wg.rotation.y = rotY;
+    g.add(wg);
+
+    // Crisp pixel-art arched stained-glass floor reflection ONLY (zero floating sunbeam tape above the wall!)
+    let pool = null, poolMat = null;
+    if (castFloor) {
+      const [pc, pctx] = sheet(24, 36);
+      pctx.imageSmoothingEnabled = false;
+      pctx.drawImage(srcCanvas, 0, 0, 24, 36);
+      // Mullion shadow bars on the floor reflection
+      pctx.fillStyle = "rgba(12, 16, 26, 0.72)";
+      pctx.fillRect(11, 0, 2, 36);
+      pctx.fillRect(0, 12, 24, 2);
+      pctx.fillRect(0, 24, 24, 2);
+      pctx.globalCompositeOperation = "destination-in";
+      const fade = pctx.createLinearGradient(0, 0, 0, 36);
+      fade.addColorStop(0, "#fff2"); fade.addColorStop(0.2, "#fffa"); fade.addColorStop(0.75, "#fff7"); fade.addColorStop(1, "#fff0");
+      pctx.fillStyle = fade;
+      pctx.fillRect(0, 0, 24, 36);
+      poolMat = new T.MeshBasicMaterial({ map: texOf(pc, 1, 1, false), transparent: true, opacity: 0.46, depthWrite: false, blending: T.AdditiveBlending });
+      const dirX = Math.sin(rotY), dirZ = Math.cos(rotY);
+      const poolLen = 128;
+      pool = new T.Mesh(new T.PlaneGeometry(w * 1.15, poolLen), poolMat);
+      pool.name = "Castle window reflection";
+      pool.position.set(x + dirX * (poolLen * 0.58 + 10), 1.05, z + dirZ * (poolLen * 0.58 + 10));
+      pool.rotation.set(-Math.PI / 2, 0, rotY ? -rotY : 0);
+      pool.renderOrder = 2;
+      pool.userData._dyn = true;
+      g.add(pool);
+      castleWindows.push({ x, z, rotY, dirX, dirZ, poolLen, glassMat, pool, poolMat, theme });
+    } else {
+      castleWindows.push({ x, z, rotY, glassMat, theme });
+    }
+  }
+
+  // Unified day/dusk/night animation for ALL castle windows & floor reflections
+  {
+    const cDay = new T.Color("#fff2cc"), cDusk = new T.Color("#ff9d4f"), cMoon = new T.Color("#78aaff"), cTmp = new T.Color();
+    animated.push((t, night) => {
+      const day = 1 - night;
+      const dusk = Math.max(0, 1 - Math.abs(day - 0.5) * 3.2);
+      const shift = Math.sin(2 * Math.PI * (hubState.time01 - 0.5)) * 18;
+      cTmp.copy(cDay).lerp(cDusk, dusk * 0.8).lerp(cMoon, night);
+      for (const w of castleWindows) {
+        w.glassMat.color.setRGB(1 - 0.32 * night, 1 - 0.22 * night, 1 - 0.04 * night);
+        if (w.pool && w.poolMat) {
+          w.poolMat.color.copy(cTmp);
+          w.poolMat.opacity = (0.48 * day + 0.14 * dusk + 0.18 * night) * (0.96 + 0.04 * Math.sin(t * 1.2 + w.x));
+          const perpX = Math.cos(w.rotY), perpZ = -Math.sin(w.rotY);
+          const baseX = w.x + w.dirX * (w.poolLen * 0.58 + 10);
+          const baseZ = w.z + w.dirZ * (w.poolLen * 0.58 + 10);
+          w.pool.position.set(baseX + perpX * shift, 1.05, baseZ + perpZ * shift);
+        }
+      }
+    });
+  }
+
+  // TRUE 3D PIXEL-VOXEL ROYAL KNIGHT ARMOR GUARD (zero smooth spheres/cylinders! Matches Người Gác Đèn & voxel NPCs!)
+  function buildVoxelKnightGuard(x, z, rotY = 0, withHalberd = true) {
+    const ag = new T.Group();
+    // Carved dark-oak & antique-gold display pedestal
+    blk(ag, 0, 0, 26, 26, 0, 5, "#423328");
+    blk(ag, 0, 0, 28, 28, 4.5, 2, "#c99b49");
+    blk(ag, 0, 0, 22, 22, 6.5, 2, "#594536");
+    // 3D voxel armored boots & greaves
+    for (const s of [-4.8, 4.8]) {
+      blk(ag, s, 1, 6.5, 9, 8.5, 4.5, "#4b5563");      // steel sabaton boot
+      blk(ag, s, 0, 5.5, 6, 13, 12, "#9aa6b5");        // silver shin greave
+      blk(ag, s, 2.2, 6.2, 3, 19, 4.5, "#cfd8e3");     // kneecap plate
+    }
+    // Royal crimson tabard skirt + waist belt + sculpted steel breastplate
+    blk(ag, 0, 0, 16, 11, 24, 7, "#8c1c30");           // crimson tasset skirt
+    blk(ag, 0, 0, 17, 11.5, 25, 2, "#d9ad52");         // gold hem trim
+    blk(ag, 0, 0, 17.5, 11.5, 29, 3, "#3b424d");       // dark steel belt
+    blk(ag, 0, 6, 5, 2, 29.5, 3, "#e0b858");           // gold belt buckle
+    blk(ag, 0, 0, 18, 12, 32, 13, "#b6c2cf");          // sculpted steel cuirass
+    blk(ag, 0, 6.3, 10, 2, 35, 8, "#d9ad52");          // golden firefly chest crest
+    blk(ag, 0, 6.8, 4, 1.5, 37, 4, "#fff2b2");
+    // Royal crimson cape draped down back
+    blk(ag, 0, -6.8, 16, 2.5, 14, 30, "#751729");
+    blk(ag, 0, -7.2, 16, 1.5, 14, 2.5, "#cfa652");
+    // Stepped 3D voxel shoulder pauldrons & armored arms/gauntlets
+    for (const s of [-11.5, 11.5]) {
+      blk(ag, s, 0, 7, 9, 39, 6.5, "#c4ced9");         // upper pauldron
+      blk(ag, s * 1.04, 0, 6, 7.5, 36.5, 3, "#8c98a6");// lower pauldron rim
+      blk(ag, s, 0.5, 5, 5.5, 27, 9.5, "#7e8a99");     // vambrace arm
+      blk(ag, s, 1.5, 5.5, 6, 24, 4, "#4b5563");       // gauntlet
+    }
+    // 3D voxel Knight Greathelm with dark visor slit, gold brow & stepped crimson plume!
+    blk(ag, 0, 0, 13, 13, 45, 12, "#bcc8d4");          // helmet body
+    blk(ag, 0, 0, 11, 11, 57, 2.5, "#cfd8e3");         // crown top
+    blk(ag, 0, 6.7, 10, 1.5, 49.5, 3, "#1b212b");      // dark visor slit
+    blk(ag, 0, 6.7, 11, 1.5, 53, 2, "#e0b858");        // golden brow band
+    blk(ag, 0, 6.8, 2.2, 1.5, 46.5, 6, "#d9ad52");     // vertical nasal bar
+    // Bold stepped 3D voxel crimson horsehair plume
+    blk(ag, 0, -1, 3.6, 13, 58, 5, "#b81d38");
+    blk(ag, 0, -3, 3.2, 11, 62, 4, "#e03450");
+    blk(ag, 0, -7, 3.2, 5, 55, 6, "#9c1830");
+    // Royal Halberd (right) & Kite Shield (left)
+    if (withHalberd) {
+      blk(ag, 14.5, 3, 2.6, 2.6, 8, 60, "#5e3e26");    // oak halberd shaft
+      blk(ag, 14.5, 3, 4, 4, 52, 3, "#d9ad52");        // gold collar
+      blk(ag, 14.5, 3, 2.5, 2.5, 68, 9, "#dbe4ee");    // spear tip
+      blk(ag, 18.5, 3, 7, 2, 56, 11, "#cdd6e0");       // curved axe blade
+      blk(ag, 11.5, 3, 4, 2, 60, 4, "#aeb8c4");        // rear spike
+    }
+    // Royal Kite Shield resting at left side
+    blk(ag, -13.5, 4, 2.5, 12, 16, 18, "#bcc8d4");
+    blk(ag, -14.8, 4, 1.4, 9.5, 17.5, 15, "#8c1c30");
+    blk(ag, -15.4, 4, 1.2, 3, 20, 10, "#e0b858");
+    blk(ag, -15.4, 4, 1.2, 7, 24, 2.5, "#e0b858");
+
+    ag.position.set(x, 0, z);
+    ag.rotation.y = rotY;
+    g.add(ag);
+    addContact(g, x, z, 18, 14, 0.5);
   }
 
   // ============================================================================
@@ -564,100 +778,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     throne.rotation.x = -0.82;
     addContact(g, 960, 124, 48, 36, 0.54);
 
-    // Tall Recessed Stained Glass Windows on North Hall Wall
-    function buildWindow(x, z, rotY, texGlass, w = 68, h = 68) {
-      const wg = new T.Group();
-      blk(wg, 0, 0, w + 14, 10, 0, h + 14, "#4b5563");
-      blk(wg, 0, 1, w + 6, 8, 4, h + 6, "#2c333d");
-      const glassMat = new T.MeshBasicMaterial({ map: texGlass, alphaTest: 0.5 });
-      const pane = new T.Mesh(new T.PlaneGeometry(w, h), glassMat);
-      pane.position.set(0, h / 2 + 7, 5.5);
-      wg.add(pane);
-      wg.position.set(x, 16, z);
-      wg.rotation.y = rotY;
-      g.add(wg);
-    }
-    const glassTex = tx(img.hall_glass_new ? "hall_glass_new" : "hall_glass");
-    buildWindow(712, 28, 0, glassTex, 64, 96);
-    buildWindow(1208, 28, 0, glassTex, 64, 96);
-
-    // Realistic Dynamic Window Sunbeams & Floor Pane Reflections (shift with sun angle & day/dusk/night!)
-    {
-      const [beamC, beamCtx] = sheet(64, 128);
-      const bGr = beamCtx.createLinearGradient(0, 0, 0, 128);
-      bGr.addColorStop(0, "rgba(255, 250, 230, 0.55)");
-      bGr.addColorStop(0.55, "rgba(255, 240, 200, 0.24)");
-      bGr.addColorStop(1, "rgba(255, 235, 185, 0)");
-      beamCtx.fillStyle = bGr;
-      beamCtx.fillRect(6, 0, 52, 128);
-      const beamTex = new T.CanvasTexture(beamC);
-      beamTex.colorSpace = T.SRGBColorSpace;
-
-      const [poolC, poolCtx] = sheet(64, 96);
-      const pGr = poolCtx.createLinearGradient(0, 0, 0, 96);
-      pGr.addColorStop(0, "rgba(255, 248, 224, 0.65)");
-      pGr.addColorStop(0.75, "rgba(255, 238, 196, 0.35)");
-      pGr.addColorStop(1, "rgba(255, 230, 180, 0)");
-      poolCtx.fillStyle = pGr;
-      poolCtx.fillRect(4, 4, 56, 88);
-      // Stained-glass window mullion shadow bars reflected on the floor!
-      poolCtx.clearRect(30, 0, 4, 96);
-      poolCtx.clearRect(0, 32, 64, 4);
-      poolCtx.clearRect(0, 62, 64, 4);
-      const poolTex = new T.CanvasTexture(poolC);
-      poolTex.colorSpace = T.SRGBColorSpace;
-
-      const sunbeams = [];
-      function addWindowSunbeam(wx, wz, w = 68, len = 175) {
-        const bMat = new T.MeshBasicMaterial({
-          map: beamTex, color: "#ffe9b8", transparent: true, opacity: 0.3,
-          blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
-        });
-        const shaft = new T.Mesh(new T.PlaneGeometry(w, len), bMat);
-        shaft.position.set(wx, 48, wz + len * 0.42);
-        shaft.rotation.x = -0.96;
-        shaft.renderOrder = 4;
-        shaft.userData._dyn = true;
-        g.add(shaft);
-
-        const pMat = new T.MeshBasicMaterial({
-          map: poolTex, color: "#ffebb8", transparent: true, opacity: 0.42,
-          blending: T.AdditiveBlending, depthWrite: false
-        });
-        const pool = new T.Mesh(new T.PlaneGeometry(w * 1.08, len * 0.92), pMat);
-        pool.rotation.x = -Math.PI / 2;
-        pool.position.set(wx, 0.9, wz + len * 0.52);
-        pool.renderOrder = 3;
-        pool.userData._dyn = true;
-        g.add(pool);
-
-        sunbeams.push({ wx, wz, len, shaft, pool, bMat, pMat });
-      }
-
-      // Grand Hall stained-glass windows + Central Moonlit Ritual Chamber Window
-      addWindowSunbeam(712, 34, 72, 195);
-      addWindowSunbeam(1208, 34, 72, 195);
-      addWindowSunbeam(1570, 34, 76, 195);
-
-      const cDay = new T.Color("#fff0c4"), cDusk = new T.Color("#ff9b4a"), cMoon = new T.Color("#7caeff"), cTmp = new T.Color();
-      animated.push((t, nightFactor) => {
-        const day = 1 - nightFactor;
-        const dusk = Math.max(0, 1 - Math.abs(day - 0.5) * 3.2);
-        const sunShift = Math.cos((hubState.time01 - 0.25) * Math.PI) * 38;
-        cTmp.copy(cDay).lerp(cDusk, dusk * 0.85).lerp(cMoon, nightFactor);
-        const shaftOp = day * 0.34 + dusk * 0.14 + nightFactor * 0.09;
-        const poolOp = day * 0.52 + dusk * 0.16 + nightFactor * 0.13;
-        for (const sb of sunbeams) {
-          sb.bMat.color.copy(cTmp);
-          sb.pMat.color.copy(cTmp);
-          sb.bMat.opacity = shaftOp * (0.94 + 0.06 * Math.sin(t * 1.4 + sb.wx));
-          sb.pMat.opacity = poolOp * (0.96 + 0.04 * Math.sin(t * 1.1 + sb.wx));
-          sb.shaft.position.x = sb.wx + sunShift * 0.55;
-          sb.shaft.rotation.z = -sunShift * 0.005;
-          sb.pool.position.x = sb.wx + sunShift;
-        }
-      });
-    }
+    // Unified 3D Pixel-Voxel Gothic Stained-Glass Windows on North Exterior Hall Wall
+    buildCastleWindow(712, 28, 0, "royal", 60, 68, 12, true);
+    buildCastleWindow(1208, 28, 0, "royal", 60, 68, 12, true);
 
     // Royal Tapestry Banners (flush against walls, zero awkward leaning!)
     function buildBanner(x, z, rotY = 0) {
@@ -684,11 +807,35 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       buildBanner(1273, bz, -Math.PI / 2);
     }
 
-    // Ornate Wall-Mounted Torch Sconces & Brass Candelabras (replacing cyan toilet bowls & wooden sticks!)
+    // Handcrafted 3D Pixel-Voxel Twin-Lantern Royal Hall Stands (replacing flat tilted hall25_lamp cards!)
     function buildCandelabra(x, z) {
-      const lamp = paintedProp(g, "hall25_lamp", x, z, 64);
-      lamp.rotation.x = -0.88;
-      addContact(g, x, z, 12, 8, 0.4);
+      const lg = new T.Group();
+      // Stepped carved stone plinth & gold collar
+      blk(lg, 0, 0, 20, 14, 0, 5, "#3a384a");
+      blk(lg, 0, 0, 14, 10, 5, 3, "#524f66");
+      blk(lg, 0, 0, 8, 8, 8, 2.5, "#c99b49");
+      // Tall dark-oak vertical post with gold mid-band & stepped brackets
+      blk(lg, 0, 0, 5.5, 5.5, 10.5, 40, "#4a2e1c");
+      blk(lg, 0, 0, 7.5, 7.5, 25, 3, "#d4a652");
+      blk(lg, 0, 0, 12, 4.5, 42, 4, "#3b2315");
+      // Horizontal oak crossbar with upturned tips & golden finial crown
+      blk(lg, 0, 0, 42, 4.5, 46, 4.5, "#593822");
+      for (const s of [-20, 20]) blk(lg, s, 0, 3.5, 4.5, 50.5, 3, "#4a2e1c");
+      blk(lg, 0, 0, 7, 7, 50.5, 3, "#c99b49");
+      blk(lg, 0, 0, 4.5, 4.5, 53.5, 3.5, "#e6c36a");
+      // Twin hanging 3D voxel brass & amber-glass lanterns
+      for (const sx of [-15, 15]) {
+        blk(lg, sx, 0, 2, 2, 41, 5, "#3b424d"); // iron chain
+        blk(lg, sx, 0, 10, 10, 39, 2.5, "#2c313b"); // lantern cap
+        blk(lg, sx, 0, 8, 8, 37.5, 1.8, "#d4a652"); // upper gold rim
+        blk(lg, sx, 0, 7.2, 7.2, 28, 9.5, "#ffcf75", { emissive: "#ffb347", ei: 0.82 }); // glowing amber glass
+        blk(lg, sx, 0, 8.2, 8.2, 26.2, 2, "#c99b49"); // lower gold rim
+        blk(lg, sx, 0, 3.5, 3.5, 23.5, 2.7, "#3b424d"); // bottom finial
+        addFlame(lg, sx, 32.5, 0, 0.36, "#ffbe55", "#fff5c8", 22);
+      }
+      lg.position.set(x, 0, z);
+      g.add(lg);
+      addContact(g, x, z, 16, 10, 0.45);
     }
     for (const cx of [804, 1116]) {
       for (const cz of [295, 555, 815, 1005]) buildCandelabra(cx, cz);
@@ -733,30 +880,11 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     addLight(960, 145, 360, "#ffd694", 155, 500, 0, 0.05, "castle");
     addLight(960, 145, 810, "#ffd694", 145, 500, 0, 0.05, "castle");
 
-    // Decorative Royal Knight Armor Stands (flanking the upper throne hall & main entrance)
-    function buildArmorStand(x, z, rotY = 0) {
-      const ag = new T.Group();
-      blk(ag, 0, 0, 24, 24, 0, 6, "#5a432d");       // dark wood pedestal
-      blk(ag, 0, 0, 26, 26, 5, 2, "#b58d3e");
-      // Greaves & breastplate
-      for (const s of [-5, 5]) putMesh(ag, cyl8, getMat("#8f9aa6"), s, 17, 0, 3.5, 20, 3.5);
-      blk(ag, 0, 0, 18, 12, 26, 18, "#a6b1bc");
-      blk(ag, 0, 6.2, 10, 2, 30, 10, "#c9a14a");     // gold chest crest
-      for (const s of [-12, 12]) putMesh(ag, ico1, getMat("#b8c2cc"), s, 41, 0, 5.5, 5, 5.5); // pauldrons
-      putMesh(ag, ico1, getMat("#9aa5b0"), 0, 51, 0, 6.5, 7.5, 6.5); // helm
-      blk(ag, 0, 0, 3, 12, 56, 8, "#8c1b2c");        // crimson plume
-      // Halberd pole
-      putMesh(ag, cyl8, getMat("#5a3e28"), 15, 36, 4, 1.5, 64, 1.5);
-      blk(ag, 18, 4, 8, 2, 58, 12, "#cdd6de");
-      ag.position.set(x, 0, z);
-      ag.rotation.y = rotY;
-      g.add(ag);
-      addContact(g, x, z, 16, 12, 0.5);
-    }
-    buildArmorStand(682, 175, 0.4);
-    buildArmorStand(1238, 175, -0.4);
-    buildArmorStand(785, 1052, 0.25);
-    buildArmorStand(1135, 1052, -0.25);
+    // 4 Handcrafted 3D Pixel-Voxel Royal Knight Armor Guards flanking Throne Hall & Main Entrance
+    buildVoxelKnightGuard(682, 175, 0.4, true);
+    buildVoxelKnightGuard(1238, 175, -0.4, true);
+    buildVoxelKnightGuard(785, 1052, 0.25, true);
+    buildVoxelKnightGuard(1135, 1052, -0.25, true);
 
     // Stepped Royal Dais under the Throne
     blk(g, 960, 128, 176, 106, 0, 5, "#423a48");
@@ -854,24 +982,42 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       addFlame(g, gx, 85, 1094, 0.95, "#ffca6e", "#fff4c6", 36);
     }
 
-    // Warm Garden Lantern Avenue leading up to the Castle Gate
-    for (const gz of [1260, 1460, 1780, 2060]) {
+    // Handcrafted 3D Pixel-Voxel Royal Curved-Arm Streetlamps along the Garden Promenade
+    for (const gz of [1240, 1385, 1855, 2060]) {
       for (const gx of [875, 1045]) {
+        const dir = gx < 960 ? 1 : -1;
         const pg = new T.Group();
-        blk(pg, 0, 0, 12, 12, 0, 10, "#5e656e");
-        putMesh(pg, cyl8, getMat("#434a54"), 0, 24, 0, 3, 28, 3);
-        blk(pg, 0, 0, 11, 11, 38, 3, "#8a7a5c");
-        blk(pg, 0, 0, 8, 8, 41, 9, "#ffd27d", { emissive: "#ffae42", ei: 0.7 });
-        blk(pg, 0, 0, 13, 13, 50, 4, "#3b424d");
-        addFlame(pg, 0, 46, 0, 0.5, "#ffc566", "#fff5cc", 26);
+        // Carved limestone & wrought-iron stepped plinth
+        blk(pg, 0, 0, 14, 14, 0, 6, "#6d737d");
+        blk(pg, 0, 0, 10, 10, 6, 5, "#363d48");
+        blk(pg, 0, 0, 8, 8, 11, 2.5, "#cfa652");
+        // Slender dark wrought-iron fluted post
+        blk(pg, 0, 0, 4.5, 4.5, 13.5, 44, "#242a34");
+        blk(pg, 0, 0, 6.5, 6.5, 34, 2.5, "#c99b49"); // mid gold ring
+        // Curved/stepped bracket arm reaching inward over the cobblestone avenue
+        blk(pg, dir * 4, 0, 10, 3.5, 53, 3.5, "#2b323e");
+        blk(pg, dir * 10, 0, 10, 3.5, 56, 3.5, "#2b323e");
+        blk(pg, dir * 5, 0, 6, 2.5, 48, 4, "#cfa652"); // decorative gold scroll brace
+        blk(pg, 0, 0, 6, 6, 57.5, 4, "#cfa652"); // post crown finial
+        // Suspended 3D voxel royal hanging lantern
+        const lx = dir * 13;
+        blk(pg, lx, 0, 2, 2, 52, 4, "#3b424d"); // chain
+        blk(pg, lx, 0, 12, 12, 50, 2.5, "#232933"); // gothic hood
+        blk(pg, lx, 0, 8, 8, 52.5, 2.5, "#343c4a");
+        blk(pg, lx, 0, 4, 4, 55, 2.5, "#e0b858"); // gold cap finial
+        blk(pg, lx, 0, 9, 9, 48.5, 1.8, "#d4a652"); // upper brass rim
+        blk(pg, lx, 0, 8.2, 8.2, 38.5, 10, "#ffd884", { emissive: "#ffae42", ei: 0.88 }); // warm glowing amber glass
+        blk(pg, lx, 0, 9.4, 9.4, 36.5, 2, "#c99b49"); // lower brass rim
+        blk(pg, lx, 0, 4, 4, 33.5, 3, "#2b323e"); // bottom drop finial
+        addFlame(pg, lx, 43.5, 0, 0.44, "#ffc566", "#fff5cc", 30);
         pg.position.set(gx, 0, gz);
         g.add(pg);
-        addContact(g, gx, gz, 9, 9, 0.4);
+        addContact(g, gx, gz, 11, 10, 0.44);
       }
     }
-    // Warm night-time garden PointLights illuminating the avenue, fountain, greenhouse, sakura grove, practice yard & pond!
+    // Warm night-time garden PointLights illuminating the avenue, grand monument, herb farm, sakura grove, practice yard & pond!
     addLight(960, 72, 1340, "#ffd280", 160, 480, 0, 0.06, "garden");
-    addLight(960, 78, 1620, "#a8e6ff", 175, 520, 0, 0.04, "garden");
+    addLight(960, 92, 1620, "#ffd68a", 210, 560, 0, 0.04, "garden");
     addLight(960, 72, 1940, "#ffd280", 160, 480, 0, 0.06, "garden");
     addLight(350, 76, 1340, "#ffe094", 150, 460, 0, 0.05, "garden");
     addLight(1560, 76, 1300, "#ffcce0", 155, 460, 0, 0.05, "garden");
@@ -880,52 +1026,71 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   // ============================================================================
-  // 5. MAGIC LIBRARY (PHASE 5)
+  // 5. MAGIC LIBRARY (REDESIGNED: EXTERIOR WEST STAINED-GLASS WINDOWS, LAYERED OAK ARCHIVES & SYMMETRICAL STUDY NOOKS)
   // ============================================================================
   {
-    // North-wall tall wall-aligned library bookcases
-    for (const bx of [104, 212, 320, 428, 536]) buildBookshelf(bx, 558, 96, 24, 84, 0);
-    // West-wall bookcases
-    for (const bz of [710, 822]) buildBookshelf(42, bz, 94, 24, 82, Math.PI / 2);
-
-    // 2 Carved Stone Gothic Columns draped with Royal Crown Banners between the north shelves (240, 622 & 420, 622)
-    for (const cx of [240, 420]) {
-      const col = new T.Group();
-      blk(col, 0, 0, 26, 26, 0, 8, "#4c5362");
-      putMesh(col, cyl8, getMat("#666e7d"), 0, 46, 0, 9, 76, 9);
-      blk(col, 0, 0, 28, 28, 82, 6, "#4c5362");
-      // Royal crimson-gold banner hanging down front of column
+    // North interior wall: 5 continuous built-in grand bookcases unified with dark-oak crown & brass rail
+    for (const bx of [104, 212, 320, 428, 536]) buildBookshelf(bx, 558, 98, 24, 80, 0);
+    blk(g, 320, 558, 548, 28, 82, 5, "#422717"); // continuous crown cornice
+    blk(g, 320, 571, 536, 2.5, 62, 2.5, "#c99b49"); // brass library ladder rail
+    // Central Royal Archive Tapestry Crest on the north interior wall (no fake outdoor windows!)
+    {
+      const crest = new T.Group();
+      blk(crest, 0, 0, 42, 6, 54, 4, "#cfa652");
       const cloth = new T.Mesh(
-        new T.PlaneGeometry(30, 46),
+        new T.PlaneGeometry(34, 48),
         new T.MeshLambertMaterial({ map: tx(img.hall_banner_new ? "hall_banner_new" : "hall_banner"), alphaTest: 0.5, side: T.DoubleSide })
       );
-      cloth.position.set(0, 56, 11);
+      cloth.position.set(0, 27, 2.5);
       cloth.userData._dyn = true;
-      col.add(cloth);
-      col.position.set(cx, 0, 622);
-      g.add(col);
-      addContact(g, cx, 622, 18, 16, 0.5);
-      animated.push(t => { cloth.rotation.x = Math.sin(t * 1.3 + cx) * 0.03; });
+      crest.add(cloth);
+      crest.position.set(320, 26, 571);
+      g.add(crest);
+      animated.push(t => { cloth.rotation.x = Math.sin(t * 1.2) * 0.025; });
+    }
+    // 2 Warm Brass Wall Sconces flanking the north archive bays
+    for (const sx of [158, 482]) {
+      blk(g, sx, 568, 8, 6, 56, 12, "#4a301e");
+      blk(g, sx, 573, 6, 6, 64, 4, "#c99b49");
+      addFlame(g, sx, 71, 574, 0.72, "#ffba55", "#fff4c6", 30);
     }
 
-    // Cozy Reading Tables with chairs, stacked tomes, parchment scroll, and glowing Cyan Firefly Potion Bottles!
+    // West exterior wall: central bookcase at z=800 cleanly flanked by 2 recessed Gothic Stained-Glass Windows!
+    buildBookshelf(40, 800, 76, 22, 74, Math.PI / 2);
+
+    // 2 Slender Carved Oak & Brass Library Lantern Pedestals between the 3 island bookcases (240, 631 & 420, 631)
+    for (const lx of [240, 420]) {
+      const lp = new T.Group();
+      blk(lp, 0, 0, 18, 18, 0, 8, "#3d2415");
+      blk(lp, 0, 0, 14, 14, 8, 3, "#c99b49");
+      putMesh(lp, cyl8, getMat("#593722"), 0, 32, 0, 4.5, 42, 4.5);
+      blk(lp, 0, 0, 12, 12, 53, 3, "#c99b49");
+      blk(lp, 0, 0, 9, 9, 56, 11, "#ffd27a", { emissive: "#ffb347", ei: 0.8 });
+      blk(lp, 0, 0, 13, 13, 67, 4, "#3d2415");
+      addFlame(lp, 0, 62, 0, 0.56, "#ffba55", "#fff3b8", 28);
+      lp.position.set(lx, 0, 631);
+      g.add(lp);
+      addContact(g, lx, 631, 12, 12, 0.45);
+    }
+
+    // Symmetrical Cozy Reading Tables centered cleanly on their southwest & southeast rugs!
     function buildReadingTable(x, z) {
       const tg = new T.Group();
       blk(tg, 0, 0, 84, 46, 22, 5, "#5c3922"); // warm dark oak tabletop
       blk(tg, 0, 0, 80, 42, 20, 2, "#3d2415");
       for (const sx of [-35, 35]) for (const sz of [-17, 17]) blk(tg, sx, sz, 6, 6, 0, 22, "#3d2415");
       // Stacked leather tomes on left
-      blk(tg, -26, -8, 16, 12, 27, 4, "#4a232b");
+      blk(tg, -26, -8, 16, 12, 27, 4, "#5c222e");
       blk(tg, -25, -8, 14, 10, 31, 3, "#2b425c");
-      // Open parchment scroll with runes
-      blk(tg, -10, 6, 16, 14, 27, 1.5, "#efe2c2");
-      blk(tg, 12, 4, 20, 16, 27, 1.5, "#e8d7b0");
-      blk(tg, 10, 4, 12, 2, 28.6, 0.8, "#6e4c2e");
-      blk(tg, 12, 8, 10, 2, 28.6, 0.8, "#6e4c2e");
-      // Glowing Cyan-Blue Firefly Potion Bottle!
-      putMesh(tg, cyl12, getMat("#66f2ff", { emissive: "#22d4ff", ei: 0.95 }), 26, 33, -10, 5.5, 10, 5.5, false, false);
-      putMesh(tg, cyl8, getMat("#d9c29c"), 26, 39, -10, 2.5, 3, 2.5, false, false);
-      const pHalo = glowSprite("#66f2ff", 28); pHalo.position.set(26, 35, -10); pHalo.material.opacity = 0.45; tg.add(pHalo);
+      // Open parchment & rune manuscript in center
+      blk(tg, -4, 4, 24, 16, 27, 1.5, "#efe2c2");
+      blk(tg, -6, 3, 14, 2, 28.6, 0.8, "#6e4c2e");
+      blk(tg, -4, 7, 12, 2, 28.6, 0.8, "#6e4c2e");
+      // Warm brass reading candle + small glowing cyan arcane inkwell
+      putMesh(tg, cyl8, getMat("#c99b49"), 24, 28, -9, 4.5, 2, 4.5);
+      putMesh(tg, cyl8, getMat("#f5ead0"), 24, 33, -9, 2.6, 9, 2.6);
+      addFlame(tg, 24, 39, -9, 0.42, "#ffc255", "#fff7cc", 22);
+      putMesh(tg, cyl12, getMat("#66e8ff", { emissive: "#22c4ff", ei: 0.85 }), 16, 30, 8, 3.8, 6, 3.8, false, false);
       // Wooden study chairs on south side
       for (const [cx, cz, ry] of [[-18, 34, Math.PI], [18, 34, Math.PI]]) {
         const ch = new T.Group();
@@ -938,88 +1103,85 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       g.add(tg);
       addContact(g, x, z, 48, 30, 0.45);
     }
-    buildReadingTable(158, 962);
-    buildReadingTable(476, 868);
+    buildReadingTable(164, 968);
+    buildReadingTable(470, 968);
 
-    // Subtle magical blue arcane crystal pedestals in library corners
+    // Carved Oak & Brass Arcane Crystal Reading Pedestals in library corners
     function buildMagicCrystal(x, z) {
       const mg = new T.Group();
-      blk(mg, 0, 0, 22, 22, 0, 22, "#4b382a");
-      blk(mg, 0, 0, 26, 26, 22, 4, "#b89348");
-      const crys = putMesh(mg, octGeo, getMat("#66d6ff", { emissive: "#38a6e8", ei: 0.75 }), 0, 38, 0, 7, 13, 7, false, false);
+      blk(mg, 0, 0, 22, 22, 0, 20, "#4b301e");
+      blk(mg, 0, 0, 26, 26, 20, 4, "#c99b49");
+      const crys = putMesh(mg, octGeo, getMat("#7ce0ff", { emissive: "#48a8f0", ei: 0.78 }), 0, 36, 0, 6.5, 12, 6.5, false, false);
       crys.userData._dyn = true;
-      const halo = glowSprite("#66d6ff", 42); halo.position.set(0, 38, 0); halo.material.opacity = 0.32; mg.add(halo);
+      const halo = glowSprite("#7ce0ff", 38); halo.position.set(0, 36, 0); halo.material.opacity = 0.30; mg.add(halo);
       mg.position.set(x, 0, z);
       g.add(mg);
       addContact(g, x, z, 15, 12, 0.45);
       const ph = x * 0.09 + z * 0.05;
-      animated.push(t => { crys.position.y = 38 + Math.sin(t * 2.4 + ph) * 3; crys.rotation.y = t * 1.1 + ph; });
+      animated.push(t => { crys.position.y = 36 + Math.sin(t * 2.4 + ph) * 2.8; crys.rotation.y = t * 1.1 + ph; });
     }
-    buildMagicCrystal(62, 608);
-    buildMagicCrystal(572, 608);
-    buildMagicCrystal(572, 1028);
+    buildMagicCrystal(62, 595);
+    buildMagicCrystal(578, 595);
+    buildMagicCrystal(578, 1028);
 
-    addLight(320, 125, 815, "#ffcf91", 145, 480, 0, 0.018, "castle");
+    addLight(320, 120, 810, "#ffcf91", 150, 500, 0, 0.018, "castle");
 
-    if (img.libraryWindow) {
-      const glass = new T.MeshBasicMaterial({map:tx("libraryWindow"),alphaTest:.5});
-      const [lightCanvas, brush] = sheet(48,80);
-      brush.imageSmoothingEnabled = false;
-      brush.drawImage(img.libraryWindow,0,0,48,80);
-      brush.globalCompositeOperation = "destination-in";
-      const fade = brush.createLinearGradient(0,0,0,80);
-      fade.addColorStop(0,"#fff9"); fade.addColorStop(.65,"#fff7"); fade.addColorStop(1,"#fff0");
-      brush.fillStyle = fade;
-      brush.fillRect(0,0,48,80);
-      const reflection = new T.MeshBasicMaterial({map:texOf(lightCanvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-      for (const x of [236,420]) {
-        const pane = new T.Mesh(new T.PlaneGeometry(72,88),glass);
-        pane.name = "Library stained glass"; pane.position.set(x,108,548); g.add(pane);
-        const pool = new T.Mesh(new T.PlaneGeometry(78,144),reflection);
-        pool.name = "Library window reflection"; pool.position.set(x,1.1,684); pool.rotation.x = -Math.PI/2;
-        pool.renderOrder = 2; pool.userData._dyn = true; g.add(pool);
-        animated.push(() => {
-          const shift = 18*Math.sin(2*Math.PI*(hubState.time01-.5));
-          pool.position.x = x+shift; pool.rotation.z = shift*.004;
-        });
-      }
-      animated.push((t,night) => {
-        reflection.opacity = .52-.4*night;
-        reflection.color.setRGB(1-.48*night,.90-.26*night,.8+.2*night);
-        glass.color.setRGB(1-.27*night,1-.18*night,1);
-      });
-    }
+    // 2 Unified 3D Pixel-Voxel Gothic Stained-Glass Windows on the REAL WEST EXTERIOR WALL (x=24, z=700 & z=900)
+    buildCastleWindow(24, 700, Math.PI / 2, "library", 58, 60, 10, true);
+    buildCastleWindow(24, 900, Math.PI / 2, "library", 58, 60, 10, true);
 
-    const station = HUB.props.find(prop=>prop.kind==="book");
-    const seal = new T.Mesh(new T.PlaneGeometry(146,146),new T.MeshBasicMaterial({
-      map:tx("p_runecircle"),color:"#bd9aff",transparent:true,opacity:.62,depthWrite:false,blending:T.AdditiveBlending
+    const station = HUB.props.find(prop => prop.kind === "book");
+    const seal = new T.Mesh(new T.PlaneGeometry(144, 144), new T.MeshBasicMaterial({
+      map: tx("p_runecircle"), color: "#caa8ff", transparent: true, opacity: 0.54, depthWrite: false, blending: T.AdditiveBlending
     }));
-    seal.name = "Library summoning seal"; seal.rotation.x = -Math.PI/2;
-    seal.position.set(station.x,1.7,station.y); seal.userData._dyn = true; g.add(seal);
-    animated.push(t => {seal.rotation.z=t*.09;seal.material.opacity=.60+.12*Math.cos(t*1.15)});
+    seal.name = "Library summoning seal"; seal.rotation.x = -Math.PI / 2;
+    seal.position.set(station.x, 1.7, station.y); seal.userData._dyn = true; g.add(seal);
+    const innerRing = new T.Mesh(new T.RingGeometry(42, 46, 32), new T.MeshBasicMaterial({
+      color: "#ffdc8a", transparent: true, opacity: 0.34, depthWrite: false, blending: T.AdditiveBlending
+    }));
+    innerRing.rotation.x = -Math.PI / 2;
+    innerRing.position.set(station.x, 1.85, station.y);
+    innerRing.userData._dyn = true;
+    g.add(innerRing);
+    animated.push(t => {
+      seal.rotation.z = t * 0.09;
+      seal.material.opacity = 0.48 + 0.12 * Math.cos(t * 1.15);
+      innerRing.material.opacity = 0.28 + 0.1 * Math.sin(t * 1.6);
+    });
 
+    // 2 Open Shelved Grimoires on front-row island shelves (h=64 -> top at 69.05) + 3 Floating Grimoires orbiting the lectern
     for (let i = 0; i < 5; i++) {
       const bk = new T.Group();
-      const cover = ["#7a2636","#2b4f82","#3a6e4a","#6e3d82","#9e6f28"][i];
-      blk(bk,-5,0,10,14,0,2,cover).rotation.z=.25;
-      blk(bk,5,0,10,14,0,2,cover).rotation.z=-.25;
-      const page = blk(bk,-4,0,8,12,1.5,1.2,"#f5ead0");page.rotation.z=.22;
-      blk(bk,4,0,8,12,1.5,1.2,"#f5ead0").rotation.z=-.22;
-      if (i<2) {
-        bk.name = "Shelved grimoire"; bk.rotation.y=(i-1)*.1;
+      const cover = ["#7a2636", "#2b4f82", "#3a6e4a", "#6e3d82", "#9e6f28"][i];
+      blk(bk, -5, 0, 10, 14, 0, 2, cover).rotation.z = 0.25;
+      blk(bk, 5, 0, 10, 14, 0, 2, cover).rotation.z = -0.25;
+      blk(bk, 0, 0, 2.2, 14.4, -0.4, 2.2, "#d4a652"); // golden spine binding
+      const page = blk(bk, -4, 0, 8, 12, 1.5, 1.2, "#f5ead0"); page.rotation.z = 0.22;
+      blk(bk, 4, 0, 8, 12, 1.5, 1.2, "#f5ead0").rotation.z = -0.22;
+      if (i < 2) {
+        bk.name = "Shelved grimoire"; bk.rotation.y = (i - 1) * 0.1;
         const bottom = new T.Box3().setFromObject(bk).min.y;
-        bk.position.set(i?-18:18,87.05-bottom,0);frontShelves[i].add(bk);
+        bk.position.set(i ? -18 : 18, 69.05 - bottom, 0);
+        frontShelves[i].add(bk);
         continue;
       }
-      bk.name="Flying library grimoire";bk.scale.setScalar(1.38);
-      const glow=glowSprite(i===3?"#ffc584":"#b6a1ff",24);glow.material.opacity=.28;bk.add(glow);
-      markDynamic(bk);g.add(bk);
-      animated.push(t=>{
-        const angle=t*.43+(i-2)*Math.PI*2/3;
-        bk.position.set(station.x+(79+5*Math.cos(t*1.15))*Math.cos(angle),47+12*Math.sin(angle*2+t*.6),station.y+62*Math.sin(angle));
-        bk.rotation.set(.18+.14*Math.sin(t+i-2),-angle+.4,.14*Math.cos(t*1.1+i-2));
-        page.rotation.z=.25+.27*Math.max(0,Math.sin(t*2+i-2));
+      bk.name = "Flying library grimoire"; bk.scale.setScalar(1.38);
+      const glow = glowSprite(i === 3 ? "#ffc584" : "#b6a1ff", 24); glow.material.opacity = 0.28; bk.add(glow);
+      markDynamic(bk); g.add(bk);
+      animated.push(t => {
+        const angle = t * 0.43 + (i - 2) * Math.PI * 2 / 3;
+        bk.position.set(station.x + (79 + 5 * Math.cos(t * 1.15)) * Math.cos(angle), 47 + 12 * Math.sin(angle * 2 + t * 0.6), station.y + 62 * Math.sin(angle));
+        bk.rotation.set(0.18 + 0.14 * Math.sin(t + i - 2), -angle + 0.4, 0.14 * Math.cos(t * 1.1 + i - 2));
+        page.rotation.z = 0.25 + 0.27 * Math.max(0, Math.sin(t * 2 + i - 2));
       });
+    }
+    // Dress the 3rd island shelf top with stacked leather tomes & a small warm brass candle
+    if (frontShelves[2]) {
+      blk(frontShelves[2], -18, 0, 14, 11, 69.05, 3, "#5c222e");
+      blk(frontShelves[2], -17, 0, 12, 9, 72.05, 2.5, "#2b4f82");
+      putMesh(frontShelves[2], cyl8, getMat("#c99b49"), 20, 70, 0, 4, 2, 4);
+      putMesh(frontShelves[2], cyl8, getMat("#f5ead0"), 20, 74, 0, 2.2, 7, 2.2);
+      addFlame(frontShelves[2], 20, 79, 0, 0.36, "#ffc255", "#fff7cc", 18);
     }
   }
 
@@ -1134,34 +1296,9 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       addContact(g, cx, cz, 20, 14, 0.5);
     }
 
-    // Northeast Gothic Cyan Stained-Glass Window recessed on the NORTH exterior wall (552, 28) + Soft Cyan Sunbeam + Amethyst + Starlit Quench Basin
+    // Northeast 3D Pixel-Voxel Gothic Window on North Exterior Wall (552, 28) + Amethyst + Starlit Quench Basin
     {
-      const wg = new T.Group();
-      blk(wg, 0, 0, 74, 10, 0, 96, "#3b4252");
-      blk(wg, 0, 1, 66, 8, 4, 88, "#222736");
-      const glassMap = tx(img.forge_glass_new ? "forge_glass_new" : "hall_glass");
-      const pane = new T.Mesh(new T.PlaneGeometry(60, 86), new T.MeshBasicMaterial({ map: glassMap, alphaTest: 0.45 }));
-      pane.position.set(0, 48, 5.5);
-      wg.add(pane);
-      wg.position.set(552, 14, 28);
-      g.add(wg);
-
-      // Soft gradient cyan-moonlight / sunlight shaft streaming naturally from the north exterior window
-      const [cbC, cbCtx] = sheet(64, 128);
-      const cbGr = cbCtx.createLinearGradient(0, 0, 0, 128);
-      cbGr.addColorStop(0, "rgba(130, 240, 255, 0.42)");
-      cbGr.addColorStop(0.55, "rgba(110, 210, 255, 0.16)");
-      cbGr.addColorStop(1, "rgba(110, 210, 255, 0)");
-      cbCtx.fillStyle = cbGr;
-      cbCtx.fillRect(6, 0, 52, 128);
-      const cbTex = new T.CanvasTexture(cbC); cbTex.colorSpace = T.SRGBColorSpace;
-      const beamMat = new T.MeshBasicMaterial({ map: cbTex, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
-      const beam = new T.Mesh(new T.PlaneGeometry(72, 168), beamMat);
-      beam.position.set(546, 46, 102);
-      beam.rotation.x = -0.94;
-      beam.renderOrder = 4;
-      beam.userData._dyn = true;
-      g.add(beam);
+      buildCastleWindow(552, 28, 0, "forge", 58, 66, 12, true);
 
       // Glowing Purple Amethyst Crystal Cluster (476, 124)
       const am = new T.Group();
@@ -1191,24 +1328,10 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       addContact(g, 490, 194, 34, 26, 0.55);
     }
 
-    // 3 Silver-Plumed Royal Knight Armor Stands (2 West Wall + 1 East Wall)
-    function buildKnightArmor(x, z, rotY) {
-      const ag = new T.Group();
-      blk(ag, 0, 0, 24, 24, 0, 6, "#464c5c");
-      for (const s of [-5, 5]) putMesh(ag, cyl8, getMat("#a8b4c2"), s, 17, 0, 3.5, 20, 3.5);
-      blk(ag, 0, 0, 18, 12, 26, 18, "#bcc8d4");
-      blk(ag, 0, 6.2, 10, 2, 30, 10, "#e3b859");
-      blk(ag, 0, -6.5, 16, 3, 12, 30, "#851c33");
-      putMesh(ag, ico1, getMat("#c4cfd9"), 0, 51, 0, 6.5, 7.5, 6.5);
-      blk(ag, 0, 0, 3, 12, 56, 9, "#c92442"); // crimson helmet plume
-      ag.position.set(x, 0, z);
-      ag.rotation.y = rotY;
-      g.add(ag);
-      addContact(g, x, z, 16, 14, 0.5);
-    }
-    buildKnightArmor(54, 224, Math.PI / 2);
-    buildKnightArmor(54, 452, Math.PI / 2);
-    buildKnightArmor(588, 206, -Math.PI / 2);
+    // 3 Handcrafted 3D Pixel-Voxel Royal Knight Armor Guards (2 West Wall + 1 East Wall)
+    buildVoxelKnightGuard(54, 224, Math.PI / 2, true);
+    buildVoxelKnightGuard(54, 452, Math.PI / 2, true);
+    buildVoxelKnightGuard(588, 206, -Math.PI / 2, true);
 
     // Enchanted Runic Greatsword Pedestal (SW corner 112, 355) — replacing ugly brown cube!
     {
@@ -1335,14 +1458,8 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   {
     // Ritual Chamber: Central Gothic Moonlit Window, Torches, Banners, Columns, Chests, Crystals & Purple Rune Dais!
     {
-      // Central Gothic Moonlit Window on North Wall (1570, 28)
-      const mw = new T.Group();
-      blk(mw, 0, 0, 76, 10, 0, 96, "#3b4252");
-      blk(mw, 0, 1, 68, 8, 4, 88, "#1c2233");
-      const mTex = tx(img.moon_window_new ? "moon_window_new" : "hall_glass");
-      const pane = new T.Mesh(new T.PlaneGeometry(62, 86), new T.MeshBasicMaterial({ map: mTex, alphaTest: 0.45 }));
-      pane.position.set(0, 48, 5.5); mw.add(pane);
-      mw.position.set(1570, 14, 28); g.add(mw);
+      // Central 3D Pixel-Voxel Gothic Moonlit Window on North Exterior Wall (1570, 28)
+      buildCastleWindow(1570, 28, 0, "ritual", 62, 68, 12, true);
 
       // 2 Warm Wall Torches flanking the Moonlit Window + West/East Wall Torches
       for (const [txp, tzp, ry] of [[1495, 30, 0], [1645, 30, 0], [1310, 165, Math.PI / 2], [1888, 225, -Math.PI / 2]]) {
@@ -1682,23 +1799,25 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
         }
       });
     } else if (kind === "herb") {
-      // Cozy Timber-Edged Herb Greenhouse Planter with Wooden Trellis & Lush Herbs
-      const hg = new T.Group();
-      blk(hg, 0, 0, 184, 86, 0, 9, "#6a472c");
-      blk(hg, 0, 0, 172, 74, 6, 4, "#4b3423");
-      // Wooden trellis arch at north side of bed
-      for (const sx of [-78, 0, 78]) blk(hg, sx, -38, 6, 6, 8, 52, "#785234");
-      blk(hg, 0, -38, 166, 5, 56, 5, "#785234");
-      blk(hg, 0, -38, 166, 3, 38, 3, "#785234");
-      // Lush green herb clumps inside planter
-      const leafMat = new T.MeshLambertMaterial({ map: TX.foliageHedge });
-      for (let i = 0; i < 18; i++) {
-        const hx = -70 + (i % 6) * 28, hz = -20 + Math.floor(i / 6) * 20;
-        putMesh(hg, ico0, leafMat, hx, 12, hz, 7.5, 6, 7.5, false, true);
-        if (i % 3 === 0) putMesh(hg, ico0, getMat(["#b0f2a0", "#e6c2f0", "#f7e088"][i % 3]), hx, 17, hz, 3, 3, 3, false, false);
+      // Static perimeter farmyard details built once (dynamic 6 unlockable plots are built in Section 10 below!)
+      if (x === 195 && z === 1230) {
+        // Rustic low split-rail wooden fence along north edge of the 6-plot farmyard
+        for (let fx = 136; fx <= 516; fx += 76) blk(g, fx, 1154, 6, 6, 0, 20, "#543620");
+        blk(g, 326, 1154, 384, 3.5, 14, 3.5, "#744e31");
+        blk(g, 326, 1154, 384, 3.5, 6, 3.5, "#634128");
+        // Rustic herb harvest crate & water barrel beside the east entrance of the farm
+        blk(g, 542, 1384, 22, 18, 0, 12, "#7a5233");
+        blk(g, 542, 1384, 18, 14, 11, 3.5, "#4a8a47");
+        putMesh(g, cyl8, getMat("#634128"), 542, 9, 1356, 8, 18, 8);
+        putMesh(g, cyl8, getMat("#4e8fa8"), 542, 17.5, 1356, 6.5, 1.5, 6.5, false, false);
+        // Warm rustic wooden farm lantern post welcoming into Vườn thảo dược
+        blk(g, 542, 1266, 7, 7, 0, 42, "#543620");
+        blk(g, 542, 1266, 12, 12, 42, 3, "#744e31");
+        blk(g, 542, 1266, 9, 9, 45, 10, "#ffd47e", { emissive: "#ffae42", ei: 0.85 });
+        blk(g, 542, 1266, 13, 13, 55, 3.5, "#3d2415");
+        addFlame(g, 542, 50, 1266, 0.48, "#ffbf5e", "#fff4c6", 28);
       }
-      hg.position.set(x, 0, z);
-      g.add(hg);
+      addContact(g, x, z, 56, 45, 0.34);
     } else if (kind === "pet") {
       // Charming Timber-Framed Shingled Pet Pavilion (roof fades smoothly on occlusion!)
       const pg = new T.Group();
@@ -1726,58 +1845,249 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       pg.position.set(x, 0, z);
       g.add(pg);
     } else if (kind === "pond") {
-      // Natural Stone-Rimmed Koi Pond — organic oval water surface (ZERO square corners!)
+      // Handcrafted 3D Pixel-Voxel Royal Koi Pond: recessed shoreline, emerald-jade water, cascade rockery,
+      // reeds & irises, warm lantern fishing pier with bamboo rod, 3D voxel Koi fish & lotus pads!
       const pg = new T.Group();
-      const waterMat = new T.MeshLambertMaterial({ map: TX.water, emissive: "#164454", emissiveIntensity: 0.25 });
-      const pool = new T.Mesh(new T.CircleGeometry(1, 32), waterMat);
-      pool.rotation.x = -Math.PI / 2; pool.scale.set(122, 62, 1); pool.position.set(0, 2.2, 0); pool.receiveShadow = true; pg.add(pool);
-      // Natural stone boulders ringing the pond perimeter
-      for (let i = 0; i < 28; i++) {
-        const a = i * Math.PI / 14;
-        paintedProp(pg, "boulder", Math.cos(a) * 124, Math.sin(a) * 63, 18 + (i % 4) * 3);
+      // Recessed wet-earth & mossy pebble outer shoreline apron
+      const bank = new T.Mesh(new T.CircleGeometry(1, 32), getMat("#3e4d3a"));
+      bank.rotation.x = -Math.PI / 2; bank.scale.set(134, 72, 1); bank.position.set(0, 0.7, 0); bank.receiveShadow = true; pg.add(bank);
+      // Shallow turquoise-jade water rim + deep emerald-teal center
+      const shallowMat = new T.MeshLambertMaterial({ map: TX.water, color: "#4fb9b8", emissive: "#104c52", emissiveIntensity: 0.36 });
+      const pool = new T.Mesh(new T.CircleGeometry(1, 32), shallowMat);
+      pool.rotation.x = -Math.PI / 2; pool.scale.set(122, 62, 1); pool.position.set(0, 1.8, 0); pool.receiveShadow = true; pg.add(pool);
+      const deepCenter = new T.Mesh(new T.CircleGeometry(1, 24), new T.MeshBasicMaterial({ color: "#0e4954", transparent: true, opacity: 0.55, depthWrite: false }));
+      deepCenter.rotation.x = -Math.PI / 2; deepCenter.scale.set(88, 42, 1); deepCenter.position.set(4, 2.1, 0); pg.add(deepCenter);
+
+      // Organic multi-tiered 3D voxel river boulders ringing the pond (strictly unique heights -> zero z-fighting!)
+      const rockCols = ["#636b73", "#788087", "#525a63", "#858a8e"];
+      for (let i = 0; i < 36; i++) {
+        const a = i * Math.PI * 2 / 36;
+        const bx = Math.cos(a) * 123, bz = Math.sin(a) * 63;
+        if (bx < -98 && Math.abs(bz) < 28) continue; // clear space for wooden fishing pier
+        const rw = 15 + ((i * 5) % 4) * 3.5, rd = 13 + ((i * 3) % 3) * 3.5;
+        const rh = 6.5 + ((i * 7) % 6) * 1.65 + (i % 2) * 0.4;
+        blk(pg, bx, bz, rw, rd, 0, rh, rockCols[i % rockCols.length]);
+        if (i % 3 === 0) blk(pg, bx + 1, bz - 1, rw * 0.62, rd * 0.62, rh, 2.8 + (i % 2) * 0.6, "#467540");
+        if (i % 5 === 1) blk(pg, bx * 1.06, bz * 1.06, rw * 0.55, rd * 0.55, 0, rh * 0.52, "#4a5159");
       }
-      // Small wooden fishing pier on west bank
-      blk(pg, -118, 0, 32, 46, 2, 4, "#744e31");
-      for (const pz of [-18, 18]) blk(pg, -104, pz, 6, 6, 0, 12, "#543620");
-      // Floating lily pads & pink lotus flowers
-      for (const [lx, lz, hasFlower] of [[-46, -24, true], [-32, -16, false], [58, 22, true], [74, 14, false], [26, -30, false]]) {
-        putMesh(pg, cyl12, getMat("#3e7c3e"), lx, 2.8, lz, 10, 1, 10, false, true);
-        if (hasFlower) putMesh(pg, ico0, getMat("#f6b4c8"), lx, 5, lz, 4, 3.5, 4, false, false);
+
+      // Miniature 3D Voxel Cascade Waterfall Rockery on NE bank (+86, -46)
+      {
+        const wf = new T.Group();
+        blk(wf, 0, 0, 44, 30, 0, 16, "#5c646d");
+        blk(wf, -4, -3, 34, 22, 16, 12, "#6d757e");
+        blk(wf, -10, -5, 20, 14, 28, 9, "#7d858e");
+        blk(wf, -10, -5, 16, 10, 37, 3, "#487842"); // mossy top cap
+        blk(wf, 14, 4, 16, 14, 16, 8, "#525a63");
+        // Sparkling cascading water chute + animated foam pool at base
+        const chute = blk(wf, 2, 12, 12, 5, 4, 24, "#7be8f5", { emissive: "#38c6e0", ei: 0.72, noShadow: true });
+        chute.rotation.x = 0.28;
+        const foam = blk(wf, 2, 20, 18, 12, 2.2, 2.2, "#e0fbff", { basic: true, op: 0.78 });
+        foam.userData._dyn = true;
+        wf.position.set(86, 0, -46);
+        wf.rotation.y = -0.35;
+        pg.add(wf);
+        animated.push(t => {
+          const s = 0.88 + 0.18 * Math.sin(t * 7.5);
+          foam.scale.set(18 * s, 2.2, 12 * s);
+        });
       }
-      // Animated swimming orange-and-white koi fish!
+
+      // 3D Voxel Cattails / Reeds & Purple Water Irises clustered along NW & SE banks
+      for (const [rx, rz, hasIris] of [[-78, -50, true], [-64, -56, false], [88, 46, true], [74, 54, false], [-76, 52, true], [116, 14, false]]) {
+        for (let k = 0; k < 3; k++) {
+          const ox = (k - 1) * 5.5, oz = (k % 2) * 4 - 2;
+          const sh = 17 + k * 4.5;
+          blk(pg, rx + ox, rz + oz, 2.2, 2.2, 1, sh, k % 2 ? "#356e39" : "#4b8c47");
+          if (k === 1) blk(pg, rx + ox, rz + oz, 3.6, 3.6, 1 + sh - 5, 6.5, "#6b3d22"); // cattail head
+        }
+        if (hasIris) {
+          blk(pg, rx + 7, rz + 3, 2, 2, 1, 13, "#3c7a3e");
+          blk(pg, rx + 7, rz + 3, 4.8, 4.8, 14, 4.5, "#b388ff");
+        }
+      }
+
+      // Detailed 3D Voxel Wooden Fishing Pier on West Bank with Lantern, Bait Bucket & Bamboo Rod!
+      blk(pg, -118, 0, 42, 50, 3.2, 3.6, "#69452a");
+      for (let i = 0; i < 6; i++) {
+        const pz = -20 + i * 8;
+        blk(pg, -118, pz, 40, 6.2, 6.8 + (i % 2) * 0.25, 1.5, i % 2 ? "#875c3a" : "#7a5233");
+      }
+      for (const pz of [-22, 22]) {
+        blk(pg, -99, pz, 6, 6, 0, 20, "#4a2e1a");
+        blk(pg, -135, pz, 6, 6, 0, 15, "#4a2e1a");
+        blk(pg, -117, pz, 34, 3, 12.5, 2.5, "#634026"); // low timber side rail
+      }
+      // Warm brass pier lantern on north post
+      blk(pg, -99, -22, 9, 9, 20, 10, "#ffd47a", { emissive: "#ffae42", ei: 0.85 });
+      blk(pg, -99, -22, 12, 12, 30, 3, "#3b302a");
+      addFlame(pg, -99, 25, -22, 0.45, "#ffba55", "#fff3b8", 24);
+      // Wooden bait bucket & leaning bamboo fishing rod on south corner of pier
+      putMesh(pg, cyl8, getMat("#6e492c"), -107, 11.5, 16, 4.8, 7, 4.8);
+      putMesh(pg, cyl8, getMat("#52b6cf"), -107, 14.8, 16, 3.8, 1, 3.8, false, false);
+      const rod = blk(pg, -104, 10, 2, 2, 8, 38, "#c9a65b");
+      rod.rotation.set(0.18, 0, -0.58);
+
+      // Floating 3D Voxel Lily Pads (notched leaf shape) & Sculpted Pink/Cream Lotus Blossoms
+      const pads = [[-46, -24, true], [-30, -14, false], [54, 24, true], [72, 16, false], [22, -30, false], [-22, 28, true], [38, -18, true]];
+      pads.forEach(([lx, lz, hasFlower], i) => {
+        const py = 2.4 + (i % 3) * 0.25;
+        blk(pg, lx, lz, 14, 12, py, 1.3, "#2f7336");
+        blk(pg, lx + 1.5, lz - 1, 9.5, 8, py + 1.3, 0.9, "#489649");
+        if (hasFlower) {
+          blk(pg, lx, lz, 7, 7, py + 2.2, 2.6, i % 2 ? "#f79ec2" : "#ffdae8");
+          blk(pg, lx, lz, 3.6, 3.6, py + 4.8, 2.2, "#ffe87a");
+        }
+      });
+
+      // Multi-segment 3D Voxel Koi Fish (calico orange/white, gold, crimson) with wagging tails!
       const koiList = [];
+      const koiPal = [["#f25c24", "#fff5e6", "#ff8c42"], ["#ffd24c", "#fff6cc", "#f2a624"], ["#fff5e6", "#d92b3a", "#f5a4a4"], ["#f58220", "#2a2420", "#ffb25c"]];
       for (let i = 0; i < 4; i++) {
         const koi = new T.Group();
-        putMesh(koi, ico1, getMat(i % 2 ? "#f26a2e" : "#f5ebe0"), 0, 0, 0, 6.5, 2.2, 2.6, false, false);
-        putMesh(koi, octGeo, getMat("#ff984a"), -6, 0, 0, 3.5, 2, 2.2, false, false);
+        const [c1, c2, c3] = koiPal[i];
+        blk(koi, 2, 0, 7, 3.4, 0, 2.4, c1);        // head & front body
+        blk(koi, -2.5, 0, 5, 2.8, 0.2, 2.0, c2);   // calico saddle
+        blk(koi, 1, -2.2, 2.6, 2.2, 0.4, 0.8, c3); // left fin
+        blk(koi, 1, 2.2, 2.6, 2.2, 0.4, 0.8, c3);  // right fin
+        const tail = new T.Group();
+        tail.position.set(-5.2, 1.0, 0);
+        blk(tail, -2.4, 0, 4.8, 1.8, -0.6, 1.6, c3);
+        koi.add(tail);
         markDynamic(koi);
         pg.add(koi);
-        koiList.push({ m: koi, rx: 52 + i * 12, rz: 24 + (i % 2) * 12, spd: 0.35 + i * 0.1, ph: i * 1.7 });
+        koiList.push({ m: koi, tail, rx: 46 + i * 11, rz: 20 + (i % 2) * 11, spd: 0.34 + i * 0.09, ph: i * 1.65 });
       }
-      // Subtle expanding water ripples
-      const rip = new T.Mesh(new T.RingGeometry(0.88, 1, 32), new T.MeshBasicMaterial({ color: "#b6f0f5", transparent: true, opacity: 0.45, depthWrite: false }));
-      rip.rotation.x = -Math.PI / 2; rip.position.y = 3; pg.add(rip);
+
+      // Subtle expanding water ripples (strictly inside pond)
+      const rip = new T.Mesh(new T.RingGeometry(0.88, 1, 32), new T.MeshBasicMaterial({ color: "#b6f0f5", transparent: true, opacity: 0.42, depthWrite: false }));
+      rip.rotation.x = -Math.PI / 2; rip.position.y = 2.6; pg.add(rip);
       pg.position.set(x, 0, z);
       g.add(pg);
       animated.push(t => {
-        TX.water.offset.set(t * 0.03, Math.sin(t * 0.3) * 0.04);
+        TX.water.offset.set(t * 0.025, Math.sin(t * 0.3) * 0.035);
         const k = (t * 0.45) % 1;
-        rip.scale.setScalar(14 + k * 42); rip.material.opacity = (1 - k) * 0.42;
+        rip.scale.setScalar(12 + k * 34); rip.material.opacity = (1 - k) * 0.36;
         for (const f of koiList) {
           const a = t * f.spd + f.ph;
-          f.m.position.set(Math.cos(a) * f.rx, 1.8, Math.sin(a) * f.rz);
+          f.m.position.set(Math.cos(a) * f.rx, 1.9, Math.sin(a) * f.rz);
           f.m.rotation.y = -a - Math.PI / 2;
+          f.tail.rotation.y = Math.sin(t * 9 + f.ph) * 0.45;
         }
       });
     } else if (kind === "bench") {
-      // Carved Garden Stone & Timber Bench
+      // Handcrafted 3D Voxel Royal Timber & Wrought-Iron Garden Bench (slatted seat, armrests & stone plinths)
       const bg = new T.Group();
-      for (const sx of [-26, 26]) blk(bg, sx, 0, 10, 20, 0, 14, "#9c988e");
-      blk(bg, 0, 0, 72, 22, 13, 4, "#805737");
-      blk(bg, 0, -9, 72, 4, 17, 14, "#6e492d");
+      for (const sx of [-28, 28]) {
+        blk(bg, sx, 0, 10, 22, 0, 12, "#8a857a");
+        blk(bg, sx, 0, 5, 22, 12, 9, "#2d333d"); // wrought-iron armrest frame
+      }
+      // Slatted warm oak seat planks
+      for (const sz of [-6, 0, 6]) blk(bg, 0, sz, 72, 4.5, 12, 3, "#8a5d38");
+      // Slatted oak backrest
+      blk(bg, 0, -9, 72, 3.5, 18, 4.5, "#744c2d");
+      blk(bg, 0, -9, 72, 3.5, 24, 4.5, "#8a5d38");
       bg.position.set(x, 0, z);
       g.add(bg);
       addContact(g, x, z, 40, 16, 0.48);
+
+      // Hero-Specific Gathering Aura & Particles when sitting on the bench (10 unique hero themes)
+      const benchAura = glowSprite("#ffe48c", 0, 120);
+      benchAura.position.set(x, 26, z + 2);
+      g.add(benchAura);
+      const benchFlies = [];
+      for (let fi = 0; fi < 18; fi++) {
+        const sp = glowSprite("#ffffff", 0, 12 + (fi % 4) * 3.5);
+        sp.position.set(x, 22, z);
+        g.add(sp);
+        benchFlies.push({
+          sp,
+          baseS: 12 + (fi % 4) * 3.5,
+          r: 22 + (fi % 6) * 8.5,
+          h: 14 + (fi % 5) * 9.5,
+          spd: (fi % 2 ? 1 : -1) * (0.65 + (fi % 5) * 0.16),
+          ph: fi * 1.13,
+          idx: fi,
+          wake: (fi / 18) * 0.72
+        });
+      }
+      let benchGather = 0, lastBenchT = 0, lastBenchHero = "";
+      animated.push((t) => {
+        const dtB = lastBenchT ? Math.min(0.1, Math.max(0, t - lastBenchT)) : 0.016;
+        lastBenchT = t;
+        const b = hubState.bench;
+        const sitting = !!(b && b.sitting);
+        const hId = b?.hero || "den";
+        const th = (typeof BENCH_THEMES !== "undefined" && BENCH_THEMES[hId]) || { aura: "#ffe48c", cols: ["#fff08c", "#ffbe55", "#8cf7e8"], mode: "orbit" };
+        if (hId !== lastBenchHero) {
+          lastBenchHero = hId;
+          benchAura.material.color.set(th.aura);
+          for (const f of benchFlies) f.sp.material.color.set(th.cols[f.idx % th.cols.length]);
+        }
+        benchGather += ((sitting ? 1 : 0) - benchGather) * Math.min(1, dtB * (sitting ? 0.55 : 2.2));
+        const giftAge = b ? (t - (b.lastGiftAt ?? -99)) : 99;
+        const giftPulse = giftAge >= 0 && giftAge < 1.4 ? Math.sin((1 - giftAge / 1.4) * Math.PI) : 0;
+        benchAura.material.opacity = benchGather * (0.24 + 0.08 * Math.sin(t * 2.2) + giftPulse * 0.36);
+        const auraS = 110 + benchGather * 36 + giftPulse * 55;
+        benchAura.scale.set(auraS, auraS, 1);
+        const m = th.mode;
+        for (const f of benchFlies) {
+          const vis = Math.max(0, Math.min(1, (benchGather - f.wake) / 0.28));
+          if (vis <= 0.01) { f.sp.visible = false; continue; }
+          f.sp.visible = true;
+          let px, py, pz, opMod = 0.65 + 0.35 * Math.sin(t * 5.2 + f.ph);
+          if (m === "snow") {
+            const fall = 1 - ((t * 0.28 + f.ph * 0.17) % 1);
+            const drift = Math.sin(t * 1.6 + f.ph) * 14;
+            px = x + Math.cos(f.ph * 2.1) * f.r + drift;
+            py = 8 + fall * 58 + giftPulse * 14;
+            pz = z + Math.sin(f.ph * 2.1) * f.r * 0.65;
+          } else if (m === "rise" || m === "bubble") {
+            const lift = (t * (m === "rise" ? 0.55 : 0.38) + f.ph * 0.19) % 1;
+            const wob = Math.sin(t * (m === "rise" ? 4.5 : 2.8) + f.ph) * (m === "rise" ? 9 : 6);
+            px = x + Math.cos(f.ph * 1.9) * (f.r * 0.85) + wob;
+            py = 10 + lift * 56 + giftPulse * 16;
+            pz = z + Math.sin(f.ph * 1.9) * (f.r * 0.55);
+            opMod = Math.sin(lift * Math.PI) * 0.95;
+          } else if (m === "swirl" || m === "swoop") {
+            const a = t * (m === "swirl" ? 2.4 : 1.9) * Math.sign(f.spd) + f.ph;
+            const rad = (f.r * (m === "swoop" ? 1.15 : 0.95)) * (1.35 - 0.35 * vis) + giftPulse * 16;
+            px = x + Math.cos(a) * rad;
+            py = f.h + Math.sin(a * 2 + f.ph) * 10 + giftPulse * 16;
+            pz = z + Math.sin(a) * rad * 0.65;
+          } else if (m === "sparks") {
+            const a = t * 1.45 * Math.sign(f.spd) + f.ph;
+            const snap = Math.round(a * 4) / 4;
+            const rad = f.r * (1.3 - 0.3 * vis) + (Math.sin(t * 9 + f.ph) > 0.6 ? 8 : 0) + giftPulse * 14;
+            px = x + Math.cos(snap) * rad;
+            py = f.h + Math.sin(t * 6 + f.ph) * 5 + giftPulse * 14;
+            pz = z + Math.sin(snap) * rad * 0.65;
+            opMod = 0.55 + 0.45 * Math.abs(Math.sin(t * 11 + f.ph));
+          } else if (m === "moon") {
+            const a = t * 0.72 + f.ph;
+            const rad = (34 + (f.idx % 3) * 12) + giftPulse * 14;
+            px = x + Math.cos(a) * rad;
+            py = 22 + Math.sin(a) * 14 + Math.sin(t * 2 + f.ph) * 5 + giftPulse * 16;
+            pz = z + Math.sin(a) * rad * 0.62;
+          } else if (m === "wisp") {
+            const a = t * 0.52 * Math.sign(f.spd) + f.ph;
+            const rad = f.r * 1.05 + Math.sin(t * 0.9 + f.ph) * 10 + giftPulse * 14;
+            px = x + Math.cos(a) * rad;
+            py = 18 + Math.sin(t * 1.5 + f.ph) * 14 + giftPulse * 16;
+            pz = z + Math.sin(a) * rad * 0.7;
+          } else {
+            const a = t * f.spd + f.ph;
+            const rad = f.r * (1.55 - 0.55 * vis) + Math.sin(t * 1.4 + f.ph) * 6 + giftPulse * 14;
+            px = x + Math.cos(a) * rad;
+            py = f.h + Math.sin(t * 2.3 + f.ph) * 7 + giftPulse * 18;
+            pz = z + Math.sin(a) * rad * 0.68;
+          }
+          f.sp.position.set(px, py, pz);
+          const sc = f.baseS * (0.65 + 0.35 * vis + giftPulse * 0.55);
+          f.sp.scale.set(sc, sc, 1);
+          f.sp.material.opacity = vis * opMod;
+        }
+      });
     } else if (kind === "dummy") {
       // Handcrafted Training Straw Dummy on Timber Post
       const dg = new T.Group();
@@ -1793,71 +2103,289 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   // ============================================================================
-  // 9. ROYAL GARDEN: MULTI-TIER STONE FOUNTAIN & REDESIGNED 3D SAKURA / OAK TREES (PHASE 4)
+  // 9. ROYAL GARDEN: MYTHIC ANCIENT-TREE-ENCIRCLED GRAND FOUNTAIN SANCTUARY, 3D VOXEL TREES, FLOWERBEDS & LANTERNS
   // ============================================================================
   {
-    // Handcrafted Multi-Tiered Royal Stone Fountain at (960, 1620) — matches HUB.solids fountain [882,1542,156,156]
-    const fg = new T.Group();
-    // Hollow carved limestone basin wall + molded outer lip (water cleanly visible inside!)
-    const rimWall = new T.Mesh(new T.CylinderGeometry(84, 86, 13, 24, 1, true), getMat("#9e9a90"));
-    rimWall.position.y = 6.5; rimWall.castShadow = rimWall.receiveShadow = true; fg.add(rimWall);
-    const rimLip = new T.Mesh(new T.TorusGeometry(81, 6.2, 8, 28), getMat("#cbc5b8"));
-    rimLip.rotation.x = Math.PI / 2; rimLip.position.y = 12.5; rimLip.castShadow = rimLip.receiveShadow = true; fg.add(rimLip);
-    // Shimmering basin water surface (cleanly above basin floor, inside hollow rim!)
-    const basinWater = new T.Mesh(
-      new T.CircleGeometry(78, 32),
-      new T.MeshLambertMaterial({ map: TX.water, emissive: "#237892", emissiveIntensity: 0.34 })
+    // MYTHIC LIVING-CATHEDRAL FOUNTAIN at (960, 1620) — matches HUB.solids [882,1542,156,156]
+    // Open-center grand crystal-and-gold spring fountain (100% visible from top-down camera!)
+    // ENCIRCLED by 4 colossal ancient gnarled trees at the 4 diagonal corners whose sweeping
+    // luminous boughs & golden fairy lanterns arch around the glowing central sun-crystal!
+    const mg = new T.Group();
+
+    // 1) Grand Octagonal Carved Marble & Antique-Gold Fountain Basin (r=84)
+    const rimWall = new T.Mesh(new T.CylinderGeometry(84, 88, 13, 8, 1, true), getMat("#58626e"));
+    rimWall.position.y = 6.5; rimWall.castShadow = rimWall.receiveShadow = true; mg.add(rimWall);
+    const rimLip = new T.Mesh(new T.TorusGeometry(82, 5.4, 6, 8), getMat("#c4c9c7"));
+    rimLip.rotation.x = Math.PI / 2; rimLip.position.y = 13.2; rimLip.castShadow = rimLip.receiveShadow = true; mg.add(rimLip);
+    const goldRim = new T.Mesh(new T.TorusGeometry(82, 1.8, 6, 8), getMat("#e0b858"));
+    goldRim.rotation.x = Math.PI / 2; goldRim.position.y = 17.8; mg.add(goldRim);
+
+    // Radiant turquoise-emerald spring water + rotating golden sacred rune circle shining through the water!
+    const springWater = new T.Mesh(
+      new T.CircleGeometry(78, 24),
+      new T.MeshLambertMaterial({ map: TX.water, color: "#4ed2de", emissive: "#12687a", emissiveIntensity: 0.48 })
     );
-    basinWater.rotation.x = -Math.PI / 2; basinWater.position.y = 11.2; basinWater.receiveShadow = true; fg.add(basinWater);
-    // Tier 1 sculpted pedestal & mid bowl (hollow rim + turquoise water!)
-    putMesh(fg, cyl12, getMat("#b5b0a4"), 0, 25, 0, 17, 28, 17);
-    const midBowl = new T.Mesh(new T.CylinderGeometry(38, 24, 8, 20), getMat("#c9c3b6"));
-    midBowl.position.y = 40; midBowl.castShadow = midBowl.receiveShadow = true; fg.add(midBowl);
-    const midLip = new T.Mesh(new T.TorusGeometry(37, 3.2, 6, 22), getMat("#dcd6c8"));
-    midLip.rotation.x = Math.PI / 2; midLip.position.y = 44.5; fg.add(midLip);
-    const midWater = new T.Mesh(new T.CircleGeometry(35, 24), new T.MeshBasicMaterial({ color: "#6ad8ea" }));
-    midWater.rotation.x = -Math.PI / 2; midWater.position.y = 45.2; fg.add(midWater);
-    // Tier 2 upper spire & finial bowl
-    putMesh(fg, cyl12, getMat("#beb8ab"), 0, 56, 0, 10, 22, 10);
-    const topLip = new T.Mesh(new T.TorusGeometry(17, 2.5, 6, 18), getMat("#dcd6c8"));
-    topLip.rotation.x = Math.PI / 2; topLip.position.y = 67; fg.add(topLip);
-    const topWater = new T.Mesh(new T.CircleGeometry(15.5, 18), new T.MeshBasicMaterial({ color: "#8ae8f6" }));
-    topWater.rotation.x = -Math.PI / 2; topWater.position.y = 67.5; fg.add(topWater);
-    putMesh(fg, ico1, getMat("#d4ae55"), 0, 76, 0, 6.5, 8.5, 6.5); // golden crown finial
-    // Animated cascading water streams + double expanding ripples + subtle sparkle mist
+    springWater.rotation.x = -Math.PI / 2; springWater.position.y = 11.2; springWater.receiveShadow = true; mg.add(springWater);
+    let waterRune = null;
+    if (img.p_runecircle) {
+      waterRune = new T.Mesh(
+        new T.PlaneGeometry(132, 132),
+        new T.MeshBasicMaterial({ map: tx("p_runecircle"), color: "#ffe48a", transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending })
+      );
+      waterRune.rotation.x = -Math.PI / 2; waterRune.position.y = 11.5; waterRune.userData._dyn = true; mg.add(waterRune);
+    }
+
+    // 2) Open-Center Grand 2-Tier Crystal Spire & Levitating Firefly Sun-Crystal (100% unobstructed from above!)
+    const ped1 = new T.Mesh(new T.CylinderGeometry(28, 34, 14, 8), getMat("#4e5866"));
+    ped1.position.y = 14; ped1.castShadow = ped1.receiveShadow = true; mg.add(ped1);
+    const ped1Gold = new T.Mesh(new T.TorusGeometry(28, 2.4, 6, 8), getMat("#e0b858"));
+    ped1Gold.rotation.x = Math.PI / 2; ped1Gold.position.y = 21.5; mg.add(ped1Gold);
+    const ped2 = new T.Mesh(new T.CylinderGeometry(16, 22, 12, 8), getMat("#6a7585"));
+    ped2.position.y = 27; ped2.castShadow = true; mg.add(ped2);
+    const ped2Gold = new T.Mesh(new T.TorusGeometry(16, 2, 6, 8), getMat("#f0cb6e"));
+    ped2Gold.rotation.x = Math.PI / 2; ped2Gold.position.y = 33.5; mg.add(ped2Gold);
+
+    // Levitating Colossal Golden Firefly Sun-Crystal + Triple Orbiting Astrolabe Rings + Skyward Sacred Light Pillar!
+    const centerCrystal = putMesh(mg, octGeo, getMat("#fff6bd", { emissive: "#ffc43d", ei: 1.0 }), 0, 58, 0, 13, 22, 13, false, false);
+    centerCrystal.userData._dyn = true;
+    const astro1 = new T.Mesh(new T.TorusGeometry(27, 2.2, 6, 24), getMat("#f5d478", { emissive: "#d9a028", ei: 0.65 }));
+    astro1.rotation.x = Math.PI / 2; astro1.position.y = 58; astro1.userData._dyn = true; mg.add(astro1);
+    const astro2 = new T.Mesh(new T.TorusGeometry(20, 1.6, 6, 20), getMat("#8cf5ff", { emissive: "#28c8e8", ei: 0.72 }));
+    astro2.rotation.x = 0.72; astro2.position.y = 58; astro2.userData._dyn = true; mg.add(astro2);
+    const astro3 = new T.Mesh(new T.TorusGeometry(33, 1.4, 6, 24), getMat("#ffe89c", { emissive: "#e8aa30", ei: 0.55 }));
+    astro3.rotation.x = -0.55; astro3.position.y = 58; astro3.userData._dyn = true; mg.add(astro3);
+    // Radiant Skyward Sacred Light Pillar ascending from the crystal into the heavens!
+    const beamMat = new T.MeshBasicMaterial({ color: "#ffe99e", transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const skyBeam = new T.Mesh(new T.CylinderGeometry(16, 6, 170, 16, 1, true), beamMat);
+    skyBeam.position.y = 128; skyBeam.renderOrder = 4; skyBeam.userData._dyn = true; mg.add(skyBeam);
+    const innerBeamMat = new T.MeshBasicMaterial({ color: "#9cf6ff", transparent: true, opacity: 0.18, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const innerBeam = new T.Mesh(new T.CylinderGeometry(6, 3, 165, 12, 1, true), innerBeamMat);
+    innerBeam.position.y = 126; innerBeam.renderOrder = 4; innerBeam.userData._dyn = true; mg.add(innerBeam);
+    const centerHalo = glowSprite("#ffe082", 118);
+    centerHalo.position.set(0, 60, 0); centerHalo.material.opacity = 0.62; mg.add(centerHalo);
+
+    // 8 Sparkling Arcing Water Jets spraying from the central spire out into the spring pool!
     const jets = [];
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3;
-      const jet = putMesh(fg, cyl8, getMat("#aeeeff", { basic: true, op: 0.72 }), Math.cos(a) * 22, 54, Math.sin(a) * 22, 1.8, 24, 1.8, false, false);
-      jet.rotation.z = -Math.cos(a) * 0.42; jet.rotation.x = Math.sin(a) * 0.42;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      const jet = putMesh(mg, cyl8, getMat("#c2f8ff", { basic: true, op: 0.82 }), cx * 36, 22, cz * 36, 2.5, 28, 2.5, false, false);
+      jet.rotation.z = -cx * 0.68; jet.rotation.x = cz * 0.68;
       jet.userData._dyn = true;
       jets.push(jet);
-      const lowerJet = putMesh(fg, cyl8, getMat("#9ae6f8", { basic: true, op: 0.62 }), Math.cos(a + 0.5) * 42, 27, Math.sin(a + 0.5) * 42, 2.0, 32, 2.0, false, false);
-      lowerJet.rotation.z = -Math.cos(a + 0.5) * 0.25; lowerJet.rotation.x = Math.sin(a + 0.5) * 0.25;
-      lowerJet.userData._dyn = true;
-      jets.push(lowerJet);
     }
-    const fRip1 = new T.Mesh(new T.RingGeometry(0.9, 1, 36), new T.MeshBasicMaterial({ color: "#d6f8ff", transparent: true, opacity: 0.55, depthWrite: false }));
-    const fRip2 = new T.Mesh(new T.RingGeometry(0.9, 1, 36), new T.MeshBasicMaterial({ color: "#d6f8ff", transparent: true, opacity: 0.55, depthWrite: false }));
-    fRip1.rotation.x = fRip2.rotation.x = -Math.PI / 2; fRip1.position.y = fRip2.position.y = 12.0;
-    fg.add(fRip1, fRip2);
-    fg.position.set(960, 0, 1620);
-    g.add(fg);
+    // 4 Cardinal Ceremonial Stone & Gold Fire Braziers on N/S/E/W rims (keeping sightlines wide open!)
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const bx = Math.cos(a) * 82, bz = Math.sin(a) * 82;
+      blk(mg, bx, bz, 15, 15, 0, 19, "#66707a");
+      blk(mg, bx, bz, 17, 17, 19, 3, "#d9ad52");
+      blk(mg, bx, bz, 12, 12, 22, 5, "#2b2420");
+      blk(mg, bx, bz, 9, 9, 26, 2.5, "#ff8828", { emissive: "#ff5500", ei: 0.92 });
+      addFlame(mg, bx, 31, bz, 0.95, "#ffbe55", "#fff5c8", 40);
+    }
+    // Gentle expanding ripples strictly inside the spring pool
+    const fRip1 = new T.Mesh(new T.RingGeometry(0.9, 1, 28), new T.MeshBasicMaterial({ color: "#d6faff", transparent: true, opacity: 0.48, depthWrite: false }));
+    const fRip2 = new T.Mesh(new T.RingGeometry(0.9, 1, 28), new T.MeshBasicMaterial({ color: "#d6faff", transparent: true, opacity: 0.48, depthWrite: false }));
+    fRip1.rotation.x = fRip2.rotation.x = -Math.PI / 2; fRip1.position.y = fRip2.position.y = 11.7;
+    mg.add(fRip1, fRip2);
+
+    // 3) 4 COLOSSAL ANCIENT GUARDIAN TREES ENCIRCLING THE FOUNTAIN AT THE 4 DIAGONAL CORNERS (NE, NW, SE, SW)!
+    // Sweeping gnarled roots hug the stone basin; massive trunks rise outside the pool;
+    // arching ancient boughs & luminous emerald-gold-sakura canopies form a living cathedral ring!
+    const canopyG = new T.Group();
+    const barkD = "#331e14", barkM = "#4c2e1d", barkH = "#66402a";
+    const leafPal = ["#183b26", "#295e37", "#428547", "#6fb85c"];
+    for (let c = 0; c < 4; c++) {
+      const a = c * Math.PI / 2 + Math.PI / 4;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const tx = dx * 76, tz = dz * 76; // rooted firmly on the 4 diagonal corners of the fountain rim!
+
+      // Gnarled ancient roots gripping the stone basin rim & plunging into the water
+      blk(mg, tx, tz, 22, 22, 0, 22, barkD);
+      blk(mg, tx - dx * 12, tz - dz * 12, 13, 13, 8 + c * 0.4, 15, barkM);
+      blk(mg, tx + dx * 10, tz + dz * 10, 12, 12, 0, 11 + c * 0.3, barkD);
+      // Side root tendrils hugging the octagonal rim
+      const px = -dz, pz = dx;
+      for (const s of [-1, 1]) {
+        blk(mg, tx + px * s * 15, tz + pz * s * 15, 10, 10, 4 + c * 0.3, 12, barkM);
+      }
+      // Massive leaning ancient trunk rising majestically & curving slightly inward over the spring!
+      blk(mg, tx, tz, 19, 19, 20, 26, barkM);
+      blk(mg, tx - dx * 5, tz - dz * 5, 16, 16, 44, 26, barkM);
+      blk(mg, tx - dx * 12, tz - dz * 12, 13, 13, 68, 22, barkH);
+      // Glowing golden rune sap crystals embedded in each ancient trunk facing the fountain!
+      blk(mg, tx - dx * 10, tz - dz * 10, 3.5, 3.5, 36 + c * 2, 10, "#ffe082", { emissive: "#ffae30", ei: 0.9 });
+
+      // Grand arching bough reaching gracefully inward toward the central crystal (forming a living dome frame!)
+      blk(canopyG, tx - dx * 24, tz - dz * 24, 11, 11, 86 + c * 1.4, 10, barkH);
+      blk(canopyG, tx - dx * 36, tz - dz * 36, 8.5, 8.5, 94 + c * 1.4, 8, barkH);
+
+      // Lush sweeping 3D pixel-voxel ancient canopy with woven side-boughs framing the open cathedral center!
+      const cx0 = tx - dx * 10, cz0 = tz - dz * 10;
+      blk(canopyG, cx0, cz0, 52, 46, 84 + c * 2.1, 22, leafPal[0]);
+      blk(canopyG, cx0 + dx * 14, cz0 + dz * 14, 40, 38, 92 + c * 2.2, 20, leafPal[1]);
+      blk(canopyG, cx0 - dx * 14, cz0 - dz * 14, 38, 36, 98 + c * 2.3, 19, leafPal[1]);
+      blk(canopyG, cx0 + px * 22, cz0 + pz * 22, 34, 32, 95 + c * 2.1, 18, leafPal[1]);
+      blk(canopyG, cx0 - px * 22, cz0 - pz * 22, 34, 32, 101 + c * 2.2, 18, leafPal[2]);
+      blk(canopyG, cx0 - dx * 4, cz0 - dz * 4, 36, 34, 114 + c * 2.3, 16, leafPal[2]);
+      blk(canopyG, cx0 - dx * 6, cz0 - dz * 6, 20, 18, 129 + c * 2.1, 10, leafPal[3]);
+      // Radiant golden, sakura & aquamarine sacred blossoms crowning each ancient tree!
+      blk(canopyG, cx0 - dx * 18, cz0 - dz * 18, 12, 12, 117 + c * 2.4, 7.5, "#ffe68c", { emissive: "#e8b438", ei: 0.45 });
+      blk(canopyG, cx0 + px * 14, cz0 + pz * 14, 11, 11, 123 + c * 2.2, 7, "#f7b5ce", { emissive: "#e07aa0", ei: 0.35 });
+      blk(canopyG, cx0 - px * 14, cz0 - pz * 14, 10, 10, 120 + c * 2.3, 6.5, "#9cf5d8", { emissive: "#48d8b8", ei: 0.32 });
+      // Cascading luminous golden willow strands hanging from the outer boughs
+      for (const s of [-1, 1]) {
+        blk(canopyG, cx0 + px * s * 28, cz0 + pz * s * 28, 2.2, 2.2, 54 + c * 2, 38, "#d9b85c", { emissive: "#c9962c", ei: 0.35 });
+      }
+
+      // Hanging Golden Fairy Lantern suspended from the inward-arching bough over the spring water!
+      const lx = tx - dx * 36, lz = tz - dz * 36;
+      blk(canopyG, lx, lz, 2.4, 2.4, 66, 28, "#4a7840");
+      blk(canopyG, lx, lz, 10, 10, 56, 11, "#ffe48a", { emissive: "#ffae34", ei: 0.96 });
+      blk(canopyG, lx, lz, 12, 12, 67, 2.5, "#3b2415");
+      addFlame(canopyG, lx, 61.5, lz, 0.52, "#ffc866", "#fff8d6", 34);
+    }
+
+    // Double Grand Luminous Golden Halo Arches connecting all 4 ancient boughs high above the open fountain center!
+    const catHalo = new T.Mesh(
+      new T.TorusGeometry(62, 2.8, 6, 32),
+      getMat("#ffe896", { emissive: "#ebad32", ei: 0.72 })
+    );
+    catHalo.rotation.x = Math.PI / 2;
+    catHalo.position.y = 108;
+    canopyG.add(catHalo);
+    const catHalo2 = new T.Mesh(
+      new T.TorusGeometry(46, 1.6, 6, 28),
+      getMat("#9cf6ff", { emissive: "#38c8e8", ei: 0.55 })
+    );
+    catHalo2.rotation.x = Math.PI / 2;
+    catHalo2.position.y = 122;
+    canopyG.add(catHalo2);
+
+    markDynamic(canopyG);
+    mg.add(canopyG);
+    registerOccluder(canopyG, 0.25, 22);
+
+    // 32 Golden, Turquoise & Blossom Fireflies spiralling grandly around the living cathedral fountain & skyward beam!
+    const monMotes = [];
+    for (let i = 0; i < 32; i++) {
+      const col = i % 3 === 0 ? "#7cf2ff" : i % 3 === 1 ? "#ffe680" : "#ffd0e2";
+      const m = putMesh(mg, octGeo, getMat(col, { basic: true }), 0, 40, 0, 2.8, 2.8, 2.8, false, false);
+      m.userData._dyn = true;
+      monMotes.push({ m, a: i * (Math.PI * 2 / 32), r: 22 + (i % 7) * 14, ph: i / 32 });
+    }
+    mg.position.set(960, 0, 1620);
+    mg.scale.setScalar(1.56);
+    g.add(mg);
     animated.push(t => {
-      const k1 = (t * 0.55) % 1, k2 = (t * 0.55 + 0.5) % 1;
-      fRip1.scale.setScalar(28 + k1 * 46); fRip1.material.opacity = (1 - k1) * 0.56;
-      fRip2.scale.setScalar(28 + k2 * 46); fRip2.material.opacity = (1 - k2) * 0.56;
-      jets.forEach((j, i) => { j.scale.y = (i % 2 ? 30 : 22) + Math.sin(t * 9 + i) * 2.8; });
+      const k1 = (t * 0.5) % 1, k2 = (t * 0.5 + 0.5) % 1;
+      fRip1.scale.setScalar(26 + k1 * 48); fRip1.material.opacity = (1 - k1) * 0.48;
+      fRip2.scale.setScalar(26 + k2 * 48); fRip2.material.opacity = (1 - k2) * 0.48;
+      jets.forEach((j, i) => { j.scale.y = 26 + Math.sin(t * 9 + i) * 3; });
+      if (waterRune) waterRune.rotation.z = t * 0.09;
+      centerCrystal.position.y = 58 + Math.sin(t * 2.2) * 3.8;
+      centerCrystal.rotation.y = t * 0.9;
+      astro1.rotation.z = t * 0.65;
+      astro2.rotation.y = -t * 0.9;
+      astro3.rotation.z = -t * 0.45;
+      catHalo.rotation.z = -t * 0.22;
+      catHalo2.rotation.z = t * 0.34;
+      beamMat.opacity = 0.14 + 0.05 * Math.sin(t * 2.1);
+      innerBeamMat.opacity = 0.16 + 0.06 * Math.cos(t * 2.7);
+      centerHalo.material.opacity = 0.52 + 0.16 * Math.sin(t * 2.8);
+      for (const s of monMotes) {
+        const ang = t * 0.5 + s.a;
+        s.m.position.set(Math.cos(ang) * s.r, 18 + ((t * 18 + s.ph * 145) % 145), Math.sin(ang) * s.r);
+        s.m.scale.setScalar(0.9 + 0.45 * Math.sin(t * 5.2 + s.a));
+      }
     });
 
+    // TRUE 3D PIXEL-VOXEL SAKURA & ROYAL OAK TREES (sculpted trunks, roots, branches & layered voxel foliage matching Người Gác Đèn!)
     function gardenTree(x, z, kind, scale, occ) {
       const sakura = kind === "sakura";
-      const tree = paintedProp(g, sakura ? "sakura_tree_layered" : "oak3", x, z,
-        (sakura ? 148 : 128) * scale);
-      addContact(g, x, z, 36 * scale, 20 * scale, 0.42);
+      const s = scale;
+      const seed = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+      const rotBase = seed * Math.PI * 2;
+      const trunkG = new T.Group();
+      const barkDark = sakura ? "#3a2220" : "#3a2518";
+      const barkMid  = sakura ? "#52322e" : "#543724";
+      const barkHi   = sakura ? "#68423d" : "#6b482f";
+
+      // Flared 3D voxel roots & mossy base stones
+      for (let i = 0; i < 4; i++) {
+        const a = rotBase + i * Math.PI / 2 + 0.3;
+        blk(trunkG, Math.cos(a) * 10 * s, Math.sin(a) * 10 * s, 9 * s, 9 * s, 0, 7 * s, barkDark);
+      }
+      // Sturdy stepped 3D voxel trunk + upper branches
+      blk(trunkG, 0, 0, 15 * s, 15 * s, 0, 24 * s, barkMid);
+      blk(trunkG, 1.5 * s, -1 * s, 12 * s, 12 * s, 22 * s, 28 * s, barkMid);
+      blk(trunkG, -1.5 * s, 1 * s, 9 * s, 9 * s, 44 * s, 18 * s, barkHi);
+      for (let i = 0; i < 3; i++) {
+        const a = rotBase + i * Math.PI * 2 / 3;
+        const bx = Math.cos(a) * 14 * s, bz = Math.sin(a) * 14 * s;
+        blk(trunkG, bx, bz, 8 * s, 8 * s, 46 * s, 10 * s, barkDark);
+      }
+      trunkG.position.set(x, 0, z);
+      g.add(trunkG);
+
+      // Multi-tiered 3D voxel-pixel foliage canopy (4 shaded tones, natural asymmetric silhouettes!)
+      const canopyG = new T.Group();
+      const pal = sakura
+        ? ["#8c3d5d", "#c8668d", "#ef9fbc", "#ffdce9"]
+        : ["#21402a", "#326439", "#4c8a47", "#74b258"];
+
+      // Lower shadow foliage skirt (5 overlapping lobes, each with strictly unique y & topY -> zero z-fighting!)
+      for (let i = 0; i < 5; i++) {
+        const a = rotBase + i * Math.PI * 2 / 5;
+        const distR = (22 + ((i * 7) % 6)) * s;
+        const w = (30 + (i % 3) * 4.5) * s, d = (27 + ((i + 1) % 3) * 4.5) * s;
+        const y0 = (50 + i * 1.7) * s, h = (17 + ((i * 3) % 5) * 1.4) * s;
+        blk(canopyG, Math.cos(a) * distR, Math.sin(a) * distR, w, d, y0, h, pal[0]);
+      }
+      // Mid-tier lush volumetric foliage clusters (6 sculpted lobes, strictly distinct elevations & heights)
+      for (let i = 0; i < 6; i++) {
+        const a = rotBase + 0.35 + i * Math.PI / 3;
+        const distR = (18 + ((i * 5) % 7)) * s;
+        const w = (31 + (i % 3) * 3.8) * s, d = (28.5 + ((i + 2) % 3) * 3.8) * s;
+        const y0 = (64 + i * 1.9) * s, h = (18.5 + ((i * 5) % 6) * 1.15) * s;
+        blk(canopyG, Math.cos(a) * distR, Math.sin(a) * distR, w, d, y0, h, pal[1]);
+      }
+      // Upper sunlit crown clusters (4 layered lobes, each strictly staggered in y & h)
+      for (let i = 0; i < 4; i++) {
+        const a = rotBase + 0.7 + i * Math.PI / 2;
+        const distR = (12 + (i % 2) * 4.5) * s;
+        const y0 = (81 + i * 2.1) * s, h = (14.5 + i * 1.3) * s;
+        blk(canopyG, Math.cos(a) * distR, Math.sin(a) * distR, (25 + i * 0.8) * s, (23 + (3 - i) * 0.8) * s, y0, h, pal[2]);
+      }
+      // Sunlit central crown cap & crisp pixel blossom/leaf highlight tufts (strictly above upper lobes)
+      blk(canopyG, 0, -2 * s, 29 * s, 27 * s, 91.5 * s, 13.5 * s, pal[2]);
+      blk(canopyG, -3 * s, -3 * s, 17 * s, 15 * s, 104.5 * s, 7.5 * s, pal[3]);
+      for (let i = 0; i < 5; i++) {
+        const a = rotBase + i * 1.25;
+        const rr = (16 + (i % 3) * 6.5) * s;
+        blk(canopyG, Math.cos(a) * rr, Math.sin(a) * rr, 8.5 * s, 8.5 * s, (93 + i * 2.2) * s, 5.5 * s, pal[3]);
+      }
+      // Delicate drooping blossom clusters under sakura canopy
+      if (sakura) {
+        for (let i = 0; i < 4; i++) {
+          const a = rotBase + i * Math.PI / 2 + 0.5;
+          blk(canopyG, Math.cos(a) * 32 * s, Math.sin(a) * 30 * s, 7 * s, 7 * s, (44 + i * 1.3) * s, 7.5 * s, pal[2]);
+        }
+      }
+
+      canopyG.position.set(x, 0, z);
+      g.add(canopyG);
+      addContact(g, x, z, 42 * s, 32 * s, 0.44);
       if (occ) {
-        markDynamic(tree);
-        registerOccluder(tree, 0.32, 6);
+        markDynamic(canopyG);
+        registerOccluder(canopyG, 0.28, 12);
+        // Gentle breeze sway on playable-area canopies
+        const ph = x * 0.017 + z * 0.011;
+        animated.push(t => {
+          canopyG.rotation.z = Math.sin(t * 1.15 + ph) * 0.016;
+          canopyG.rotation.x = Math.cos(t * 0.9 + ph) * 0.012;
+        });
       }
     }
 
@@ -1880,28 +2408,83 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
       gardenTree(bx, bz, bk, bsc, false);
     }
 
-    // Curved organic flowerbeds & flowering shrubs framing the fountain plaza & garden corners
-    for (const [fx, fz] of [
+    // Sculpted 3D Voxel Stone-Edged Flowerbeds framing the fountain plaza & garden corners
+    function buildFlowerbed(fx, fz, idx) {
+      const fb = new T.Group();
+      blk(fb, 0, 0, 32, 24, 0, 4, "#8a857a");
+      blk(fb, 0, 0, 26, 18, 3, 2, "#4a3322");
+      blk(fb, -5, -2, 13, 11, 4.5, 6.5, "#2f5e34");
+      blk(fb, 6, 1, 12, 11, 4.5, 7.5, "#3e753f");
+      blk(fb, 0, 3, 14, 9, 5, 5.5, "#4d8a49");
+      const cols = [["#f79ec0", "#ffe484"], ["#c99cff", "#ffe484"], ["#8ce0ff", "#f7a8c8"], ["#ffb07a", "#fff0a8"]][idx % 4];
+      for (const [bx, bz, h, c] of [[-7, -3, 11, cols[0]], [5, -2, 12, cols[1]], [0, 4, 10.5, cols[0]], [8, 4, 10, cols[1]], [-2, -4, 11.5, cols[1]]]) {
+        blk(fb, bx, bz, 4.5, 4.5, h, 3.5, c);
+      }
+      fb.position.set(fx, 0, fz);
+      g.add(fb);
+      addContact(g, fx, fz, 18, 14, 0.34);
+    }
+    [
       [818, 1215], [1102, 1215], [818, 1390], [1102, 1390],
       [818, 1845], [1102, 1845], [818, 2060], [1102, 2060],
       [1350, 1210], [1760, 1200], [1360, 1410], [1790, 1430],
       [140, 1525], [560, 1525], [1390, 1835], [1780, 1835]
-    ]) {
-      paintedProp(g, "p_flowerbush", fx, fz, 24);
-    }
+    ].forEach(([fx, fz], i) => buildFlowerbed(fx, fz, i));
 
-    // Archery Range Bullseye Targets at (1265, 1790/1905/2020)
-    for (const tz of [1790, 1905, 2020]) {
-      paintedProp(g, "p_target", 1265, tz, 42);
-      addContact(g, 1265, tz, 14, 12, 0.45);
-    }
+    // Handcrafted 3D Pixel-Voxel Archery Range Bullseye Targets (angled SW so bullseye faces read clearly in 2.5D!)
+    [[1296, 1786], [1265, 1905], [1265, 2020]].forEach(([txp, tz], idx) => {
+      const tg = new T.Group();
+      // Sturdy 3D oak A-frame tripod stand (2 front legs, rear support strut & crossbeam)
+      const legL = blk(tg, -2, -10, 4, 4, 0, 26, "#543520"); legL.rotation.x = 0.16;
+      const legR = blk(tg, -2, 10, 4, 4, 0, 26, "#543520"); legR.rotation.x = -0.16;
+      const legB = blk(tg, 11, 0, 4, 4, 0, 25, "#3f2616"); legB.rotation.z = 0.34;
+      blk(tg, -1, 0, 4.5, 22, 11, 3.2, "#6b452a");
+      // Woven straw target drum tilted slightly back for crisp top-down 2.5D readability
+      const board = new T.Group();
+      board.position.set(0, 26, 0);
+      board.rotation.z = -0.32;
+      blk(board, 2, 0, 7, 26, -13, 26, "#caa256");   // thick straw drum backing
+      blk(board, -1.8, 0, 1.2, 23, -11.5, 23, "#f5efe0"); // outer white ring
+      blk(board, -2.7, 0, 1.2, 17, -8.5, 17, "#c92a34");  // red ring
+      blk(board, -3.6, 0, 1.2, 11, -5.5, 11, "#f5efe0");  // inner white ring
+      blk(board, -4.5, 0, 1.2, 5.5, -2.75, 5.5, "#a81924"); // bullseye center
+      // 1-2 voxel arrows stuck cleanly into the target!
+      const arr1 = new T.Group();
+      blk(arr1, -6, 0, 12, 1.5, -0.75, 1.5, "#7d5332");
+      blk(arr1, -12, 0, 3.5, 3.2, -1.6, 3.2, "#f5efe0"); // fletching
+      arr1.position.set(-4, idx === 1 ? 0 : 3, idx === 0 ? -2 : 2);
+      arr1.rotation.z = 0.12;
+      board.add(arr1);
+      if (idx !== 2) {
+        const arr2 = new T.Group();
+        blk(arr2, -6, 0, 11, 1.4, -0.7, 1.4, "#7d5332");
+        blk(arr2, -11.5, 0, 3.2, 3, -1.5, 3, "#e86452");
+        arr2.position.set(-4, -4, -3);
+        arr2.rotation.z = -0.08;
+        board.add(arr2);
+      }
+      tg.add(board);
+      tg.position.set(txp, 0, tz);
+      tg.rotation.y = 1.05; // angle SW toward camera so bullseye rings & arrows read cleanly!
+      g.add(tg);
+      addContact(g, txp, tz, 16, 14, 0.45);
+    });
 
-    // Carved Stone Garden Lanterns (subtle warm golden glow at night!)
+    // Unified Carved 3D Voxel Royal Stone Garden Lanterns (warm amber glow matching castle & avenue lamps!)
     function buildGardenLantern(x, z, hasLight = false) {
-      paintedProp(g, "p_stonelamp", x, z, 46);
-      const halo = glowSprite("#ffcb78", 44);
-      halo.position.set(x, 32, z); halo.material.opacity = 0.28; g.add(halo);
-      addContact(g, x, z, 14, 10, 0.45);
+      const lg = new T.Group();
+      blk(lg, 0, 0, 16, 16, 0, 6, "#6e737a");
+      blk(lg, 0, 0, 10, 10, 6, 16, "#878c92");
+      blk(lg, 0, 0, 14, 14, 22, 3, "#a8a397");
+      blk(lg, 0, 0, 9, 9, 25, 11, "#ffd47e", { emissive: "#ffae42", ei: 0.85 });
+      for (const sx of [-5, 5]) for (const sz of [-5, 5]) blk(lg, sx, sz, 2.2, 2.2, 25, 11, "#4e535c");
+      blk(lg, 0, 0, 18, 18, 36, 4, "#6a6f78");
+      blk(lg, 0, 0, 12, 12, 40, 4, "#858a92");
+      blk(lg, 0, 0, 5, 5, 44, 3, "#cfa856"); // golden finial
+      addFlame(lg, 0, 31, 0, 0.48, "#ffbf5e", "#fff4c6", 32);
+      lg.position.set(x, 0, z);
+      g.add(lg);
+      addContact(g, x, z, 12, 10, 0.45);
       if (hasLight) addLight(x, 42, z, "#ffc97a", 95, 320, 0, 0.06, "garden");
     }
     buildGardenLantern(828, 1310, false);
@@ -1911,12 +2494,27 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     buildGardenLantern(655, 1555, false);
     buildGardenLantern(1265, 1555, true);
 
-    // Grand Castle Entrance Wrought-Iron Lamp Posts
+    // Grand Castle Entrance 3D Pixel-Voxel Twin-Arm Royal Streetlamps (flanking the gatehouse at z=1128)
     for (const lx of [792, 1128]) {
-      putMesh(g, cyl8, getMat("#2f353d"), lx, 34, 1128, 3.5, 68, 3.5);
-      blk(g, lx, 1128, 14, 14, 68, 14, "#ffe29a", { emissive: "#ffba55", ei: 0.85 });
-      blk(g, lx, 1128, 20, 20, 82, 5, "#2b3038");
-      addLight(lx, 76, 1128, "#ffcf82", 120, 380, 52, 0.06, "garden");
+      const eg = new T.Group();
+      blk(eg, 0, 0, 18, 18, 0, 8, "#5d6470");
+      blk(eg, 0, 0, 12, 12, 8, 6, "#2c323d");
+      blk(eg, 0, 0, 10, 10, 14, 3, "#d4a652");
+      blk(eg, 0, 0, 5.5, 5.5, 17, 56, "#222832");
+      blk(eg, 0, 0, 8, 8, 44, 3, "#cfa652");
+      blk(eg, 0, 0, 32, 4, 69, 4, "#2a303c"); // twin horizontal crossbar
+      blk(eg, 0, 0, 7, 7, 73, 5, "#e0b858"); // golden crown finial
+      for (const sx of [-13, 13]) {
+        blk(eg, sx, 0, 2, 2, 65, 4, "#3b424d");
+        blk(eg, sx, 0, 11, 11, 63, 2.5, "#232933");
+        blk(eg, sx, 0, 8.5, 8.5, 52.5, 10.5, "#ffe08a", { emissive: "#ffae42", ei: 0.9 });
+        blk(eg, sx, 0, 9.5, 9.5, 50.5, 2, "#c99b49");
+        addFlame(eg, sx, 58, 0, 0.45, "#ffc566", "#fff5cc", 28);
+      }
+      eg.position.set(lx, 0, 1128);
+      g.add(eg);
+      addContact(g, lx, 1128, 14, 12, 0.48);
+      addLight(lx, 76, 1128, "#ffcf82", 120, 380, 0, 0.06, "garden");
     }
 
     // Gently Drifting Sakura Petals across the Royal Garden & Sakura Grove (controlled budget: 32 petals)
@@ -1967,23 +2565,74 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   // ============================================================================
-  // 10. GROWING HERB STAGES, FISHING BOBBER & HUB NPCs (CONNECTED TO hubState)
+  // 10. EXPANDABLE 6-PLOT HERB FARM (LOCKED / UNLOCKED / 3 GROWTH STAGES), FISHING BOBBER & HUB NPCs
   // ============================================================================
-  const herbFigs = hubState.herbs.map(h => {
-    const m = new T.Group(), halo = glowSprite("#c8ff9a", 38);
-    const lMat = new T.MeshLambertMaterial({ map: TX.foliageHedge });
+  const herbFigs = hubState.herbs.map((h, idx) => {
+    const root = new T.Group();
+    root.position.set(h.x, 0, h.y);
+
+    // A) LOCKED PLOT VISUAL: Wild mossy grass patch + rustic stakes + wooden fence rails + lock signpost
+    const lockedG = new T.Group();
+    blk(lockedG, 0, 0, 104, 82, 0, 3, "#3c5432");
+    blk(lockedG, 0, 0, 96, 74, 2.5, 1.8, "#4b693c");
+    // Wild weed tufts
+    for (const [wx, wz, wh] of [[-32, -20, 7], [28, -18, 6], [-24, 22, 8], [30, 18, 6.5], [0, -24, 6]]) {
+      blk(lockedG, wx, wz, 10, 10, 4, wh, "#335931");
+      blk(lockedG, wx + 2, wz - 1, 6, 6, 4 + wh, 3.5, "#4d7c43");
+    }
+    // 4 corner stakes + perimeter rustic rail bars
+    for (const sx of [-50, 50]) for (const sz of [-39, 39]) blk(lockedG, sx, sz, 6, 6, 0, 15, "#593b24");
+    for (const sz of [-39, 39]) blk(lockedG, 0, sz, 102, 3, 10, 3, "#6e4b2f");
+    for (const sx of [-50, 50]) blk(lockedG, sx, 0, 3, 80, 10, 3, "#6e4b2f");
+    // Central wooden unlock signpost (gold emblem lights up when this is the next unlockable plot!)
+    blk(lockedG, 0, 0, 5, 5, 0, 22, "#4d311d");
+    blk(lockedG, 0, 2, 22, 4, 15, 13, "#7a5233");
+    const goldSign = blk(lockedG, 0, 4.5, 10, 2, 18, 8, "#e6bd5c", { emissive: "#c9962c", ei: 0.45 });
+    const ironSign = blk(lockedG, 0, 4.5, 10, 2, 18, 8, "#7e858c");
+    const buyHalo = glowSprite("#ffe082", 34); buyHalo.position.set(0, 23, 4); buyHalo.material.opacity = 0.35; lockedG.add(buyHalo);
+    root.add(lockedG);
+
+    // B) UNLOCKED PLOT VISUAL: Weathered oak raised border + 4 stakes + 3 tilled soil furrows
+    const unlockedG = new T.Group();
+    blk(unlockedG, 0, 0, 108, 86, 0, 8, "#6a472c");
+    blk(unlockedG, 0, 0, 112, 90, 7, 2.2, "#875d3b");
+    for (const sx of [-52, 52]) for (const sz of [-41, 41]) blk(unlockedG, sx, sz, 6.5, 6.5, 0, 13, "#4f321d");
+    blk(unlockedG, 0, 0, 96, 74, 5, 3.8, "#3a2518");
+    for (const fz of [-21, 0, 21]) blk(unlockedG, 0, fz, 88, 14, 8, 2.8, "#4f3421");
+    root.add(unlockedG);
+
+    // C) 3 GROWTH STAGES (3x3 = 9 lush 3D voxel herb plants along the 3 furrows!)
+    const bloomCols = ["#a6f29b", "#d6a8ff", "#ffe27a", "#85e8d6"];
     const stages = [1, 2, 3].map(k => {
       const st = new T.Group();
-      putMesh(st, ico0, lMat, 0, k * 4.5, 0, 5 + k * 2.5, 4 + k * 3, 5 + k * 2.5, false, true);
-      if (k === 3) putMesh(st, ico0, getMat("#e8ff9c", { emissive: "#a4e85a", ei: 0.6 }), 0, 17, 0, 4, 4, 4, false, false);
-      m.add(st);
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const px = -28 + c * 28, pz = -21 + r * 21;
+          if (k === 1) {
+            blk(st, px, pz, 6, 6, 10.5, 4.5, "#59a84c");
+            blk(st, px + 1.5, pz - 1, 3.5, 3.5, 14.5, 2.5, "#82d468");
+          } else if (k === 2) {
+            blk(st, px, pz, 11, 10, 10.5, 7, "#38723d");
+            blk(st, px + (c % 2 ? 1.5 : -1.5), pz - 1, 7.5, 7.5, 17, 4, "#569c4e");
+          } else {
+            blk(st, px, pz, 13, 12, 10.5, 9, "#2f6435");
+            blk(st, px + (c % 2 ? 1.5 : -1.5), pz - 1, 9, 9, 19, 5, "#4c9147");
+            const bc = bloomCols[(idx + r + c) % bloomCols.length];
+            blk(st, px - 2, pz + 2, 4.5, 4.5, 23, 4, bc, { emissive: bc, ei: 0.28 });
+            blk(st, px + 2.5, pz - 2, 3.5, 3.5, 22, 3.2, "#fff3b8");
+          }
+        }
+      }
+      root.add(st);
       return st;
     });
-    halo.position.y = 18; m.add(halo);
-    m.position.set(h.x, 9, h.y + 10);
-    markDynamic(m);
-    g.add(m);
-    return [h, m, stages, halo];
+    const halo = glowSprite("#c8ff9a", 62);
+    halo.position.set(0, 24, 0);
+    root.add(halo);
+
+    markDynamic(root);
+    g.add(root);
+    return { h, idx, lockedG, unlockedG, goldSign, ironSign, buyHalo, stages, halo };
   });
 
   const bobber = new T.Group(), splashGeo = new T.RingGeometry(8, 10, 20);
@@ -1995,11 +2644,21 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     g.add(bobber);
   }
   animated.push(t => {
-    for (const [h, m, stages, halo] of herbFigs) {
-      m.visible = h.stage > 0;
-      stages.forEach((st, i) => { st.visible = i + 1 === h.stage; });
-      halo.visible = h.stage === 3;
-      halo.material.opacity = 0.4 + 0.25 * Math.sin(t * 4);
+    const unlockedCount = hubState.herbs.filter(x => x.unlocked).length;
+    for (const f of herbFigs) {
+      const unlocked = !!f.h.unlocked;
+      f.lockedG.visible = !unlocked;
+      f.unlockedG.visible = unlocked;
+      if (!unlocked) {
+        const isNext = f.idx === unlockedCount;
+        f.goldSign.visible = isNext;
+        f.ironSign.visible = !isNext;
+        f.buyHalo.visible = isNext;
+        if (isNext) f.buyHalo.material.opacity = 0.25 + 0.16 * Math.sin(t * 3.2);
+      }
+      f.stages.forEach((st, i) => { st.visible = unlocked && i + 1 === f.h.stage; });
+      f.halo.visible = unlocked && f.h.stage === 3;
+      if (f.halo.visible) f.halo.material.opacity = 0.35 + 0.22 * Math.sin(t * 4);
     }
     const f = hubState.fishing;
     bobber.visible = f.state !== "none";

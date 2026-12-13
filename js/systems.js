@@ -4,11 +4,13 @@ const weaponNames={standard:"Đàn Chuẩn",spear:"Đàn Giáo",shield:"Đàn Kh
 const petNames={cat:"Mèo",fox:"Cáo tinh linh",owl:"Cú"};
 const upgradeNames={hp:"Tim",mana:"Mana",flies:"Đom đóm"};
 const gearBase={range:C.range,speed:C.launchSpeed,mana:C.mana.max};
-const herbIds=["west","middle","east"];
+const herbIds=["p1","p2","p3","p4","p5","p6"];
+const herbPlotCoords=[[195,1230],[325,1230],[455,1230],[195,1365],[325,1365],[455,1365]];
+const herbPlotPrices=[0,20,40,60,90,120];
 function freshSave(){
   return {coins:0,inventory:{herb:0,fish:0,ore:0},equipment:{weapon:"standard"},weapons:["standard"],
     upgrades:{hp:0,mana:0,flies:0},pet:null,hero:"den",best:0,quest:{stage:0,ready:false,biomes:[]},
-    title:"",plants:[0,0,0],fishAt:0};
+    title:"",plants:[0,0,0,0,0,0],herbPlots:1,fishAt:0};
 }
 function loadSave(){
   const s=freshSave();
@@ -29,6 +31,8 @@ function loadSave(){
     if(["cat","fox","owl"].slice(0,s.quest.stage+1).includes(raw.pet))s.pet=raw.pet;
     if(s.quest.stage===3)s.title="Hiệp sĩ Bốn Mùa";
     s.plants=s.plants.map((_,i)=>count(raw.plants?.[i]));
+    const activeMax=s.plants.reduce((m,v,i)=>v?i+1:m,1);
+    s.herbPlots=clamp(count(raw.herbPlots)||activeMax,1,herbIds.length);
   }catch{}
   return s;
 }
@@ -39,15 +43,29 @@ function persist(){
   try{localStorage.setItem("hdd_save",JSON.stringify(save));storageError=false}
   catch{storageError=true}
 }
-hubState.herbs=herbIds.map((id,i)=>({id,x:290+i*60,y:1330,stage:0,readyAt:0}));
+hubState.herbs=herbIds.map((id,i)=>({id,x:herbPlotCoords[i][0],y:herbPlotCoords[i][1],stage:0,readyAt:0,unlocked:i<save.herbPlots}));
 hubState.fish=[0,1,2].map(()=>({x:1550,y:1980,a:0}));
 hubState.fishing={state:"none",x:1550,y:2000};
 let biteAt=0;
 function updateWorld(now=Date.now()){
   hubState.time01=(now%120000)/120000;
   hubState.herbs.forEach((h,i)=>{
-    h.readyAt=save.plants[i];
+    h.unlocked=i<save.herbPlots;
+    h.readyAt=h.unlocked?save.plants[i]:0;
     h.stage=h.readyAt?clamp(Math.floor((now-h.readyAt+90000)/30000),0,3):0;
+    const t=HUB.interact.find(t=>t.id==="herb"+i);
+    if(t){
+      if(!h.unlocked){
+        const price=herbPlotPrices[i];
+        t.label=i===save.herbPlots?"Mở mảnh ruộng "+(i+1)+" ("+price+" xu)":"Mảnh ruộng "+(i+1)+" (Chưa mở)";
+      }else if(h.readyAt>now){
+        t.label="Mảnh ruộng "+(i+1)+" (Đang lớn)";
+      }else if(h.readyAt){
+        t.label="Thu hoạch mảnh ruộng "+(i+1);
+      }else{
+        t.label="Gieo hạt mảnh ruộng "+(i+1);
+      }
+    }
   });
   hubState.fish.forEach((f,i)=>{
     const a=now/4000+i*tau/3;
@@ -62,10 +80,17 @@ function updateWorld(now=Date.now()){
   if(el("resources").textContent!==hud)el("resources").textContent=hud;
 }
 function garden(i){
+  if(i>=save.herbPlots)return;
   const now=Date.now(),ready=save.plants[i];
   if(ready>now)return;
   if(ready)save.inventory.herb++;
   save.plants[i]=ready?0:now+90000;persist();updateWorld(now);
+}
+function unlockHerbPlot(i){
+  if(i!==save.herbPlots||i>=herbIds.length)return;
+  const price=herbPlotPrices[i];
+  if(save.coins<price)return;
+  save.coins-=price;save.herbPlots++;persist();updateWorld(Date.now());
 }
 function fishPond(){
   const now=Date.now(),bob=hubState.fishing;
@@ -134,28 +159,86 @@ function collectCoins(){
     }
   }
 }
+const DIALOG_ICONS=[
+  [/Người Gác Đèn/i,"🏮","#f5cf72","assets/pixel/menu/lantern_keeper_portrait_v2.jpg"],
+  [/Phù Thủy Sương/i,"❄️","#8ad8ff"],[/Kiếm Khách Gió/i,"🍃","#7ef2c2"],
+  [/Hiệp Sĩ Ánh Lửa/i,"🔥","#ff8c42"],[/Kỹ Sư Cơ Giáp/i,"⚙️","#74e8ff"],
+  [/Ninja Bóng Đêm/i,"🌸","#b57aff"],[/Cung Thủ Rừng Xanh/i,"🏹","#74f08c"],
+  [/Pháp Sư Linh Hồn/i,"🔮","#6cf5ff"],[/Nhà Giả Kim/i,"🧪","#84ff7a"],
+  [/Nữ Hoàng Huyết Nguyệt/i,"🌙","#ff4872"],[/Thợ rèn|đe rèn/i,"⚒️","#f0a854"],
+  [/Vườn thảo dược|làm vườn/i,"🌿","#68d878"],[/Cầu pha lê/i,"💎","#7cc8ff"],
+  [/thú cưng|chuồng thú/i,"🐾","#f2b872"],[/Hiệp sĩ nhiệm vụ/i,"⚔️","#f5cf72"],
+  [/Thư viện|sách/i,"📖","#c8a6ff"],[/Túi đồ/i,"🎒","#e8c474"],
+  [/Chọn Anh Hùng|Sảnh Anh Hùng/i,"👑","#f5cf72"],[/Khách dạo vườn/i,"🌼","#a8e898"]
+];
+function setDialogChrome(title,sub="",meta=null){
+  const av=el("hub-avatar"),subEl=el("hub-sub"),moodEl=el("hub-mood"),dlg=el("hub-dialog");
+  el("hub-title").textContent=title||"";
+  if(subEl){subEl.textContent=sub||"";subEl.hidden=!sub}
+  const hit=DIALOG_ICONS.find(([re])=>re.test(title||""));
+  const icon=meta?.icon??hit?.[1]??"✦";
+  const color=meta?.color??hit?.[2]??"#e8bc60";
+  const pid=typeof portraitIdFor==="function"?portraitIdFor(title,meta?.portrait):null;
+  const mood=meta?.mood||(typeof inferMood==="function"?inferMood(meta?.text||""):"calm");
+  if(dlg)dlg.style.setProperty("--dlg-accent",color);
+  if(moodEl){
+    const mInfo=typeof PORTRAIT_MOODS!=="undefined"?PORTRAIT_MOODS[mood]:null;
+    if(pid&&mInfo){moodEl.textContent=(mInfo.badge?mInfo.badge+" ":"")+mInfo.label;moodEl.hidden=false}
+    else moodEl.hidden=true;
+  }
+  if(av&&!pid){
+    if(typeof stopPortraitAnim==="function")stopPortraitAnim();
+    av.dataset.mood="calm";av.dataset.talking="0";
+    av.classList.add("is-emblem");
+    av.replaceChildren();
+    const sp=document.createElement("span");sp.className="dlg-emblem-icon";sp.textContent=icon;
+    av.appendChild(sp);
+  }else if(av){
+    av.classList.remove("is-emblem");
+  }
+  const cls=el("hub-close");
+  if(cls)cls.onclick=()=>dialog?.choices?closePanel():dialogPage(true);
+  const txtEl=el("hub-text");
+  if(txtEl)txtEl.onclick=()=>{if(typeof finishDialogTyping==="function")finishDialogTyping()};
+  return {pid,mood};
+}
 function closePanel(){
+  if(typeof stopPortraitAnim==="function")stopPortraitAnim();
   if(dialog?.npc)dialog.npc.talking=false;
   dialog=null;mode="play";el("hub-dialog").hidden=true;el("hub-actions").replaceChildren();updateHeroPrompt();
 }
-function panel(title,message,rows){
+function panel(title,message,rows,meta){
   clearInput();mode="dialog";dialog={choices:true};
-  el("hub-dialog").hidden=false;el("hub-title").textContent=title;el("hub-text").textContent=message;
+  el("hub-dialog").hidden=false;
+  const {pid,mood}=setDialogChrome(title,meta?.sub||"",{...(meta||{}),text:message});
+  el("hub-text").textContent=message;
+  if(pid&&typeof startPortraitAnim==="function")startPortraitAnim(pid,mood,message,meta?.typewrite!==false);
   const box=el("hub-actions");box.replaceChildren();
   for(const [label,action] of [...rows,["Đóng",closePanel]]){
-    const b=document.createElement("button");b.textContent=label;b.disabled=!action;b.onclick=action;box.appendChild(b);
+    const b=document.createElement("button");
+    b.textContent=label;b.disabled=!action;b.onclick=action;
+    if(label==="Đóng")b.className="dlg-close-opt";
+    box.appendChild(b);
   }
-  updateHeroPrompt();Array.from(box.children).find(b=>!b.disabled).focus();
+  const foot=el("hub-foot");
+  if(foot)foot.innerHTML='<span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span>';
+  updateHeroPrompt();Array.from(box.children).find(b=>!b.disabled)?.focus();
 }
 function stationMenu(id){
   const wallet=save.coins+" xu · "+save.inventory.ore+" quặng";
   function refresh(){persist();stationMenu(id)}
   if(id==="pond"){fishPond();return true}
-  if(id==="herb"){
+  if(id==="herb"||/^herb\d+$/.test(id)){
     updateWorld();
-    panel("Luống thảo dược","Mỗi cây chín sau 90 giây.",hubState.herbs.map((h,i)=>{
-      const growing=h.readyAt>Date.now();
-      return ["Luống "+(i+1)+" · "+(growing?"Còn "+Math.ceil((h.readyAt-Date.now())/1000)+" giây":h.readyAt?"Thu hoạch":"Gieo hạt"),growing?null:()=>{garden(i);stationMenu(id)}];
+    const now=Date.now();
+    panel("Vườn thảo dược ("+save.herbPlots+"/"+herbIds.length+" mảnh)",wallet+" · Mỗi cây chín sau 90 giây.",hubState.herbs.map((h,i)=>{
+      if(!h.unlocked){
+        const price=herbPlotPrices[i],canBuy=i===save.herbPlots&&save.coins>=price;
+        const status=i===save.herbPlots?"Mở khóa · "+price+" xu":"Cần mở mảnh "+i+" trước";
+        return ["Mảnh "+(i+1)+" · "+status,canBuy?()=>{unlockHerbPlot(i);stationMenu(id)}:null];
+      }
+      const growing=h.readyAt>now;
+      return ["Mảnh "+(i+1)+" · "+(growing?"Còn "+Math.ceil((h.readyAt-now)/1000)+" giây":h.readyAt?"Thu hoạch":"Gieo hạt"),growing?null:()=>{garden(i);stationMenu(id)}];
     }));
   }else if(id==="gardener"){
     panel("Người làm vườn","Cá trong túi · "+save.inventory.fish,[["Bán 1 cá · 8 xu",save.inventory.fish?()=>{save.inventory.fish--;save.coins+=8;refresh()}:null]]);
