@@ -29,10 +29,27 @@ function updateHeroPrompt(){
 
 function skillCost(){return skill.kind==="shield"?skill.cost:skill.cost*(C.seasons[roomBiome(room)]?.buff.cost??1)}
 
+let runBuffs=[];
+const dmgPopups=[];
+function syncSkBars(){
+  const hpFill=el("sk-hp-fill"),hpTxt=el("sk-hp-txt");
+  const arFill=el("sk-armor-fill"),arTxt=el("sk-armor-txt");
+  const mnFill=el("sk-mana-fill"),mnTxt=el("sk-mana-txt");
+  const maxHp=Math.max(1,C.hearts),curHp=clamp(p.hp??maxHp,0,maxHp);
+  const maxAr=Math.max(1,p.maxArmor??5),curAr=clamp(p.armor??maxAr,0,maxAr);
+  const maxMn=Math.max(1,C.mana.max),curMn=clamp(Math.round(mana??maxMn),0,maxMn);
+  if(hpFill)hpFill.style.width=(curHp/maxHp*100)+"%";
+  if(hpTxt)hpTxt.textContent=curHp+"/"+maxHp;
+  if(arFill)arFill.style.width=(curAr/maxAr*100)+"%";
+  if(arTxt)arTxt.textContent=curAr+"/"+maxAr;
+  if(mnFill)mnFill.style.width=(curMn/maxMn*100)+"%";
+  if(mnTxt)mnTxt.textContent=curMn+"/"+maxMn;
+}
 function setMana(value){
   mana=Math.min(C.mana.max,value);
   el("mana").max=C.mana.max;
   el("mana").value=mana;
+  syncSkBars();
   updateSkillHud();
 }
 
@@ -72,8 +89,9 @@ function selectHero(id){
   C.count=hero.count+save.upgrades.flies-Number(spear);
   C.dash.distance=hero.distance;
   C.dash.cooldown=hero.cooldown;
-  p.hp=C.hearts;p.shieldT=0;
+  p.hp=C.hearts;p.maxArmor=5+(save.upgrades.hp||0);p.armor=p.maxArmor;p.armorWait=0;p.shieldT=0;
   p.dashT=p.dashCd=0;
+  syncSkBars();
   el("hero-name").textContent=hero.name;
   flies=[];
   addFlies(C.count);
@@ -104,9 +122,11 @@ function enterRoom(n,atEntry=true,x=entryX,y=midY){
   if(n&&!room){
     updateWorld();runNight=hubState.time01<.25||hubState.time01>=.75;
     runHerbs=Math.min(3,save.inventory.herb);bossHit=false;foxAt=time+5;
-    baseCoins=coins=0;selectHero(selectedHero);
+    baseCoins=coins=0;runBuffs=[];selectHero(selectedHero);
   }
   room=n;coinDrops=[];hubState.fishing.state="none";
+  if(p.maxArmor){p.armor=p.maxArmor;p.armorWait=0}
+  dmgPopups.length=0;
   manaOrbs=[];
   setMana(C.mana.max);
   const cell=cellOf(n);
@@ -183,7 +203,8 @@ function collectPickup(){
   const item=pickups.find(v=>!v.blocked&&onPickup(v));
   if(!item)return;
   cellOf(room).claimed=true;
-  if(item.index===0)addFlies(C.extraFlies);else returnScale*=C.returnScale;
+  if(item.index===0){addFlies(C.extraFlies);runBuffs.push({icon:"✨",name:"Thêm 2 Đom đóm"})}
+  else{returnScale*=C.returnScale;runBuffs.push({icon:"💥",name:"Đóm bay về ×1.8"})}
   reward={name:item.name,other:pickups.find(v=>v!==item),at:time};
   pickups=[];
   beep(0,false,C.pickup.chime);

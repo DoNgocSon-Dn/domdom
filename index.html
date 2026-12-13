@@ -2,91 +2,120 @@
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Hầm Đom Đóm</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#070a10;color:#edf2e8;font:14px "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}body{display:grid;place-items:center}main{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
-header,#hint,#full{position:absolute;background:linear-gradient(180deg,rgba(14,22,30,.92),rgba(9,15,22,.90));color:#f2f0e4;border:1px solid rgba(212,175,106,.34);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,210,.08)}header{top:10px;left:10px;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:clamp(11px,1.15vw,13px);letter-spacing:.01em;pointer-events:none}#hp{color:#ff8a7a;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.7)}#hint{bottom:10px;left:10px;margin:0;padding:6px 12px;font-size:12px;color:#d6dece;pointer-events:none}#full{top:10px;right:10px;z-index:2;padding:6px 10px;line-height:1}
+header,#hint,#full,#pause-btn{position:absolute;background:linear-gradient(180deg,rgba(26,32,46,.95),rgba(15,20,30,.95));color:#f2f0e4;border:2px solid #59657d;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.1)}header{top:10px;left:10px;display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:clamp(11px,1.15vw,13px);letter-spacing:.01em;pointer-events:none}#hp{display:none}#hint{bottom:10px;left:10px;margin:0;padding:6px 12px;font-size:12px;color:#d6dece;pointer-events:none}#full{top:10px;right:10px;z-index:2;padding:6px 10px;line-height:1}#pause-btn{top:10px;right:48px;z-index:2;padding:6px 10px;line-height:1;font-weight:800;color:#ffe6a2;cursor:pointer}#pause-btn:hover{background:#343f57;border-color:#f2c96b}
+/* Soul Knight 3-bar HP / Giáp / Năng lượng */
+#sk-vitals{display:grid;gap:3px;width:136px;padding:4px 5px;background:#262d3d;border:2px solid #8a785c;border-radius:4px;box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}
+.sk-bar{position:relative;display:grid;grid-template-columns:16px 1fr;align-items:center;gap:4px;height:14px}
+.sk-ico{font-size:11px;line-height:1;text-align:center;filter:drop-shadow(0 1px 1px #000)}
+.sk-track{position:relative;height:12px;background:#141822;border:1.5px solid #090c12;border-radius:2px;overflow:hidden}
+.sk-fill{position:absolute;inset:0 auto 0 0;width:100%;transition:width .14s ease}
+.sk-fill.hp{background:linear-gradient(180deg,#ff5e5e,#c92a2a)}
+.sk-fill.armor{background:linear-gradient(180deg,#d8e2f0,#8494ad)}
+.sk-fill.mana{background:linear-gradient(180deg,#4ea8ff,#2362c7)}
+.sk-val{position:relative;z-index:1;display:block;text-align:center;font:800 10px/11px ui-monospace,Consolas,monospace;color:#fff;text-shadow:0 1px 1px #000,1px 0 0 #000,-1px 0 0 #000}
+#mana{display:none}
+/* Soul Knight Pause Modal */
+#sk-pause{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,7,14,.68);backdrop-filter:blur(4px)}#sk-pause[hidden]{display:none}
+.sk-pbox{width:min(92vw,420px);padding:16px;background:#283142;border:3px solid #121620;box-shadow:0 0 0 2px #58657e inset,0 20px 50px rgba(0,0,0,.85);border-radius:8px;display:grid;gap:14px}
+.sk-phead{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.sk-pava{width:64px;height:64px;border-radius:6px;border:3px solid #121620;background:#141a26;overflow:hidden;box-shadow:inset 0 0 0 2px #60708e}
+.sk-pava img{width:100%;height:100%;object-fit:cover;display:block}
+.sk-ribbon{position:relative;height:48px;display:grid;place-items:center;background:linear-gradient(180deg,#b83333,#8a1f24);border:3px solid #141016;box-shadow:inset 0 3px 0 rgba(255,150,150,.35),0 4px 0 rgba(0,0,0,.4);clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);font:900 24px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#fff;text-shadow:0 3px 0 #3a0c10}
+.sk-buffs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sk-slot{aspect-ratio:1;display:grid;place-items:center;background:#19202e;border:2.5px solid #10141e;border-radius:5px;box-shadow:inset 0 2px 0 rgba(0,0,0,.5);font:900 22px/1 system-ui,sans-serif;color:#e6edf8;position:relative}
+.sk-slot.filled{background:linear-gradient(180deg,#303d56,#1c2436);border-color:#d8b062;font-size:20px;box-shadow:0 0 12px rgba(242,201,107,.3)}
+.sk-pbtns{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px}
+.sk-pbtn{height:54px;border-radius:6px;border:3px solid #141218;background:linear-gradient(180deg,#b59a74,#866d4d);box-shadow:inset 0 3px 0 #d9c3a0,inset 0 -3px 0 #5c4830,0 4px 0 rgba(0,0,0,.45);color:#fff8e8;font:900 18px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer}
+.sk-pbtn:hover,.sk-pbtn:focus-visible{filter:brightness(1.12);transform:translateY(-2px)}
+.sk-pbtn:active{transform:translateY(1px)}
+.sk-pbtn.play-main{background:linear-gradient(180deg,#c9ad82,#947852);font-size:24px}
 #intro,#cover{position:absolute;inset:0;background:#071414ca;display:grid;place-content:center;text-align:center;padding:16px}#cover[hidden],#intro[hidden]{display:none}h2{margin:0;font-size:clamp(22px,4vw,38px)}button{border:0;border-radius:6px;padding:10px;background:#d8ee93;color:#14251a;cursor:pointer;font:inherit}button:focus-visible{outline:2px solid white}
 #hero-prompt{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:8px;border:1px solid rgba(226,192,118,.55);color:#fff6d6;font-weight:600;letter-spacing:.02em;background:linear-gradient(180deg,rgba(18,28,38,.94),rgba(10,17,24,.94));box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none}
 #vitals{display:grid;gap:2px;min-width:4.5em}#mana{width:100%;height:.55em;accent-color:#4ba3ff}#season-banner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;margin:0;padding:.7em 1.2em;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;background:rgba(10,18,26,.94);border:1px solid rgba(212,175,106,.45);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}header{max-width:calc(100% - 60px);flex-wrap:wrap}#season:not(:empty){flex-basis:100%}
 #map-panel{position:absolute;right:10px;top:48px;width:clamp(88px,14vw,140px);margin:0;padding:5px;background:rgba(12,19,26,.92);border:1px solid rgba(212,175,106,.32);text-align:center;pointer-events:none;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45)}#map-panel canvas{height:auto;image-rendering:pixelated}header{max-width:calc(100% - clamp(110px,16vw,166px))}
-/* Menu chính & chọn chế độ: bố cục HD-2D JRPG điện ảnh — màn tiêu đề bất đối xứng + chọn chế độ 2 thẻ cổng song song. */
-main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint{opacity:0;pointer-events:none}
-#intro{z-index:3;overflow:auto;isolation:isolate;display:grid;place-content:end start;text-align:left;padding:clamp(28px,6vh,68px) clamp(28px,6vw,84px);background:#060913;transition:padding .3s ease}
-#intro:has(#modes:not([hidden])){place-content:center;padding:clamp(22px,4vh,48px) clamp(20px,4vw,48px)}
+/* Menu chính kiểu Soul Knight: logo nghiêng chữ đỏ nổi bật, nút vuông pixel bên trái, "Nhấn để bắt đầu" nhấp nháy & Chọn màn chơi. */
+main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint,main:has(#intro:not([hidden])) #pause-btn{opacity:0;pointer-events:none}
+#intro{z-index:3;overflow:auto;isolation:isolate;display:grid;place-content:space-between stretch;text-align:center;padding:clamp(22px,4vh,42px) clamp(20px,4vw,48px);background:#04070e}
+#intro:has(#modes:not([hidden])){place-content:center}
 #intro::before,#intro::after{content:"";position:fixed;inset:0;pointer-events:none}
-#intro::before{z-index:-3;background:82% center/cover no-repeat url("assets/pixel/menu/menu_title_bg.jpg");transition:opacity .55s ease,transform .7s ease}
-#intro .menu-bg-modes{position:fixed;inset:0;z-index:-2;pointer-events:none;background:center center/cover no-repeat url("assets/pixel/menu/menu_modes_bg.jpg");opacity:0;transform:scale(1.03);transition:opacity .55s ease,transform .7s ease}
+#intro::before{z-index:-3;background:center center/cover no-repeat url("assets/pixel/menu/menu_title_bg.jpg");filter:brightness(.76) contrast(1.1);transition:opacity .5s ease,transform .65s ease}
+#intro .menu-bg-modes{position:fixed;inset:0;z-index:-2;pointer-events:none;background:center center/cover no-repeat url("assets/pixel/menu/menu_modes_bg.jpg");opacity:0;transform:scale(1.03);transition:opacity .5s ease,transform .65s ease}
 #intro:has(#modes:not([hidden])) .menu-bg-modes{opacity:1;transform:scale(1)}
-#intro::after{z-index:-1;background:linear-gradient(90deg,rgba(5,9,18,.86) 0%,rgba(6,11,22,.54) 40%,rgba(6,11,22,.12) 74%,rgba(5,8,16,.2) 100%),linear-gradient(0deg,rgba(4,7,15,.82) 0%,rgba(4,7,15,.22) 38%,rgba(4,7,15,.28) 100%);transition:background .4s ease}
-#intro:has(#modes:not([hidden]))::after{background:radial-gradient(ellipse at 50% 44%,rgba(8,14,28,.46) 0%,rgba(5,9,18,.84) 76%,rgba(4,7,15,.94) 100%)}
+#intro::after{z-index:-1;background:radial-gradient(ellipse at 56% 58%,rgba(36,130,138,.22) 0%,rgba(5,9,18,.74) 55%,rgba(3,5,10,.95) 100%)}
+.sk-top-note{position:fixed;top:14px;right:18px;z-index:2;margin:0;font:600 11px/1.35 ui-monospace,Consolas,monospace;color:#b8c7dc;text-align:right;opacity:.85;pointer-events:none}
+.sk-side-btns{position:fixed;left:18px;bottom:22px;z-index:2;display:grid;gap:10px}
+.sk-side-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:6px;border:2.5px solid #121620;background:linear-gradient(180deg,#485672,#2d364a);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
+.sk-side-btn.blue{background:linear-gradient(180deg,#3d74b8,#24497d)}
+.sk-side-btn.gold{background:linear-gradient(180deg,#b59256,#7c6032)}
+.sk-side-btn:hover{transform:translateY(-2px);filter:brightness(1.14)}
+#intro:has(#modes:not([hidden])) .sk-side-btns,#intro:has(#modes:not([hidden])) .sk-top-note{display:none}
 .menu-sparks{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.menu-sparks i{position:absolute;width:4px;height:4px;border-radius:1px;background:#ffe799;box-shadow:0 0 12px 2px rgba(245,200,92,.82);opacity:0;animation:ff-drift var(--d,11s) var(--dl,0s) ease-in-out infinite}
+.menu-sparks i{position:absolute;width:4px;height:4px;border-radius:0;background:#8ef7ff;box-shadow:0 0 12px 2px rgba(120,245,255,.85);opacity:0;animation:ff-drift var(--d,11s) var(--dl,0s) ease-in-out infinite}
 @keyframes ff-drift{0%{transform:translate3d(0,18px,0) scale(.7);opacity:0}22%{opacity:.92}55%{transform:translate3d(22px,-36px,0) scale(1.15);opacity:1}82%{opacity:.45}100%{transform:translate3d(-10px,-80px,0) scale(.6);opacity:0}}
-.menu-card{position:relative;z-index:1;width:min(90vw,510px);padding:0;text-align:left;color:#f3ede0;transition:width .32s ease}
-.menu-card:has(#modes:not([hidden])){width:min(92vw,840px);text-align:center}
+.menu-card{position:relative;z-index:1;width:100%;max-width:960px;min-height:calc(100dvh - 84px);margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:#f3ede0}
+.menu-card:has(#modes:not([hidden])){min-height:auto;width:min(94vw,920px);justify-content:center}
 .menu-card [hidden]{display:none!important}
-.menu-eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;padding:5px 12px 5px 8px;border-radius:99px;background:rgba(10,16,32,.66);border:1px solid rgba(242,201,107,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.menu-eyebrow img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #f5cf72;image-rendering:pixelated}
-.menu-eyebrow span{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f7d784}
-.menu-card h2{margin:0 0 12px;font:800 clamp(42px,5.6vw,68px)/1.03 "Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.015em;background:linear-gradient(180deg,#fffef4 0%,#f9d986 52%,#c98c2e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 18px rgba(3,6,14,.95)) drop-shadow(0 1px 0 rgba(40,24,6,.85))}
-.menu-card:has(#modes:not([hidden])) h2{font-size:clamp(32px,4.2vw,48px);margin-bottom:8px}
-.menu-rule{display:flex;align-items:center;gap:10px;width:210px;margin:0 0 16px}
-.menu-card:has(#modes:not([hidden])) .menu-rule{margin:0 auto 14px;width:240px}
+.sk-logo-wrap{align-self:flex-start;margin-top:clamp(10px,3vh,28px);text-align:left;transform:rotate(-5deg);transform-origin:left center}
+.menu-card:has(#modes:not([hidden])) .sk-logo-wrap{align-self:center;transform:none;text-align:center;margin-top:0}
+.menu-card h2{margin:0;font:900 clamp(40px,6.2vw,74px)/1.02 ui-monospace,"Cascadia Mono",Consolas,"Segoe UI",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ffffff;text-shadow:0 5px 0 #101522,0 10px 26px rgba(0,0,0,.92)}
+.menu-card h2 .sk-red{color:#e63946;text-shadow:0 5px 0 #3a0b12,0 0 18px rgba(230,57,70,.5)}
+.menu-card:has(#modes:not([hidden])) h2{font-size:clamp(30px,4vw,44px);margin-bottom:8px;color:#ffeab8}
+.menu-rule{display:none}
+.menu-card:has(#modes:not([hidden])) .menu-rule{display:flex;align-items:center;gap:10px;width:240px;margin:0 auto 12px}
 .menu-rule::before,.menu-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,207,114,.92),rgba(245,207,114,.08))}
 .menu-rule::before{background:linear-gradient(90deg,rgba(245,207,114,.08),#f5cf72)}
 .menu-rule b{width:8px;height:8px;background:#ffe08a;transform:rotate(45deg);box-shadow:0 0 14px rgba(255,224,138,.9)}
-.menu-lead{margin:0 0 18px;max-width:40ch;font-size:15.5px;line-height:1.62;color:#e0e9f7;text-shadow:0 2px 14px rgba(3,6,14,.98)}
-.menu-roster{display:flex;align-items:center;margin:0 0 26px}
-.menu-roster img{width:40px;height:40px;margin-left:-8px;border-radius:9px;object-fit:cover;image-rendering:pixelated;border:1.5px solid rgba(242,201,107,.75);background:#0c1428;box-shadow:0 6px 14px rgba(0,0,0,.62);transition:transform .18s ease,border-color .18s ease}
-.menu-roster img:first-child{margin-left:0}
-.menu-roster img:hover{transform:translateY(-4px) scale(1.08);border-color:#fff0b8;z-index:2}
-.menu-roster-cap{margin-left:12px;font-size:12px;font-weight:700;letter-spacing:.03em;color:#f2d692;text-shadow:0 2px 10px rgba(3,6,14,.98)}
-.menu-modes-lead{margin:0 auto 22px;max-width:46ch;font-size:14.5px;line-height:1.55;color:#d2dff2;text-shadow:0 2px 12px rgba(3,6,14,.95)}
-.menu-card:has(#modes:not([hidden])) .menu-lead,.menu-card:has(#modes:not([hidden])) .menu-eyebrow,.menu-card:has(#modes:not([hidden])) .menu-roster{display:none}
+.menu-roster{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0}
+.menu-roster img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid #2b354a;background:#0d1426;box-shadow:0 6px 16px rgba(0,0,0,.72);transition:transform .16s ease,border-color .16s ease}
+.menu-roster img:hover{transform:translateY(-4px) scale(1.1);border-color:#ffe699}
+.menu-modes-lead{margin:0 auto 18px;max-width:48ch;font-size:14px;line-height:1.5;color:#d2dff2;text-shadow:0 2px 12px rgba(3,6,14,.95)}
+.menu-card:has(#modes:not([hidden])) .menu-roster{display:none}
 .menu-card button{font:inherit;cursor:pointer;transition:transform .16s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .menu-card button:focus-visible{outline:2px solid #fff3c4;outline-offset:3px}
-.menu-card #play{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:14px;min-width:256px;padding:15px 40px;border-radius:6px;border:1.5px solid #ffedb8;background:linear-gradient(180deg,#fde8a8 0%,#e4ab3e 56%,#c1821e 100%);color:#191005;font-size:16px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 34px rgba(218,162,56,.4),0 4px 0 #754a10,inset 0 1px 0 rgba(255,253,240,.92)}
-.menu-card #play::before,.menu-card #play::after{content:"◆";font-size:9px;color:#5e3a0a;opacity:.88}
-.menu-card #play:hover,.menu-card #play:focus-visible{background:linear-gradient(180deg,#fff5cc 0%,#f2bf56 56%,#d19228 100%);transform:translateY(-2px);box-shadow:0 18px 40px rgba(242,201,107,.55),0 6px 0 #754a10,inset 0 1px 0 rgba(255,255,248,.96)}
-.menu-card #play:active{transform:translateY(1px);box-shadow:0 5px 14px rgba(218,162,56,.28),0 1px 0 #754a10}
-#modes{display:grid;gap:16px;animation:menu-in .26s ease-out}
+.menu-card #play{margin-bottom:clamp(14px,4vh,34px);padding:12px 34px;border-radius:6px;border:2px solid rgba(142,247,255,.45);background:rgba(10,18,32,.68);color:#f0faff;font:800 clamp(17px,2.2vw,22px)/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 12px rgba(100,235,255,.7);box-shadow:0 0 28px rgba(80,220,240,.22);animation:skPulse 1.6s ease-in-out infinite}
+.menu-card #play:hover,.menu-card #play:focus-visible{background:rgba(24,42,68,.88);border-color:#ffe694;color:#fff8d6;transform:scale(1.04)}
+@keyframes skPulse{0%,100%{opacity:.78;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#modes{display:grid;gap:14px;animation:menu-in .26s ease-out}
 @keyframes menu-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
-.mode-btn{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:0;border-radius:12px;overflow:hidden;text-align:left;color:#f3ede0;border:1.5px solid rgba(217,173,82,.38);background:linear-gradient(175deg,rgba(15,23,42,.90),rgba(8,13,26,.95));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(2,5,14,.72),inset 0 1px 0 rgba(255,244,210,.14)}
-#offline{border-color:rgba(245,207,114,.72);background:linear-gradient(165deg,rgba(28,24,46,.92) 0%,rgba(12,19,36,.95) 60%,rgba(34,20,30,.92) 100%);box-shadow:0 20px 48px rgba(2,5,14,.78),0 0 32px rgba(245,207,114,.16),inset 0 1px 0 rgba(255,246,214,.22)}
-.mode-btn:hover,.mode-btn:focus-visible{transform:translateY(-4px);border-color:#f8d682;box-shadow:0 24px 52px rgba(2,5,14,.84),0 0 0 1px rgba(245,207,114,.42),0 0 38px rgba(245,207,114,.24)}
+.mode-btn{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:0;border-radius:12px;overflow:hidden;text-align:left;color:#f3ede0;border:2px solid #59657d;background:linear-gradient(175deg,rgba(26,33,48,.94),rgba(14,19,30,.97));box-shadow:0 16px 40px rgba(2,5,14,.76),inset 0 2px 0 rgba(255,255,255,.12)}
+#offline{border-color:#d8b062;background:linear-gradient(165deg,rgba(36,30,52,.94) 0%,rgba(16,22,38,.96) 62%,rgba(40,24,34,.94) 100%);box-shadow:0 18px 44px rgba(2,5,14,.8),0 0 28px rgba(245,207,114,.16),inset 0 2px 0 rgba(255,244,210,.2)}
+.mode-btn:hover,.mode-btn:focus-visible{transform:translateY(-4px);border-color:#ffe394;box-shadow:0 22px 48px rgba(2,5,14,.86),0 0 34px rgba(245,207,114,.25)}
 .mode-btn:active{transform:translateY(-1px)}
-.mode-banner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px 14px;background:radial-gradient(circle at 50% 80%,rgba(245,207,114,.22),rgba(10,16,32,.65) 72%);border-bottom:1px solid rgba(245,207,114,.22)}
-#online .mode-banner{background:radial-gradient(circle at 50% 80%,rgba(130,174,230,.18),rgba(10,16,32,.72) 72%);border-bottom-color:rgba(150,180,220,.2)}
-.mode-banner img{width:60px;height:60px;border-radius:10px;object-fit:cover;image-rendering:pixelated;border:1.5px solid rgba(245,207,114,.78);box-shadow:0 8px 18px rgba(0,0,0,.62)}
-.mode-banner img.hero-mid{width:70px;height:70px;transform:translateY(-3px);border-color:#ffe9a8;box-shadow:0 10px 22px rgba(0,0,0,.7),0 0 16px rgba(245,207,114,.35)}
-#online .mode-banner img{border-color:rgba(156,186,226,.55);filter:saturate(.82) brightness(.92)}
+.mode-banner{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px 14px;background:radial-gradient(circle at 50% 80%,rgba(245,207,114,.2),rgba(10,16,32,.68) 72%);border-bottom:1px solid rgba(245,207,114,.22)}
+#online .mode-banner{background:radial-gradient(circle at 50% 80%,rgba(110,175,245,.18),rgba(10,16,32,.74) 72%);border-bottom-color:rgba(140,175,220,.2)}
+.mode-banner img{width:62px;height:62px;border-radius:12px;object-fit:cover;border:2px solid rgba(245,207,114,.78);background:#0d1426;box-shadow:0 8px 18px rgba(0,0,0,.62)}
+.mode-banner img.hero-mid{width:74px;height:74px;transform:translateY(-3px);border-color:#ffedb8}
+#online .mode-banner img{border-color:rgba(145,180,225,.58)}
 .mode-body{display:grid;gap:9px;padding:4px 20px 18px;flex:1;align-content:start}
 .mode-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mode-name{display:inline-flex;align-items:center;gap:8px;font:800 18.5px/1.2 "Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.015em;color:#fff8e6;white-space:nowrap}
+.mode-name{display:inline-flex;align-items:center;gap:8px;font:900 18.5px/1.2 ui-monospace,Consolas,"Segoe UI",sans-serif;color:#fff8e6;white-space:nowrap}
 .mode-name::before{content:"◆";font-size:9px;color:#f5cf72}
-#online .mode-name::before{color:#8faad4}
+#online .mode-name::before{color:#7eb4f0}
 .mode-tag{padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-#offline .mode-tag{background:linear-gradient(180deg,#fce6a4,#dfb048);color:#1a1106;box-shadow:0 2px 10px rgba(245,207,114,.32)}
-#online .mode-tag{background:rgba(162,184,218,.14);color:#c2d2ea;border:1px solid rgba(162,184,218,.32)}
+#offline .mode-tag{background:linear-gradient(180deg,#fce6a4,#dfb048);color:#1a1106}
+#online .mode-tag{background:rgba(145,180,225,.16);color:#c2d6f0;border:1px solid rgba(145,180,225,.35)}
 .mode-desc{font-size:13.5px;line-height:1.54;color:#c7d4e8}
-#online .mode-desc{color:#9caecc}
+#online .mode-desc{color:#9eb2d0}
 .mode-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.mode-traits span{padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600;color:#eed9a4;background:rgba(242,201,107,.12);border:1px solid rgba(242,201,107,.28)}
-#online .mode-traits span{color:#b4c6e0;background:rgba(150,180,220,.1);border-color:rgba(150,180,220,.24)}
-.mode-cta{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,244,210,.1);display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:#f7d784;letter-spacing:.02em}
-#online .mode-cta{color:#9db2d2}
+.mode-traits span{padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;color:#eed9a4;background:rgba(242,201,107,.12);border:1px solid rgba(242,201,107,.28)}
+#online .mode-traits span{color:#b4caea;background:rgba(140,175,225,.12);border-color:rgba(140,175,225,.26)}
+.mode-cta{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,244,210,.1);display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#f7d784}
+#online .mode-cta{color:#9ab6dc}
 #online-note:empty{display:none}
-#online-note{margin:0 auto;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:600;color:#ffe6aa;background:rgba(16,24,42,.92);border:1px solid rgba(242,201,107,.48);border-left:3px solid #f5cf72}
+#online-note{margin:0 auto;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:700;color:#ffe6aa;background:rgba(16,24,42,.94);border:1.5px solid rgba(242,201,107,.5);border-left:4px solid #f5cf72}
+@media(max-width:720px){.mode-grid{grid-template-columns:1fr}}
 .mode-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
 .menu-card #back{padding:9px 18px;border-radius:6px;border:1px solid rgba(217,173,82,.42);background:rgba(10,16,30,.85);color:#e4ebf7;font-size:13.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .menu-card #back:hover,.menu-card #back:focus-visible{border-color:#f5cf72;background:rgba(20,31,54,.96);color:#fff8e6;transform:translateY(-1px)}
 .menu-card #back:active{transform:translateY(1px)}
 .menu-keys{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;font-size:12px;letter-spacing:.02em;color:#aab9d1;text-shadow:0 2px 8px rgba(3,6,14,.95)}
-.menu-card:has(#modes:not([hidden])) .menu-keys{justify-content:center;margin-top:14px}
+.menu-card:has(#modes:not([hidden])) .menu-keys{justify-content:center;margin-top:10px}
 .menu-keys span{display:inline-flex;align-items:center;gap:5px}
 .menu-keys kbd{padding:2px 6px;border-radius:3px;font:700 11px/1.2 ui-monospace,Consolas,monospace;color:#f7e8c4;background:rgba(12,19,34,.88);border:1px solid rgba(217,173,82,.42);box-shadow:0 2px 0 rgba(0,0,0,.55)}
 @media(max-aspect-ratio:4/3){
   #intro{place-content:end center;text-align:center;padding:24px 20px max(28px,5vh)}
-  #intro:has(#modes:not([hidden])){place-content:center;padding:20px 18px}
+  #intro:has(#modes:not([hidden])){place-content:center;padding:18px 16px}
   #intro::before{background-position:86% 24%}
   #intro::after{background:linear-gradient(180deg,rgba(6,10,20,.06) 0%,rgba(6,10,20,.24) 46%,rgba(6,10,20,.90) 84%,rgba(5,8,16,.97) 100%)}
   .menu-card{text-align:center}
@@ -95,35 +124,38 @@ main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint{opaci
   .menu-roster{justify-content:center}
   .menu-keys{justify-content:center}
 }
-@media(max-width:720px){
-  #intro{padding:18px 16px max(22px,4vh)}
-  .mode-grid{grid-template-columns:1fr}
-  .mode-banner img{width:52px;height:52px}
-  .mode-banner img.hero-mid{width:60px;height:60px}
+@media(max-width:860px){.stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  #intro{padding:16px 14px max(20px,4vh)}
+  .hub-banner-btn{flex-direction:column;align-items:flex-start}
+  .stage-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.menu-sparks i,#modes{animation:none}#intro::before,#intro .menu-bg-modes,.menu-card,.menu-card button{transition:none}}
-@media(prefers-reduced-transparency:reduce){.mode-btn,.menu-eyebrow{background:#0f172a;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.hub-banner-btn,.stage-card,.menu-eyebrow{background:#0f172a;backdrop-filter:none;-webkit-backdrop-filter:none}}
 #hub-dialog{--dlg-accent:#e8bc60;position:absolute;z-index:5;bottom:max(20px,4.5%);left:50%;transform:translateX(-50%);width:min(92vw,740px);max-height:78dvh;overflow:visible;padding:0;border-radius:12px;border:1.5px solid rgba(236,192,104,.78);background:linear-gradient(165deg,rgba(16,24,44,.95) 0%,rgba(9,14,28,.98) 60%,rgba(14,18,34,.97) 100%);color:#f6efdf;box-shadow:0 24px 60px rgba(2,5,14,.86),0 0 0 1px rgba(255,244,210,.1) inset,0 0 36px color-mix(in srgb,var(--dlg-accent) 18%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #hub-dialog::before,#hub-dialog::after{content:"";position:absolute;width:18px;height:18px;border-color:var(--dlg-accent);border-style:solid;pointer-events:none;opacity:.9}
 #hub-dialog::before{top:7px;left:7px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
 #hub-dialog::after{bottom:7px;right:7px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}
 #hub-inner{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;padding:18px 20px 16px;max-height:70dvh;overflow:auto}
-#hub-avatar{position:relative;width:124px;height:124px;flex:0 0 124px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--dlg-accent);background:radial-gradient(circle at 35% 30%,rgba(255,248,224,.14),rgba(8,13,26,.96));box-shadow:0 12px 28px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--dlg-accent) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.25);font-size:32px;overflow:hidden;transition:box-shadow .2s ease}
+#hub-avatar{position:relative;width:132px;height:132px;flex:0 0 132px;display:grid;place-items:center;border-radius:18px;border:2.5px solid var(--dlg-accent);background:#0d1426;box-shadow:0 12px 28px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--dlg-accent) 44%,transparent),inset 0 1px 0 rgba(255,255,255,.25);font-size:32px;overflow:hidden;transition:box-shadow .2s ease}
 #hub-avatar.is-emblem{width:76px;height:76px;border-radius:14px;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--dlg-accent) 30%,rgba(28,38,64,.95)),rgba(10,16,30,.98))}
 .dlg-emblem-icon{font-size:34px;line-height:1;filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--dlg-accent) 60%,transparent))}
-#hub-avatar img,#hub-avatar canvas.dlg-portrait{width:100%;height:100%;display:block;object-fit:cover;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:center bottom;transition:filter .25s ease}
-#hub-avatar[data-talking="1"] img.dlg-art{animation:dlgTalk .24s ease-in-out infinite alternate}
-#hub-avatar[data-talking="1"]{box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 28px color-mix(in srgb,var(--dlg-accent) 78%,transparent),0 0 0 2px color-mix(in srgb,var(--dlg-accent) 55%,transparent)}
-#hub-avatar[data-mood="sad"] img.dlg-art{filter:saturate(.82) brightness(.9) contrast(1.04)}
-#hub-avatar[data-mood="excited"] img.dlg-art{filter:brightness(1.08) saturate(1.12)}
-#hub-avatar[data-mood="happy"] img.dlg-art{filter:brightness(1.05) saturate(1.06)}
-#hub-avatar[data-mood="shy"]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,130,170,.16),transparent 72%);pointer-events:none}
-.dlg-emote{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:99px;font:700 12px/1.2 system-ui,sans-serif;color:#fff9e6;background:rgba(10,16,30,.86);border:1px solid color-mix(in srgb,var(--dlg-accent) 70%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.65);animation:dlgEmote 1.8s ease-in-out infinite;pointer-events:none}
+#hub-avatar img.dlg-art{width:100%;height:100%;display:block;object-fit:cover;image-rendering:auto;transform-origin:center 88%;transition:filter .25s ease;animation:chibiIdle 2.2s ease-in-out infinite}
+#hub-avatar canvas.dlg-portrait{width:100%;height:100%;display:block;object-fit:cover;image-rendering:pixelated}
+#hub-avatar[data-talking="1"] img.dlg-art{animation:chibiTalk .2s cubic-bezier(.34,1.65,.64,1) infinite alternate}
+#hub-avatar[data-talking="1"]{box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 30px color-mix(in srgb,var(--dlg-accent) 82%,transparent),0 0 0 2px color-mix(in srgb,var(--dlg-accent) 55%,transparent)}
+#hub-avatar[data-mood="sad"] img.dlg-art{filter:saturate(.78) brightness(.88) contrast(1.04)}
+#hub-avatar[data-mood="sad"]::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,24,52,.52) 0%,transparent 52%);pointer-events:none}
+#hub-avatar[data-mood="excited"] img.dlg-art{filter:brightness(1.07) saturate(1.12)}
+#hub-avatar[data-mood="happy"] img.dlg-art{filter:brightness(1.04) saturate(1.06)}
+#hub-avatar[data-mood="shy"]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,rgba(255,126,176,.22),transparent 70%);pointer-events:none}
+.dlg-emote{position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:99px;font:700 13px/1.2 system-ui,sans-serif;color:#fff9e6;background:rgba(10,16,30,.88);border:1.5px solid color-mix(in srgb,var(--dlg-accent) 75%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.65);animation:dlgEmote 1.4s ease-in-out infinite;pointer-events:none}
 .dlg-talk-ind{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:none;gap:4px;padding:4px 8px;border-radius:99px;background:rgba(10,16,30,.88);border:1px solid color-mix(in srgb,var(--dlg-accent) 60%,transparent);pointer-events:none}
 #hub-avatar[data-talking="1"] .dlg-talk-ind{display:flex}
 .dlg-talk-ind i{display:block;width:4px;height:4px;border-radius:50%;background:var(--dlg-accent);animation:dlgDot .55s ease-in-out infinite}
 .dlg-talk-ind i:nth-child(2){animation-delay:.14s}.dlg-talk-ind i:nth-child(3){animation-delay:.28s}
-@keyframes dlgTalk{from{transform:translateY(0) scale(1)}to{transform:translateY(-2.5px) scale(1.03)}}
+@keyframes chibiIdle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.03,.97)}}
+@keyframes chibiTalk{0%{transform:translateY(2px) scale(1.08,.92) rotate(-3deg)}100%{transform:translateY(-6px) scale(.94,1.08) rotate(3deg)}}
 @keyframes dlgEmote{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes dlgDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
 #hub-col{min-width:0;display:grid;gap:10px}
@@ -149,31 +181,31 @@ main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint{opaci
 #hub-foot span{display:inline-flex;align-items:center;gap:5px}
 #hub-foot kbd{padding:2px 6px;border-radius:3px;font:700 10.5px/1.15 ui-monospace,Consolas,monospace;color:#f7e8c4;background:rgba(16,24,42,.92);border:1px solid rgba(217,173,82,.38);box-shadow:0 1px 0 rgba(0,0,0,.5)}
 @media(max-width:600px){#hub-inner{grid-template-columns:1fr;gap:12px}#hub-avatar{width:88px;height:88px}}
-#swap-hero{margin-left:2px;padding:3px 9px;border:1px solid #c99b49;border-radius:7px;background:rgba(46,34,24,.88);color:#ffe89e;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto}#swap-hero:hover{background:#523c26;color:#fff8d6}</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><div class="menu-bg-modes" aria-hidden="true"></div><div class="menu-sparks" aria-hidden="true"><i style="left:54%;top:62%;--d:10s;--dl:-2s"></i><i style="left:68%;top:48%;--d:13s;--dl:-5s"></i><i style="left:79%;top:70%;--d:9s;--dl:-1s"></i><i style="left:61%;top:78%;--d:12s;--dl:-7s"></i><i style="left:86%;top:54%;--d:11s;--dl:-4s"></i><i style="left:46%;top:72%;--d:14s;--dl:-9s"></i><i style="left:73%;top:36%;--d:12s;--dl:-3s"></i><i style="left:90%;top:68%;--d:10s;--dl:-6s"></i></div><section class="menu-card"><div class="menu-eyebrow"><img src="assets/pixel/portraits/den.jpg" alt="Người Gác Đèn"><span>Lâu Đài Anh Hùng · 4 Mùa Hầm Ngục</span></div><h2 id="intro-title">Hầm Đom Đóm</h2><div class="menu-rule" aria-hidden="true"><b></b></div><p class="menu-lead">Thắp đèn giữa đêm sâu, dẫn đàn đom đóm lướt né đạn và chinh phục bốn mùa hầm ngục cùng 10 anh hùng.</p><div class="menu-roster" aria-label="Đội hình anh hùng"><img src="assets/pixel/portraits/den.jpg" alt="Người Gác Đèn"><img src="assets/pixel/portraits/suong.jpg" alt="Phù Thủy Sương"><img src="assets/pixel/portraits/gio.jpg" alt="Kiếm Khách Gió"><img src="assets/pixel/portraits/lua.jpg" alt="Hiệp Sĩ Ánh Lửa"><img src="assets/pixel/portraits/hon.jpg" alt="Pháp Sư Linh Hồn"><img src="assets/pixel/portraits/ninja.jpg" alt="Ninja Bóng Đêm"><span class="menu-roster-cap">+4 Anh hùng khác</span></div><button id="play">Chơi ngay</button><div id="modes" hidden><p class="menu-modes-lead">Chọn hành trình của bạn trước khi bước qua Cổng Hầm Ngục.</p><div class="mode-grid"><button id="offline" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/portraits/suong.jpg" alt=""><img class="hero-mid" src="assets/pixel/portraits/den.jpg" alt=""><img src="assets/pixel/portraits/lua.jpg" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi đơn</span><span class="mode-tag">Sẵn sàng</span></span><span class="mode-desc">Tự do khám phá Lâu Đài, trồng thảo dược, nghỉ ghế ngắm đom đóm và chinh phục 4 Trùm Cuồng Nộ.</span><span class="mode-traits"><span>10 Anh hùng</span><span>Né Hoàn Hảo</span><span>4 Trùm 2 Pha</span></span><span class="mode-cta"><span>Bước vào Lâu Đài</span><span>→</span></span></span></button><button id="online" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/portraits/gio.jpg" alt=""><img class="hero-mid" src="assets/pixel/portraits/kysu.jpg" alt=""><img src="assets/pixel/portraits/cung.jpg" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi cùng bạn</span><span class="mode-tag">Sắp ra mắt</span></span><span class="mode-desc">Lập tổ đội trực tuyến để phối hợp kỹ năng cùng bạn bè và đối đầu những tầng hầm ngục khốc liệt hơn.</span><span class="mode-traits"><span>Co-op 2–4 người</span><span>Đấu Trùm Tổ Đội</span></span><span class="mode-cta"><span>Đang phát triển</span><span>✦</span></span></span></button></div><p id="online-note" role="status"></p><div class="mode-footer"><button id="back">← Quay lại</button></div></div><p class="menu-keys"><span><kbd>Enter</kbd> Xác nhận</span><span><kbd>Esc</kbd> Quay lại</span><span><kbd>F</kbd> Toàn màn hình</span></p></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
-<script src="js/config.js?v=20261207s"></script>
-<script src="js/hub.js?v=20261207l"></script>
+#swap-hero{margin-left:2px;padding:3px 9px;border:1px solid #c99b49;border-radius:7px;background:rgba(46,34,24,.88);color:#ffe89e;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto}#swap-hero:hover{background:#523c26;color:#fff8d6}</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><div id="sk-vitals"><div class="sk-bar"><span class="sk-ico">❤️</span><div class="sk-track"><span id="sk-hp-fill" class="sk-fill hp"></span><span id="sk-hp-txt" class="sk-val">3/3</span></div></div><div class="sk-bar"><span class="sk-ico">🛡️</span><div class="sk-track"><span id="sk-armor-fill" class="sk-fill armor"></span><span id="sk-armor-txt" class="sk-val">5/5</span></div></div><div class="sk-bar"><span class="sk-ico">💎</span><div class="sk-track"><span id="sk-mana-fill" class="sk-fill mana"></span><span id="sk-mana-txt" class="sk-val">100/100</span></div></div></div><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><button id="pause-btn" type="button" title="Tạm dừng (P / Esc)">⏸</button><div id="sk-pause" hidden role="dialog" aria-modal="true" aria-label="Tạm dừng"><div class="sk-pbox"><div class="sk-phead"><div class="sk-pava"><img id="sk-pava-img" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""></div><div class="sk-ribbon">TẠM DỪNG</div></div><div id="sk-buffs" class="sk-buffs"><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div></div><div class="sk-pbtns"><button id="sk-home" class="sk-pbtn" type="button" title="Về Lâu Đài">🏠</button><button id="sk-resume" class="sk-pbtn play-main" type="button" title="Tiếp tục">▶</button><button id="sk-mute" class="sk-pbtn" type="button" title="Âm thanh">🔊</button></div></div></div><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><div class="menu-bg-modes" aria-hidden="true"></div><div class="menu-sparks" aria-hidden="true"><i style="left:54%;top:62%;--d:10s;--dl:-2s"></i><i style="left:68%;top:48%;--d:13s;--dl:-5s"></i><i style="left:79%;top:70%;--d:9s;--dl:-1s"></i><i style="left:61%;top:78%;--d:12s;--dl:-7s"></i><i style="left:86%;top:54%;--d:11s;--dl:-4s"></i><i style="left:46%;top:72%;--d:14s;--dl:-9s"></i><i style="left:73%;top:36%;--d:12s;--dl:-3s"></i><i style="left:90%;top:68%;--d:10s;--dl:-6s"></i></div><p class="sk-top-note">LƯU Ý: Dữ liệu trò chơi được lưu cục bộ<br>trên trình duyệt của bạn.</p><div class="sk-side-btns"><button class="sk-side-btn" type="button" title="Chọn màn chơi" onclick="showMenu(true)">🗺️</button><button class="sk-side-btn blue" type="button" title="Vào Lâu Đài ngay" onclick="begin()">🏰</button><button class="sk-side-btn gold" type="button" title="Toàn màn hình (F)" onclick="toggleFull()">⚙️</button></div><section class="menu-card"><div class="sk-logo-wrap"><h2 id="intro-title">HẦM <span class="sk-red">Đ</span>OM Đ<span class="sk-red">Ó</span>M</h2><div class="menu-rule" aria-hidden="true"><b></b></div><div class="menu-roster" aria-label="Đội hình Chibi"><img src="assets/pixel/chibi/den.jpg?v=20261213f" alt="Người Gác Đèn"><img src="assets/pixel/chibi/suong.jpg?v=20261213f" alt="Phù Thủy Sương"><img src="assets/pixel/chibi/gio.jpg?v=20261213f" alt="Kiếm Khách Gió"><img src="assets/pixel/chibi/lua.jpg?v=20261213f" alt="Hiệp Sĩ Ánh Lửa"><img src="assets/pixel/chibi/kysu.jpg?v=20261213f" alt="Kỹ Sư Cơ Giáp"><img src="assets/pixel/chibi/nguyet.jpg?v=20261213f" alt="Nữ Hoàng Huyết Nguyệt"></div></div><button id="play">Nhấn để bắt đầu</button><div id="modes" hidden><p class="menu-modes-lead">Chọn chế độ chơi Offline (Chơi đơn) hoặc Online (Co-op cùng bạn bè).</p><div class="mode-grid"><button id="offline" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/chibi/suong.jpg?v=20261213f" alt=""><img class="hero-mid" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""><img src="assets/pixel/chibi/lua.jpg?v=20261213f" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi đơn (Offline)</span><span class="mode-tag">Sẵn sàng</span></span><span class="mode-desc">Khám phá Lâu Đài Anh Hùng, chọn 10 nhân vật, rèn vũ khí, trồng thảo dược và chinh phục 4 mùa hầm ngục.</span><span class="mode-traits"><span>10 Anh hùng</span><span>Giáp tự hồi</span><span>4 Trùm 2 Pha</span></span><span class="mode-cta"><span>Bước vào Lâu Đài</span><span>→</span></span></span></button><button id="online" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/chibi/gio.jpg?v=20261213f" alt=""><img class="hero-mid" src="assets/pixel/chibi/kysu.jpg?v=20261213f" alt=""><img src="assets/pixel/chibi/cung.jpg?v=20261213f" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi cùng bạn (Online)</span><span class="mode-tag">Sắp ra mắt</span></span><span class="mode-desc">Lập tổ đội trực tuyến 2–4 người để phối hợp chiêu thức và cùng nhau săn Trùm hầm ngục.</span><span class="mode-traits"><span>Co-op 2–4 người</span><span>Phòng Trùm Tổ Đội</span></span><span class="mode-cta"><span>Đang phát triển</span><span>✦</span></span></span></button></div><p id="online-note" role="status"></p><div class="mode-footer"><button id="back">← Quay lại</button></div></div><p class="menu-keys"><span><kbd>Enter</kbd> Xác nhận</span><span><kbd>Esc</kbd> Quay lại / Tạm dừng</span><span><kbd>F</kbd> Toàn màn hình</span></p></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
+<script src="js/config.js?v=20261213l"></script>
+<script src="js/hub.js?v=20261213j"></script>
 <script src="js/floor.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/state.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/flow.js?v=20261207j"></script>
-<script src="js/swarm.js"></script>
-<script src="js/enemies.js?v=20261207r"></script>
-<script src="js/input.js"></script>
+<script src="js/flow.js?v=20261213g"></script>
+<script src="js/swarm.js?v=20261213g"></script>
+<script src="js/enemies.js?v=20261213g"></script>
+<script src="js/input.js?v=20261213i"></script>
 <script src="js/lighting.js"></script>
 <script src="js/render.js"></script>
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/pixdata.js"></script>
 <script src="js/vendor/models.js"></script>
 <script src="js/vendor/gemini-models.js"></script>
-<script src="js/portraits.js?v=20261207q"></script>
+<script src="js/portraits.js?v=20261213f"></script>
 <script src="js/systems.js?v=20261207q"></script>
 <script src="js/hero-skills.js"></script>
 <script src="js/hero-life.js?v=20261207m"></script>
-<script src="js/main.js?v=20261207s"></script>
+<script src="js/main.js?v=20261213g"></script>
 <script src="js/hd2d-textures.js"></script>
 <script src="js/hub-assets.js"></script>
 <script src="js/skill-vfx.js"></script>
-<script src="js/hd2d-hub.js?v=20261207j"></script>
-<script src="js/three-view.js?v=20261207k"></script>
+<script src="js/hd2d-hub.js?v=20261213l"></script>
+<script src="js/three-view.js?v=20261213l"></script>
 </html>

@@ -84,14 +84,15 @@ C.heroes=[
 
 // Cảnh 3D: camera nghiêng, chiều cao tường/trụ, ánh sáng và hạt bay theo từng môi trường (0 = đảo).
 C.view3d={pixelW:480,fov:38,camHeight:760,camBack:560,follow:.16,wallHeight:52,southWall:18,pillarHeight:66,ceiling:10,thick:40,
-  sprite:2,feet:6,flyHeight:18,flyLight:{color:"#d8f27a",intensity:90,distance:190,orbit:.45},
-  lantern:{color:"#ffcf8f",intensity:120,height:34},bossHeight:26,farTint:.38,
+  sprite:2,feet:6,flyHeight:18,flyLight:{color:"#d8f27a",intensity:.13,budget:.48,distance:155},
+  lantern:{color:"#ffcf8f",intensity:.65,height:48},bossHeight:26,farTint:.38,
+  hubLight:{castle:{day:.68,night:.95},garden:{day:.15,night:1},maxIntensity:.52,haloOpacity:.28},
   biomes:[
-    {name:"Vườn Hoàng Gia",bg:"#203149",sky:"#dee6ff",ground:"#9bada2",hemi:1.55,sun:"#ffedc3",sunI:2.15,dots:{n:300,color:"#ffe9a8",size:3,kind:"drift"}},
-           {name:"Đảo Lá Thu",bg:"#140d12",sky:"#8a6e80",ground:"#1c120e",hemi:.5,sun:"#ffcfa8",sunI:1.7,dots:{n:70,color:"#e0843a",size:3,kind:"drift"}},
-           {name:"Đảo Tuyết",bg:"#0b1322",sky:"#a2bce0",ground:"#3a4a66",hemi:.5,sun:"#d6e6ff",sunI:1.7,dots:{n:500,color:"#ffffff",size:4.5,kind:"snow"}},
-    {name:"Hang Bướm Đêm",bg:"#050403",sky:"#a8906e",ground:"#21170f",hemi:.6,sun:"#ffd9a0",sunI:.45,dots:{n:150,color:"#ffe2b0",size:2.5,kind:"dust"}},
-    {name:"Đầm Nấm Mưa",bg:"#081616",sky:"#688780",ground:"#182923",hemi:.46,sun:"#b4e7cc",sunI:.8,dots:{n:160,color:"#b5d6df",size:2,kind:"rain"}}]};
+    {name:"Vườn Hoàng Gia",bg:"#203149",sky:"#dee6ff",ground:"#9bada2",hemi:1.2,sun:"#ffedc3",sunI:1.45,localLight:.5,dots:{n:300,color:"#ffe9a8",size:3,kind:"drift"}},
+    {name:"Đảo Lá Thu",bg:"#1b141b",sky:"#c5adc0",ground:"#725a56",hemi:.88,sun:"#ffd5b1",sunI:1.16,localLight:.86,dots:{n:70,color:"#e0843a",size:3,kind:"drift"}},
+    {name:"Đảo Tuyết",bg:"#142033",sky:"#b7cdea",ground:"#687d9e",hemi:.78,sun:"#e1edff",sunI:.96,localLight:.53,dots:{n:500,color:"#ffffff",size:4.5,kind:"snow"}},
+    {name:"Hang Bướm Đêm",bg:"#0d0a0b",sky:"#c0a9a1",ground:"#69534b",hemi:.84,sun:"#ffdaae",sunI:.83,localLight:1,dots:{n:150,color:"#ffe2b0",size:2.5,kind:"dust"}},
+    {name:"Đầm Nấm Mưa",bg:"#081918",sky:"#a3c5bd",ground:"#517467",hemi:.9,sun:"#c4efdb",sunI:1.02,localLight:.79,dots:{n:340,color:"#afdce9",size:3,kind:"drip"}}]};
 const el=id=>document.getElementById(id), tau=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const entryX=C.wall+C.playerRadius, midY=C.height/2;

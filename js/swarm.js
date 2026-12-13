@@ -59,13 +59,15 @@ function flyStep(f,dt){
     if(e.spawnWarning||e.hp<=0||f.hits.has(e)||Math.hypot(e.x-x-f.dx*along,e.y-y-f.dy*along)>e.r+C.flyRadius*(back?returnScale:1))continue;
     f.hits.add(e);
     if(e.type==="boss"&&e.phase!=="stun"){
-      beep(0,true);
+      const bonus=back?Math.min(C.sweepBonus,f.batch.targets.size):0;
+      damageEnemy(e,(back?(C.returnDamage+bonus)*.75:C.damage*.75),false);
       sparks.push({x:x+f.dx*along,y:y+f.dy*along,until:time+C.boss.sparkTime});
+      beep(0);
       continue;
     }
     // Gọi về: mỗi con đã bị quét trước đó trong cùng cú thả cộng thêm 1 sát thương (con thứ 2 trở đi sáng vàng).
     const bonus=back?Math.min(C.sweepBonus,f.batch.targets.size):0;
-    damageEnemy(e,back?(C.returnDamage+bonus)*(C.seasons[roomBiome(room)]?.buff.damage??1):C.damage);
+    damageEnemy(e,back?(C.returnDamage+bonus)*(C.seasons[roomBiome(room)]?.buff.damage??1):C.damage,!!bonus||e.type==="boss");
     if(bonus)e.critAt=time;
     if(back){
       const batch=f.batch;

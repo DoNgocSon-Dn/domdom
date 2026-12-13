@@ -252,15 +252,16 @@ function drawHeroPortrait(ctx,id,mood,talking,t){
 }
 
 const PORTRAIT_IMAGES={
-  den:"assets/pixel/portraits/den.jpg",
-  suong:"assets/pixel/portraits/suong.jpg",
-  gio:"assets/pixel/portraits/gio.jpg",
-  lua:"assets/pixel/portraits/lua.jpg",
-  kysu:"assets/pixel/portraits/kysu.jpg",
-  hon:"assets/pixel/portraits/hon.jpg",
-  ninja:"assets/pixel/portraits/ninja.jpg",
-  cung:"assets/pixel/portraits/cung.jpg",
-  kim:"assets/pixel/portraits/kim.jpg"
+  den:"assets/pixel/chibi/den.jpg?v=20261213f",
+  suong:"assets/pixel/chibi/suong.jpg?v=20261213f",
+  gio:"assets/pixel/chibi/gio.jpg?v=20261213f",
+  lua:"assets/pixel/chibi/lua.jpg?v=20261213f",
+  kysu:"assets/pixel/chibi/kysu.jpg?v=20261213f",
+  hon:"assets/pixel/chibi/hon.jpg?v=20261213f",
+  ninja:"assets/pixel/chibi/ninja.jpg?v=20261213f",
+  cung:"assets/pixel/chibi/cung.jpg?v=20261213f",
+  kim:"assets/pixel/chibi/kim.jpg?v=20261213f",
+  nguyet:"assets/pixel/chibi/nguyet.jpg?v=20261213f"
 };
 const portraitImgOk={};
 for(const [k,src] of Object.entries(PORTRAIT_IMAGES)){

@@ -81,9 +81,13 @@ function waypoint(e){
   return goal;
 }
 
-function damageEnemy(e,damage){
+function damageEnemy(e,damage,isCrit=false){
   if(e.hp<=0)return;
-  e.hp-=damage=moonDamage(damage);
+  const crit=isCrit||Math.random()<.22;
+  const raw=moonDamage(damage)*(crit?1.75:1);
+  const shown=Math.max(1,Math.round(raw*2));
+  e.hp-=raw;
+  if(typeof dmgPopups!=="undefined")dmgPopups.push({x:e.x+(Math.random()-.5)*14,y:e.y-10,val:shown,crit,at:time});
   if(e.hp<=0&&e.hazard)hazards=hazards.filter(h=>h!==e.hazard);
   if(e.hp<=0&&e.type!=="boss")coinDrops.push({x:e.x,y:e.y,value:1});
   if(e.hp<=0)manaOrbs.push({type:"mana",x:e.x,y:e.y,value:e.type==="golem"||e.type==="boss"?C.mana.big:C.mana.orb});
@@ -115,7 +119,15 @@ function hurt(){
   p.safe=C.immunity;
   p.hurtAt=time;
   p.hitFrame=true;
-  if(--p.hp===0)finish(false);
+  p.armorWait=3.4;
+  if((p.armor??0)>0){
+    p.armor--;
+    if(typeof dmgPopups!=="undefined")dmgPopups.push({x:p.x,y:p.y-16,val:"-1 🛡️",crit:false,shield:true,at:time});
+    if(typeof syncSkBars==="function")syncSkBars();
+    return;
+  }
+  if(--p.hp<=0){if(typeof syncSkBars==="function")syncSkBars();finish(false);return}
+  if(typeof syncSkBars==="function")syncSkBars();
 }
 
 function batStep(e,dt){

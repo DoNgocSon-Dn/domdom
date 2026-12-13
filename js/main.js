@@ -56,6 +56,11 @@ function step(dt){
   comboTime-=dt;
   p.safe=Math.max(0,p.safe-dt);
   p.dashCd=Math.max(0,p.dashCd-dt);
+  // Hồi Giáp kiểu Soul Knight: sau 3,4 giây không trúng đòn sẽ tự hồi +1 Giáp mỗi 1,15 giây.
+  if(p.maxArmor&&p.armor<p.maxArmor){
+    p.armorWait=Math.max(0,(p.armorWait||0)-dt);
+    if(p.armorWait<=0){p.armor=Math.min(p.maxArmor,p.armor+1);p.armorWait=1.15;if(typeof syncSkBars==="function")syncSkBars()}
+  }
   const dashTime=Math.min(dt,p.dashT);
   if(dashTime){
     if(p.windHits){

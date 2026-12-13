@@ -4,7 +4,7 @@
 "use strict";
 
 window.buildHD2DHub = function buildHD2DHub(ctx) {
-  const { T, HUB, hubState, img, tx, texOf, sheet, glowSprite, contactTex, registerOccluder, makeNpcFigure, actionPose, flat, scene } = ctx;
+  const { T, HUB, hubState, img, tx, texOf, sheet, glowSprite, contactTex, registerOccluder, makeNpcFigure, actionPose, flat, scene, hubLight } = ctx;
   const H = window.createHD2DTextures(T, ctx.maxAniso || 4);
   const C = H.canvases;
   const TX = H.tex;
@@ -63,17 +63,21 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
   }
 
   function addLight(x, y, z, color, intensity, distance = 340, haloSize = 46, flicker = 0.08, zone = "castle") {
-    const light = new T.PointLight(color, intensity, distance, 1.35);
+    // Use the light's smooth range cutoff without a near-source intensity spike.
+    const light = new T.PointLight(color, 0, distance * 0.8, 0);
     light.position.set(x, y, z);
     g.add(light);
     let halo = null;
     if (haloSize > 0) {
       halo = glowSprite(color, haloSize);
       halo.position.set(x, y, z);
-      halo.material.opacity = 0.42;
+      halo.material.opacity = 0;
       g.add(halo);
     }
-    const entry = { light, halo, baseI: intensity, baseOp: 0.42, flicker, phase: x * 0.13 + z * 0.07, zone };
+    const entry = {
+      light, halo, baseI: Math.min(intensity / 420, hubLight.maxIntensity),
+      flicker: flicker * .35, phase: x * .13 + z * .07, zone
+    };
     hubLights.push(entry);
     return entry;
   }
@@ -2706,12 +2710,12 @@ window.buildHD2DHub = function buildHD2DHub(ctx) {
     hubLights,
     update(t, nightFactor = 0) {
       for (const fn of animated) fn(t, nightFactor);
-      // Dynamic day-night light modulation: castle stays warmly & brightly lit at night; garden lanterns glow warmly at night
       for (const L of hubLights) {
-        const boost = L.zone === "garden" ? (0.22 + nightFactor * 1.45) : (0.78 + nightFactor * 0.92);
-        const flick = 1 + L.flicker * Math.sin(t * 8.5 + L.phase);
+        const { day, night } = hubLight[L.zone];
+        const boost = T.MathUtils.lerp(day, night, nightFactor);
+        const flick = 1 + L.flicker * Math.sin(t * 5 + L.phase);
         L.light.intensity = L.baseI * boost * flick;
-        if (L.halo) L.halo.material.opacity = L.baseOp * Math.min(1.35, boost) * (0.9 + 0.1 * Math.sin(t * 9 + L.phase));
+        if (L.halo) L.halo.material.opacity = hubLight.haloOpacity * boost * flick;
       }
       for (const [n, m] of people) {
         m.position.set(n.x, 0, n.y);

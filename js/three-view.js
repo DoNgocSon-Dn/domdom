@@ -12,7 +12,7 @@ renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.type=T.PCFShadowMap;
 const maxAniso=renderer.capabilities.getMaxAnisotropy?Math.min(8,renderer.capabilities.getMaxAnisotropy()):1;
 const gl=renderer.domElement;
 gl.style.cssText="position:absolute;left:0;top:0;display:block";
@@ -46,8 +46,7 @@ const maxZoom=()=>{
   const farZ=distance*distance*slope/farDepth,farX=distance*CAM_H*slope*camera.aspect/farDepth;
   return clamp(Math.min((W/2+GAP-110)/farX,(H/2+GAPZ-90)/farZ),.6,1.25);
 };
-function setZoom(z){zoom=clamp(z,.58,maxZoom());fitShadow()}
-function fitShadow(){const k=zoom*Math.max(1,camera.aspect/1.5);Object.assign(sun.shadow.camera,{left:-780*k,right:780*k,top:580*k,bottom:-580*k});sun.shadow.camera.updateProjectionMatrix()}
+function setZoom(z){zoom=clamp(z,.58,maxZoom())}
 addEventListener("wheel",e=>setZoom(zoom*Math.exp(e.deltaY*.0012)),{passive:true});
 addEventListener("keydown",e=>{if(e.code==="Equal"||e.code==="NumpadAdd")setZoom(zoom/1.15);if(e.code==="Minus"||e.code==="NumpadSubtract")setZoom(zoom*1.15)});
 addEventListener("resize",resize);
@@ -112,11 +111,61 @@ scene.fog=new T.FogExp2("#000000",.00028);
 const camera=new T.PerspectiveCamera(HD_FOV,W/H,20,9000);
 const hemi=new T.HemisphereLight();
 const sun=new T.DirectionalLight();
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.8;
-Object.assign(sun.shadow.camera,{left:-780,right:780,top:580,bottom:-580,near:10,far:3200});
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.65;
+sun.shadow.radius=2;
 scene.add(hemi,sun,sun.target);
-const lantern=new T.PointLight(V.lantern.color,0,0,1);
+const lantern=new T.PointLight(V.lantern.color,0,0,0);
 scene.add(lantern);
+
+const sunDirection=new T.Vector3(-580,520,-240).normalize();
+const shadowRight=new T.Vector3(),shadowUp=new T.Vector3(),shadowCorner=new T.Vector3();
+function fitShadow(pitch,slope,north){
+  // Clip the view frustum to the terrain and visible scenery height range.
+  // A finite north edge keeps the fit bounded when a portrait viewport sees the horizon.
+  const low=-40,high=360,padding=32;
+  const rise=Math.sin(pitch),run=Math.cos(pitch),y=camera.position.y;
+  const near=camera.near,far=Math.max(near,(camera.position.z-north)*run+(y-low)*rise);
+  const depths=[near,far];
+  for(const height of [low,high])for(const edge of [-slope,slope]){
+    const depth=(y-height)/(rise-edge*run);
+    if(depth>near&&depth<far)depths.push(depth);
+  }
+  camera.updateMatrixWorld();
+  shadowRight.crossVectors(camera.up,sunDirection).normalize();
+  shadowUp.crossVectors(sunDirection,shadowRight);
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  for(const depth of depths){
+    const bottom=Math.max(-slope*depth,(low-y+depth*rise)/run);
+    const top=Math.min(slope*depth,(high-y+depth*rise)/run);
+    if(bottom>top+1e-6)continue;
+    const side=slope*depth*camera.aspect;
+    for(const x of [-side,side])for(const v of [bottom,top]){
+      shadowCorner.set(x,v,-depth).applyMatrix4(camera.matrixWorld);
+      const sx=shadowCorner.dot(shadowRight),sy=shadowCorner.dot(shadowUp),sz=shadowCorner.dot(sunDirection);
+      minX=Math.min(minX,sx);maxX=Math.max(maxX,sx);
+      minY=Math.min(minY,sy);maxY=Math.max(maxY,sy);
+      minZ=Math.min(minZ,sz);maxZ=Math.max(maxZ,sz);
+    }
+  }
+  // Round the extent outward, then move by whole shadow texels in light space.
+  const shadowCamera=sun.shadow.camera;
+  const needW=(maxX-minX)/2+padding,needH=(maxY-minY)/2+padding;
+  const fitExtent=(need,current)=>need<=current&&need>current-96?current:Math.ceil(need/64)*64;
+  const halfW=fitExtent(needW,shadowCamera.right);
+  const halfH=fitExtent(needH,shadowCamera.top);
+  const texelX=2*halfW/sun.shadow.mapSize.x,texelY=2*halfH/sun.shadow.mapSize.y;
+  const centerX=Math.round((minX+maxX)/(2*texelX))*texelX;
+  const centerY=Math.round((minY+maxY)/(2*texelY))*texelY;
+  // Off-screen casters can share the same light-space footprint as visible receivers.
+  const lightDepth=Math.ceil((maxZ+850)/64)*64;
+  sun.position.copy(shadowRight).multiplyScalar(centerX).addScaledVector(shadowUp,centerY).addScaledVector(sunDirection,lightDepth);
+  sun.target.position.copy(sun.position).addScaledVector(sunDirection,-1);
+  const farShadow=Math.ceil((lightDepth-minZ+padding)/64)*64;
+  if(shadowCamera.right!==halfW||shadowCamera.top!==halfH||shadowCamera.far!==farShadow){
+    Object.assign(shadowCamera,{left:-halfW,right:halfW,bottom:-halfH,top:halfH,near:1,far:farShadow});
+    shadowCamera.updateProjectionMatrix();
+  }
+}
 
 // ---------- Hệ thống làm mờ vật che khuất giữa camera và người chơi (Occlusion Fade) ----------
 const occluders=[];
@@ -188,8 +237,7 @@ function updateOcclusion(dt,px,py,pz){
 window.HD2D={registerOccluder,occluders,texOf,sheet,glowTex:null,glowSprite:null,contactTex:null};
 // Số đèn cố định để Three.js không phải biên dịch lại shader khi số đóm đổi.
 const flyLights=[],ffBodies=[];
-for(let i=0;i<6;i++){const l=new T.PointLight(V.flyLight.color,0,V.flyLight.distance,1);flyLights.push(l);scene.add(l)}
-const tmpA=new T.Color(),tmpB=new T.Color();
+for(let i=0;i<6;i++){const l=new T.PointLight(V.flyLight.color,0,V.flyLight.distance,0);flyLights.push(l);scene.add(l)}
 
 // ---------- Vật dựng chung ----------
 const billboards=new Set();
@@ -487,8 +535,7 @@ function roomPos(n){
   const c=n?cellOf(n):floor.cells[floor.entry];
   return [(c.gx-(n?0:1))*(W+GAP),c.gy*(H+GAPZ)];
 }
-const swamp={name:"Đầm Nấm Mưa",bg:"#081918",sky:"#769693",ground:"#19362d",hemi:.65,sun:"#b8e6cd",sunI:1.1,dots:{n:340,color:"#afdce9",size:3,kind:"drip"}};
-const environment=n=>roomBiome(n)===4?swamp:V.biomes[roomBiome(n)];
+const environment=n=>V.biomes[roomBiome(n)];
 let isleN=0;
 function islandR(x,z){
   const nx=(x-W/2)/ISLE.hx,ny=(z-H/2)/ISLE.hy,ang=Math.atan2(ny,nx);
@@ -496,7 +543,7 @@ function islandR(x,z){
 }
 function heightAt(x,z){
   if(!isIsle(isleN))return 0;
-  const r=islandR(x,z),bump=(fbm(x/170,z/170,21+isleN*5)-.5)*16;
+  const r=islandR(x,z),bump=5+(fbm(x/170,z/170,21+isleN*5)-.5)*8;
   if(r<.84)return bump;
   return bump*(1-(r-.84)/.06)*(r<.9)+(-26)*clamp((r-.86)/.22,0,1);
 }
@@ -627,8 +674,8 @@ function buildIsland(n){
       void main(){float ph=fract(uTime*seg.w+seg.z);float shore=seg2.y;
         float off=shore>.5?2.*sin(uTime*1.3+seg.z*9.):(1.-ph)*seg2.x;
         vA=shore>.5?.55+.25*sin(uTime*2.+seg.z*20.):pow(sin(ph*3.14159),1.5)*.8;
-        float tide=sin(uTime*.55);if(shore>.5)off+=tide*7.;
-        vec3 p=position+vec3(seg.x*off,tide*1.6,seg.y*off);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+        float tide=sin(uTime*.55);if(shore>.5)off=max(0.,off+tide*4.+3.);
+        vec3 p=position+vec3(seg.x*off,tide*.8,seg.y*off);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
     fragmentShader:`varying float vA;void main(){gl_FragColor=vec4(.93,.97,1.,vA);}`}));
   waves.frustumCulled=false;g.add(waves);
   // Cây 3D pixel-voxel thật cho 4 mùa trong màn chơi (đồng bộ phong cách Vườn Hoàng Gia, không còn tấm phẳng voxGeo).
@@ -910,11 +957,11 @@ function stepDots(dt,ox,oz,biome,bx=ox,bz=oz){
 const BN=240,bPos=new Float32Array(BN*3).fill(-999),bV=new Float32Array(BN*4);let bNext=0;
 const bGeo=new T.BufferGeometry();bGeo.setAttribute("position",new T.BufferAttribute(bPos,3));
 const bursts=new T.Points(bGeo,new T.PointsMaterial({color:"#efffb4",size:5,sizeAttenuation:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));bursts.frustumCulled=false;scene.add(bursts);
-const burstLight=new T.PointLight("#e8ffa0",0,160);scene.add(burstLight);
-function burst(x,z,n){burstLight.position.set(x,24,z);burstLight.intensity=260;bursts.material.color.set(hfx().hit);burstLight.color.set(hfx().hit);bursts.material.size=hfx().hitSize;
+const burstLight=new T.PointLight("#e8ffa0",0,135,0);scene.add(burstLight);
+function burst(x,z,n){burstLight.position.set(x,24,z);burstLight.intensity=.22;bursts.material.color.set(hfx().hit);burstLight.color.set(hfx().hit);bursts.material.size=hfx().hitSize;
   for(let k=0;k<n;k++){const i=bNext++%BN,a=Math.random()*6.283,s=60+Math.random()*110;bPos.set([x,10,z],i*3);bV.set([Math.cos(a)*s,90+Math.random()*120,Math.sin(a)*s,.45+Math.random()*.3],i*4)}}
 function stepBurst(dt){
-  burstLight.intensity=Math.max(0,burstLight.intensity-dt*1300);
+  burstLight.intensity=Math.max(0,burstLight.intensity-dt*1.1);
   for(let i=0;i<BN;i++){const j=i*3,v=i*4;if(bPos[j+1]<-500)continue;
     if((bV[v+3]-=dt)<0||bPos[j+1]<0){bPos[j+1]=-999;continue}
     bV[v+1]-=360*dt;bPos[j]+=bV[v]*dt;bPos[j+1]+=bV[v+1]*dt;bPos[j+2]+=bV[v+2]*dt}
@@ -1353,7 +1400,7 @@ function makeDenV2Mat(map,emissiveMap){
   // Separates emissive glow (lantern core via emissiveMap) from base albedo, fixes edge-on sun normal,
   // and preserves sprite colors cleanly across dark Royal Castle and bright Snowy Island.
   const mat=new T.MeshLambertMaterial({
-    map,emissiveMap,emissive:new T.Color("#ffffff"),emissiveIntensity:.95,
+    map,emissiveMap,emissive:new T.Color("#ffffff"),emissiveIntensity:.68,
     alphaTest:.5,side:T.DoubleSide
   });
   mat.customProgramCacheKey=()=>"den_v2_3q_emissive_hd2d";
@@ -1651,7 +1698,7 @@ function signatureVfx(ox,oz){
 
 function buildHub(){
   if(window.buildHD2DHub){
-    return window.buildHD2DHub({T,HUB,hubState,img,tx,texOf,sheet,glowSprite,contactTex,registerOccluder,makeNpcFigure,actionPose,flat,scene,maxAniso});
+    return window.buildHD2DHub({T,HUB,hubState,img,tx,texOf,sheet,glowSprite,contactTex,registerOccluder,makeNpcFigure,actionPose,flat,scene,maxAniso,hubLight:V.hubLight});
   }
   const g=new T.Group();return {g,update(){}};
 }
@@ -1768,7 +1815,7 @@ function build(){
   for(const h of hubState.heroes){const m=heroBody(h.id);if(!m)continue;m.userData.life=h;m.userData.id=h.id;
     m.add(makeContactShadow(16,10,.68));
     rooms[0].g.add(m);lobbyFigs.push(m)}
-  heroRing=new T.Mesh(new T.RingGeometry(15,18,32),new T.MeshBasicMaterial({color:"#ffe9a0",transparent:true,opacity:.4,depthWrite:false,blending:T.AdditiveBlending}));heroRing.rotation.x=-Math.PI/2;scene.add(heroRing);
+  heroRing=new T.Mesh(new T.RingGeometry(15,18,32),new T.MeshBasicMaterial({color:"#ffe9a0",transparent:true,opacity:.16,depthWrite:false}));heroRing.rotation.x=-Math.PI/2;scene.add(heroRing);
   heroShadow=makeContactShadow(17,11,.76);scene.add(heroShadow);
   setHero(selectedHero);
   resize();ready=true;window.view3dDungeon=true;
@@ -1778,7 +1825,7 @@ function build(){
 const v3=new T.Vector3();
 let lastNow=performance.now();
 function screen(ox,oz,x,y,h){v3.set(ox+x,h,oz+y).project(camera);return [(v3.x+1)/2*hudW,(1-v3.y)/2*hudH,v3.z]}
-const bossLight=new T.PointLight("#c9a8ff",0,260,1);scene.add(bossLight);
+const bossLight=new T.PointLight("#c9a8ff",0,220,0);scene.add(bossLight);
 function syncFoe(e,ox,oz){
   let m=foes.get(e);
   if(m){m.userData.owl=e.owlWarn?"!":""}
@@ -1827,7 +1874,7 @@ function syncFoe(e,ox,oz){
   m.rotation.y=boss?0:u.yaw;m.rotation.z=boss?u.yaw:0;
   m.userData.at=[ox+u.rx,oz+u.rz+V.feet,boss];
   // Đèn tím mờ bám theo trùm: thấy màu cánh và khối 3D trong hang tối.
-  if(boss){bossLight.position.set(ox+u.rx,V.bossHeight+50,oz+u.rz+60);bossLight.intensity=140}
+  if(boss){bossLight.position.set(ox+u.rx,V.bossHeight+50,oz+u.rz+60);bossLight.intensity=.33*environment(room).localLight}
 }
 function label(text,x,y,font,fill="#f4ffd0"){
   g.font=font;g.lineJoin="round";g.lineWidth=4;g.strokeStyle="rgba(14,20,24,.9)";g.fillStyle=fill;g.strokeText(text,x,y);g.fillText(text,x,y);
@@ -1881,7 +1928,75 @@ function renderHud(ox,oz){
       if(sz<1)drawBubble(m.userData.owl,sx,sy);
     }
   }
+  // Số sát thương & CRITICAL kiểu Soul Knight nổi lên trên quái
+  if(typeof dmgPopups!=="undefined"&&dmgPopups.length){
+    for(let i=dmgPopups.length-1;i>=0;i--){
+      const d=dmgPopups[i],age=time-d.at;
+      if(age>.72){dmgPopups.splice(i,1);continue}
+      const [sx,sy,sz]=screen(ox,oz,d.x,d.y,44+age*46);
+      if(sz>=1)continue;
+      g.globalAlpha=Math.max(0,1-age/.72);
+      if(d.shield){
+        label(d.val,sx,sy,'800 13px ui-monospace,Consolas,monospace',"#b8d4ff");
+      }else if(d.crit){
+        label(String(d.val),sx,sy-8,'900 18px ui-monospace,Consolas,monospace',"#ff5247");
+        label("CRIT!",sx,sy+8,'900 11px ui-monospace,Consolas,monospace',"#ffe478");
+      }else{
+        label(String(d.val),sx,sy,'800 14px ui-monospace,Consolas,monospace',"#fff6cc");
+      }
+      g.globalAlpha=1;
+    }
+  }
   g.restore();
+}
+const lightTarget={sky:new T.Color(),ground:new T.Color(),sun:new T.Color(),bg:new T.Color()};
+const hubExterior=new T.Color(),hubInterior=new T.Color(),lightColor=new T.Color();
+const directionTarget=new T.Vector3();
+let lightReady=false,localLight=1,hubNight=0;
+scene.background=new T.Color();
+function updateLighting(a,b,k,hubWeight,hubY,dt){
+  const lerp=T.MathUtils.lerp;
+  for(const key of ["sky","ground","sun","bg"]){
+    lightTarget[key].set(a[key]).lerp(lightColor.set(b[key]),k);
+  }
+  let fill=lerp(a.hemi,b.hemi,k),keyLight=lerp(a.sunI,b.sunI,k);
+  let fog=.00028,punctual=lerp(a.localLight,b.localLight,k);
+  directionTarget.set(-580,520,-240).normalize();
+
+  const phase=(hubState.time01-.5)*tau,solar=Math.cos(phase);
+  const day=ease(clamp((solar+.30)/1.15,0,1)),night=1-day;
+  const dusk=4*day*night;
+  if(hubWeight>0){
+    const inside=ease(clamp((1190-hubY)/200,0,1));
+    hubExterior.set("#dceeff").lerp(lightColor.set("#ffc09a"),dusk*.45).lerp(lightColor.set("#9ab5ec"),night);
+    hubInterior.set("#e6e3e5").lerp(lightColor.set("#f8c39c"),dusk*.38).lerp(lightColor.set("#c9b8ba"),night);
+    lightTarget.sky.lerp(hubExterior.lerp(hubInterior,inside),hubWeight);
+    hubExterior.set("#91a68a").lerp(lightColor.set("#7184a8"),night);
+    hubInterior.set("#967c66").lerp(lightColor.set("#8a6b65"),night);
+    lightTarget.ground.lerp(hubExterior.lerp(hubInterior,inside),hubWeight);
+    hubExterior.set("#fff4dc").lerp(lightColor.set("#ffad70"),dusk*.58).lerp(lightColor.set("#b9d2ff"),night);
+    hubInterior.set("#fff0db").lerp(lightColor.set("#ffc480"),dusk*.5+night*.38);
+    lightTarget.sun.lerp(hubExterior.lerp(hubInterior,inside),hubWeight);
+    hubExterior.set("#284366").lerp(lightColor.set("#4a2938"),dusk*.6).lerp(lightColor.set("#111b30"),night);
+    lightTarget.bg.lerp(hubExterior,hubWeight);
+    fill=lerp(fill,lerp(.97+.28*day,1.04+.16*day,inside),hubWeight);
+    keyLight=lerp(keyLight,lerp(.62+.80*day,.73+.37*day,inside),hubWeight);
+    fog=lerp(fog,.00014+dusk*.00006+night*.00010,hubWeight);
+    punctual=lerp(punctual,lerp(.37+.24*night,.53,inside),hubWeight);
+    // Periodic direction and elevation keep the sun vector continuous across midnight.
+    directionTarget.lerp(shadowCorner.set(-490+180*Math.sin(phase),470+200*day,-300+60*solar).normalize(),hubWeight);
+  }
+
+  // Carry light and fog across instant portal transfers as well as animated door slides.
+  const blend=lightReady?1-Math.exp(-dt*9):1;
+  lightReady=true;
+  hemi.color.lerp(lightTarget.sky,blend);hemi.groundColor.lerp(lightTarget.ground,blend);
+  hemi.intensity=lerp(hemi.intensity,fill,blend);
+  sun.color.lerp(lightTarget.sun,blend);sun.intensity=lerp(sun.intensity,keyLight,blend);
+  sunDirection.lerp(directionTarget,blend).normalize();
+  scene.background.lerp(lightTarget.bg,blend);scene.fog.color.copy(scene.background);
+  scene.fog.density=lerp(scene.fog.density,fog,blend);
+  localLight=lerp(localLight,punctual,blend);hubNight=lerp(hubNight,night,blend);
 }
 render=function(){
   const hint=el("hint");hint.hidden=mode!=="play"||time>=C.realism.hintSeconds+C.realism.hintFade;
@@ -1889,6 +2004,7 @@ render=function(){
   const stock=flies.filter(f=>f.state==="orbit").length;
   el("hp").textContent="♥".repeat(p.hp)+"♡".repeat(C.hearts-p.hp);
   el("stock").textContent=stock+" / "+flies.length;
+  if(typeof syncSkBars==="function")syncSkBars();
   el("coins").textContent=coins+save.coins;
   el("wave").textContent=room?environment(room).name+" · Đợt "+Math.min(wave+1,roomData(room).waves.length):hubZone();
   const now=performance.now(),dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;
@@ -1918,49 +2034,15 @@ render=function(){
   const shake=flash>0?Math.sin(performance.now()*.11)*flash*40:0;
   camera.position.set(ox+fx+shake,camHeight*camZoom,fz+camBack*camZoom);camera.lookAt(ox+fx+shake,0,fz);
   const a=environment(from),b=environment(to);
-  const mix=key=>tmpA.set(a[key]).lerp(tmpB.set(b[key]),k).clone(),num=key=>a[key]+(b[key]-a[key])*k;
-  hemi.color.copy(mix("sky"));hemi.groundColor.copy(mix("ground"));hemi.intensity=num("hemi");
-  sun.color.copy(mix("sun"));sun.intensity=num("sunI");
-  // Chu kỳ Sáng - Tối HD-2D rõ rệt: Bình minh -> Ban ngày -> Hoàng hôn -> Ban đêm (cả Vườn và Sảnh Anh Hùng).
-  let hubNight=0,sunX=-580,sunY=520;
-  if(!from&&!sliding){
-    const day=clamp(Math.cos((hubState.time01-.5)*tau)*1.5+.5,0,1);
-    const dusk=clamp(1-Math.abs(day-.5)*3.2,0,1); // peaks strongly at dawn & sunset
-    hubNight=1-day;
-    const inCastle=clamp((1135-p.y)/90,0,1);
-    const sunAngle=(hubState.time01-.25)*Math.PI;
-    sunX=Math.cos(sunAngle)*-680;
-    sunY=220+Math.max(0,Math.sin(sunAngle))*420;
-    // Exterior garden: bright noon daylight -> amber sunset -> luminous, clearly readable sapphire moonlight at night
-    const extSky=tmpA.set("#dceeff").lerp(tmpB.set("#ff9b6a"),dusk*.72).lerp(tmpB.set("#6e92db"),hubNight).clone();
-    const extGround=tmpA.set("#7d996e").lerp(tmpB.set("#7a4d3f"),dusk*.55).lerp(tmpB.set("#3b527a"),hubNight).clone();
-    const extSun=tmpA.set("#fff4d9").lerp(tmpB.set("#ff9848"),dusk*.8).lerp(tmpB.set("#a8caff"),hubNight).clone();
-    const extHemiI=.88+.65*day,extSunI=.78+1.05*day;
-    // Interior castle: bright sunlit hall by day -> warm amber dusk -> cozy brightly-lit golden lantern sanctuary at night
-    const intSky=tmpA.set("#e6ecf7").lerp(tmpB.set("#f2a86e"),dusk*.55).lerp(tmpB.set("#9482a8"),hubNight*.65).clone();
-    const intGround=tmpA.set("#8f7a62").lerp(tmpB.set("#805642"),dusk*.5).lerp(tmpB.set("#78583e"),hubNight*.7).clone();
-    const intSun=tmpA.set("#fff2d6").lerp(tmpB.set("#ffa454"),dusk*.65).lerp(tmpB.set("#ffd094"),hubNight*.6).clone();
-    const intHemiI=.82+.34*day,intSunI=.54+.56*day;
-    hemi.color.copy(extSky).lerp(intSky,inCastle);
-    hemi.groundColor.copy(extGround).lerp(intGround,inCastle);
-    hemi.intensity=extHemiI+(intHemiI-extHemiI)*inCastle;
-    sun.color.copy(extSun).lerp(intSun,inCastle);
-    sun.intensity=extSunI+(intSunI-extSunI)*inCastle;
-    scene.background=tmpA.set("#284366").lerp(tmpB.set("#4a2938"),dusk*.65).lerp(tmpB.set("#070c18"),hubNight).clone();
-    scene.fog.color.copy(scene.background);
-    scene.fog.density=.00014+dusk*.00008+hubNight*.00016;
-  }else{
-    scene.background=mix("bg");scene.fog.color.copy(scene.background);scene.fog.density=.00028;
-  }
-  // Ánh sáng xiên di chuyển theo mặt trời trong ngày.
-  sun.position.set(ox+fx+sunX,sunY,fz-240);sun.target.position.set(ox+fx,0,fz);
+  updateLighting(a,b,k,hallWeight,p.y+shiftZ+(from?oz-targetZ:0),dt);
+  fitShadow(pitch,slope,Math.min(oz,targetZ)-GAPZ-200);
   rooms.forEach((r,n)=>{r.g.visible=n===from||n===to});
   showPassages(from,sliding?to:null);
   water.sea.visible=isIsle(from)||isIsle(to);
   water.wm.map=water.wt[Math.floor(time/.6)%2];
   for(const m of billboards)m.quaternion.copy(camera.quaternion);
   isleN=room;paths=rooms[room].paths;
-  if(!room)rooms[0].update(time,hubNight);
+  if(!from||!to)rooms[0].update(time,hubNight);
   syncChests(room);
   windU.uTime.value=time;windU.uOrigin.value.set(ox,oz);windU.uPlayer.value.set(isIsle(room)?ox+p.x+shiftX:-999,0,oz+p.y+shiftZ);
   {let k=0;for(const f of flies)if(f.state!=="orbit"&&k<6)windU.uFlies.value[k++].set(ox+f.x,f.state==="back"?1.4:1,oz+f.y);for(;k<6;k++)windU.uFlies.value[k].set(-999,0,-999)}
@@ -2056,20 +2138,13 @@ render=function(){
   for(const t of trail){const a=time-t.userData.born;t.visible=a<.3;t.userData.mt.opacity=Math.max(0,.55*(1-a/.3))}
   hero.mat.color.setScalar(p.hitFrame?4:1);
   heroRing.position.set(hero.position.x,hero.position.y+.8,hero.position.z);heroRing.visible=hero.visible&&!p.sitting;
-  const isSnowRoom=roomBiome(room)===2;
-  if(den3q){
-    // Subtle non-blooming ground indicator so it never washes out boots or contact shadow
-    if(heroRing.material.blending!==T.NormalBlending){heroRing.material.blending=T.NormalBlending;heroRing.material.needsUpdate=true}
-    heroRing.material.opacity=(isSnowRoom?.05:.11)+.03*Math.sin(time*2.5);
-  }else{
-    if(heroRing.material.blending!==T.AdditiveBlending){heroRing.material.blending=T.AdditiveBlending;heroRing.material.needsUpdate=true}
-    heroRing.material.opacity=.28+.12*Math.sin(time*2.5);
-  }
+  heroRing.material.opacity=((den3q?.11:.20)+.035*Math.sin(time*2.5))*(.6+.4*localLight);
   heroRing.material.color.set(hfx().c[0]);p.hitFrame=false;
-  const r=Math.max(C.minLight,C.light-(flies.length-stock)*C.lightCost);
-  const hubLanternScale=from?1:(.35+.65*Math.max(hubNight,clamp((1135-p.y)/90,0,1)*.65));
-  const denLanternTrim=den3q?(isSnowRoom?.36:(!from?.74:.82)):1;
-  lantern.position.set(ox+p.x+shiftX,den3q?38:V.lantern.height,oz+shiftZ+p.y);lantern.color.set(hfx().c[0]);lantern.intensity=V.lantern.intensity*hubLanternScale*denLanternTrim*(1+.1*flies.filter(f=>f.state==="orbit").length)*(1+heroLift*.8);lantern.distance=r*1.5;
+  const away=flies.length-stock,r=Math.max(C.minLight,C.light-away*C.lightCost);
+  lantern.position.set(hero.position.x,hero.position.y+V.lantern.height+heroLift*10,hero.position.z-V.feet);
+  lantern.color.set(hfx().c[0]);
+  lantern.intensity=V.lantern.intensity*localLight*(den3q?.84:1)*(.7+.3*stock/Math.max(1,flies.length));
+  lantern.distance=r*1.38;
   // Quái
   const alive=new Set(enemies);
   for(const [e,m] of foes)if(!alive.has(e)||sliding){if(!sliding&&e.hp<=0&&m.userData.at){const [bx,bz,big]=m.userData.at;burst(bx,bz,big?60:22)}scene.remove(m);billboards.delete(m);foes.delete(e)}
@@ -2086,6 +2161,7 @@ render=function(){
   bossLight.intensity=0;
   if(!sliding)for(const e of enemies)syncFoe(e,ox,oz);
   // Đom đóm: đốm sáng cộng màu kèm đèn điểm thật (soi sáng mặt trụ hướng về đàn, phản chiếu trên vũng nước).
+  const flyIntensity=Math.min(V.flyLight.intensity,V.flyLight.budget/Math.max(1,Math.min(away,flyLights.length)))*localLight;
   let lit=0;
   while(flySprites.length<flies.length){const s=glowSprite("#e3f68c",16);scene.add(s);flySprites.push(s)}
   while(ffBodies.length<flySprites.length)ffBodies.push(ffSprite());
@@ -2121,7 +2197,7 @@ render=function(){
       body.position.copy(s.position);body.material.opacity=op;const bs=(back?19:15)*(back?returnScale:1);body.scale.set(bs*Math.sign(body.scale.x||1),bs,1);
     }
     if(f.state!=="orbit"&&f.state!=="wait"){if(Math.random()<.65)emitTrail(s.position.x,s.position.y,s.position.z);if(Math.random()<.28)emitFx(selectedHero,s.position.x,s.position.y,s.position.z,1,2,8,.4)}
-    if(f.state!=="orbit"&&lit<flyLights.length){const l=flyLights[lit++];l.position.copy(s.position);l.color.set(fc[1]);l.intensity=V.flyLight.intensity}
+    if(f.state!=="orbit"&&lit<flyLights.length){const l=flyLights[lit++];l.position.copy(s.position);l.color.set(fc[1]);l.intensity=flyIntensity}
   });
   for(let i=lit;i<flyLights.length;i++)flyLights[i].intensity=0;
   // Đạn và bệ nâng cấp

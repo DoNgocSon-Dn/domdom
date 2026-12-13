@@ -241,7 +241,17 @@ function interactHub(){
     updateHeroPrompt();return;
   }
   if(t.kind==="hero"){heroMenu(t.id);return}
-  if(t.kind==="portal"){enterRoom(floor.entry+1);return}
+  if(t.kind==="portal"){
+    const go=biome=>{closePanel();start(0,false,undefined,biome);enterRoom(floor.entry+1)};
+    panel("Cổng Hầm Ngục","Chọn mùa hầm ngục để bắt đầu cuộc chinh phục:",[
+      ["🍁 Màn 1 · Đảo Lá Thu (Trùm: Bù Nhìn Rơm)",()=>go(1)],
+      ["❄️ Màn 2 · Đảo Tuyết (Trùm: Hải Mã Băng)",()=>go(2)],
+      ["🏮 Màn 3 · Hang Bướm Đêm (Trùm: Nữ Hoàng Bướm)",()=>go(3)],
+      ["🍄 Màn 4 · Đầm Nấm Mưa (Trùm: Cóc Khổng Lồ)",()=>go(4)],
+      ["🎲 Ngẫu nhiên (Bốn Mùa)",()=>go(undefined)]
+    ],{sub:"Ban công · Cổng Hầm Ngục",icon:"🌀",color:"#f5cf72",typewrite:false});
+    return;
+  }
   if(stationMenu(t.id))return;
   const npc=hubState.npcs.find(n=>n.id===t.id);
   let pages=[npc?.line??(t.label+". Sắp mở ở bản sau.")],accept;

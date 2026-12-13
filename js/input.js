@@ -95,18 +95,61 @@ document.addEventListener("fullscreenchange",()=>{
   el("full").setAttribute("aria-label",document.fullscreenElement?"Thoát toàn màn hình":"Bật toàn màn hình");
 });
 function showMenu(modes){
-  el("intro-title").textContent=modes?"Chọn chế độ":"Hầm Đom Đóm";
+  el("intro-title").innerHTML=modes?'CHỌN <span class="sk-red">C</span>HẾ Đ<span class="sk-red">Ộ</span>':'HẦM <span class="sk-red">Đ</span>OM Đ<span class="sk-red">Ó</span>M';
   el("play").hidden=modes;
   el("modes").hidden=!modes;
-  el("online-note").textContent="";
+  if(el("online-note"))el("online-note").textContent="";
   el(modes?"offline":"play").focus();
+}
+let skMuted=false;
+function togglePause(force){
+  const box=el("sk-pause");if(!box)return;
+  const open=force!==undefined?force:box.hidden;
+  if(open){
+    if(mode!=="play")return;
+    clearInput();mode="pause";
+    const img=el("sk-pava-img");
+    if(img)img.src="assets/pixel/chibi/"+selectedHero+".jpg?v=20261213f";
+    const slots=el("sk-buffs");
+    if(slots){
+      const list=typeof runBuffs!=="undefined"?runBuffs:[];
+      Array.from(slots.children).forEach((s,i)=>{
+        const b=list[i];
+        s.className="sk-slot"+(b?" filled":"");
+        s.textContent=b?b.icon:"+";
+        s.title=b?b.name:"Ô buff trống";
+      });
+    }
+    box.hidden=false;el("sk-resume")?.focus();
+  }else{
+    box.hidden=true;
+    if(mode==="pause")mode="play";
+  }
+}
+if(el("pause-btn"))el("pause-btn").onclick=()=>togglePause();
+if(el("sk-resume"))el("sk-resume").onclick=()=>togglePause(false);
+if(el("sk-home"))el("sk-home").onclick=()=>{togglePause(false);if(room){settleRun(false);start(0,true)}else{mode="intro";el("intro").hidden=false;showMenu(false)}};
+if(el("sk-mute"))el("sk-mute").onclick=()=>{skMuted=!skMuted;el("sk-mute").textContent=skMuted?"🔇":"🔊";if(typeof audio!=="undefined"&&audio)audio.suspend&&audio.resume&&(skMuted?audio.suspend():audio.resume())};
+function launchStage(biome){
+  if(mode!=="intro")return;
+  start(0,false,undefined,biome);
+  enterRoom(floor.entry+1);
+  mode="intro";
+  begin();
 }
 el("play").onclick=()=>showMenu(true);
 el("back").onclick=()=>showMenu(false);
 el("offline").onclick=begin;
-el("online").onclick=()=>{el("online-note").textContent="Sắp có — đang phát triển"};
+if(el("online"))el("online").onclick=()=>{el("online-note").textContent="Chế độ Online (Co-op) sắp ra mắt — đang phát triển!"};
 window.addEventListener("keydown",e=>{
   if(e.code==="KeyF"){e.preventDefault();if(!e.repeat)toggleFull();return}
+  if(mode==="pause"){
+    if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();if(!e.repeat)togglePause(false)}
+    return;
+  }
+  if(mode==="play"&&(e.code==="Escape"||e.code==="KeyP")){
+    e.preventDefault();if(!e.repeat)togglePause(true);return;
+  }
   if(mode==="dialog"){
     if(dialog?.choices){
       e.preventDefault();if(e.repeat)return;
@@ -123,7 +166,7 @@ window.addEventListener("keydown",e=>{
   }
   if(e.target===el("full")&&["Space","Enter"].includes(e.code))return;
   if(mode==="intro"){
-    const buttons=el("modes").hidden?[el("play")]:["offline","online","back"].map(el);
+    const buttons=el("modes").hidden?[el("play")]:["offline","online","back"].map(el).filter(Boolean);
     const index=buttons.indexOf(document.activeElement);
     if(e.code==="Escape"){e.preventDefault();showMenu(false)}
     else if(e.code==="Tab"||e.code.startsWith("Arrow")){
