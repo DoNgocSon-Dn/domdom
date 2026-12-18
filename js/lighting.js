@@ -107,18 +107,33 @@ function rainMoss(x,y,length,vertical=false){
     rect(x+(vertical?0:i),y+(vertical?i:0),vertical?depth:rain.mossStep,vertical?rain.mossStep:depth,k>.5?"#36483b":"#293a32");
   }
 }
-function rainyFloor(n,left,right){
-  const count=Object.keys(sprites).length;
+// Từ tối đến sáng. Các màu địa hình được dùng chung cho vách hầm và khối đá.
+const chamberLooks=[null,
+  {land:["#392d39","#51404a","#63464a","#7d5144"],stone:["#27202d","#463340","#775255","#a46c57"],trail:"#936352",glow:"#ff692a",core:"#ffe49a"},
+  {land:["#6585a6","#93b0c8","#b0cadd","#c1d6ea"],stone:["#293e60","#516a8c","#9ebed9","#e5f5ff"],trail:"#577e9f",glow:"#62d6ff",core:"#eaffff"},
+  {land:["#27203d","#38365d","#4a4677","#625a89"],stone:["#201b35","#392d5a","#514488","#8f76bb"],trail:"#756697",glow:"#c181ff",core:"#ffebff"},
+  {land:["#173c38","#29533f","#356849","#4f7b4a"],stone:["#182d30","#30524e","#59805c","#92ab5c"],trail:"#6c7653",glow:"#64f4aa",core:"#fff9b0"}
+];
+
+function cachedFloor(n){
+  const cell=cellOf(n);
+  const count=floor.indoor?0:Object.keys(sprites).length;
   let entry=terrains.get(n);
-  if(!entry||entry.count!==count){
-    rainSurface(n);
-    const floor=rainCanvas(),scene=g;
-    g=floor.ctx;baseFloor(n,0,0,true);g=scene;
-    entry={floor,wetMap,count,pools:pools(n)};
+  if(!entry||entry.cell!==cell||entry.count!==count){
+    const surface=rainCanvas(),scene=g;
+    g=surface.ctx;
+    try{
+      if(floor.indoor)entry={cell,surface,count,lights:drawChamber(n)};
+      else{
+        rainSurface(n);
+        baseFloor(n,0,0,true);
+        entry={cell,surface,count,wetMap,pools:pools(n)};
+      }
+      drawCavernWalls(n);
+    }finally{g=scene}
     terrains.set(n,entry);
   }
-  g.drawImage(entry.floor.canvas,0,0);
-
+  g.drawImage(entry.surface.canvas,0,0);
 }
 function lightStamp(r,color){
   const key=r+color;
@@ -133,13 +148,16 @@ function lightStamp(r,color){
         if(c.globalAlpha)c.fillRect(x,y,grid,grid);
       }
     }else{
-    const grad=c.createRadialGradient(r,r,color==="black"?r*C.lightCore:0,r,r,r);
-    grad.addColorStop(0,color);grad.addColorStop(1,"transparent");
-    c.fillStyle=grad;c.fillRect(0,0,2*r,2*r);
+      const grad=c.createRadialGradient(r,r,0,r,r,r);
+      grad.addColorStop(0,color);grad.addColorStop(1,"transparent");
+      c.fillStyle=grad;c.fillRect(0,0,2*r,2*r);
     }
     lightStamps.set(key,stamp.canvas);
   }
   return lightStamps.get(key);
+}
+function floorGlow(x,y,r,color){
+  g.drawImage(lightStamp(r,color),Math.round(x)-r,Math.round(y)-r);
 }
 function pillarEdges(x,y,w,h,lx,ly,visit){
   if(lx<x)visit(x,y,x,y+h);else if(lx>x+w)visit(x+w,y,x+w,y+h);

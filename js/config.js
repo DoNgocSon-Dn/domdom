@@ -7,7 +7,7 @@ const initialKeeperMode = ({den24:"compact", den_v1:"v1", den_v2_prev:"v2_prev",
 const CONFIG = {
   width:960, height:640, wall:20, count:6, orbit:28, launchSpeed:590, interval:0.095,
   range:260, returnSpeed:940, damage:1, returnDamage:2, enemyHp:5, enemySpeed:86, enemyRadius:13,
-  playerSpeed:182, iceGrip:4, // đảo tuyết: số nhỏ = trơn hơn
+  playerSpeed:182, iceGrip:4, // Hang Tuyết, số nhỏ = trơn hơn
   dash:{distance:132,duration:.14,grace:.15,cooldown:.62},
   beetle:{name:"Bọ Rùa Gai",hp:6,speed:58,range:220,period:1.75,warning:.6,rollSpeed:390,stun:.5},
   wolf:{name:"Sói Băng",hp:5,speed:132,range:135,period:1.45,warning:.58,lunge:155,lungeSpeed:480},
@@ -17,7 +17,7 @@ const CONFIG = {
   bat:{hp:2,speed:175,orbit:95,wobble:4.5,period:2.1,warning:.54,diveSpeed:450,overshoot:75},
   golem:{hp:13,radius:20,speed:52,range:165,warning:.72,slamRadius:128,slamTime:.42,period:1.95},
   hearts:3, immunity:1, playerRadius:11, warning:.65,
-  mana:{max:100,orb:10,big:25,sweep:5},
+  mana:{max:100,orb:10,big:25,sweep:5,hubRegen:20},
   baseLight:220, get light(){return this.baseLight*(this.seasons[roomBiome(room)]?.debuff.light??1)}, lightCost:15, minLight:130, darkness:0.85, flyLight:75, lightCore:.5, hitStop:0.04, sweepBonus:2, flyRadius:4,
   start:[478,320], extraFlies:2, returnScale:1.8,
   door:{width:96,slideTime:1.3,arrival:60,liftTime:.25,clearance:200,frame:8,bar:3,spacing:16,pulse:5,arrow:9},
@@ -42,8 +42,7 @@ const CONFIG = {
     dash:{core:"rgba(255,107,26,.22)",rim:"#ffb347",width:2,arrows:3,arrowSize:8,bar:4,bossBodyFraction:26/32}},
   eyes:{offset:6,radius:2},
   shooter:{burst:3,burstGap:.14,hp:5,speed:62,distance:220,period:1.9,warning:0.5,shotSpeed:210,shotRadius:6},
-  boss:{hp:130,radius:30,speed:72,period:1.75,warning:0.68,dash:760,stun:0.95,rebound:90,reinforceAt:.5,
-    reinforcements:[[155,98],[480,96],[862,98],[155,542],[480,544],[862,542]],
+  boss:{healthByZone:[150,250,400,600],radius:30,speed:72,period:1.75,warning:0.68,dash:760,stun:0.95,rebound:90,reinforceAt:.5,
     impactRadius:12,wingFold:1,starCount:3,starSpeed:4,starWidth:18,starHeight:5,starY:-29,
     clangHz:145,clangTime:.075,sparkTime:.15,sparkRadius:7},
   rooms:[
@@ -82,17 +81,17 @@ C.heroes=[
 ];
 
 
-// Cảnh 3D: camera nghiêng, chiều cao tường/trụ, ánh sáng và hạt bay theo từng môi trường (0 = đảo).
+// Cảnh 3D: camera nghiêng, chiều cao tường/trụ, ánh sáng và hạt bay theo từng môi trường (0 = sảnh và vườn).
 C.view3d={pixelW:480,fov:38,camHeight:760,camBack:560,follow:.16,wallHeight:52,southWall:18,pillarHeight:66,ceiling:10,thick:40,
-  sprite:2,feet:6,flyHeight:18,flyLight:{color:"#d8f27a",intensity:.13,budget:.48,distance:155},
-  lantern:{color:"#ffcf8f",intensity:.65,height:48},bossHeight:26,farTint:.38,
-  hubLight:{castle:{day:.68,night:.95},garden:{day:.15,night:1},maxIntensity:.52,haloOpacity:.28},
+  sprite:2,feet:6,flyHeight:18,flyLight:{color:"#d8f27a",intensity:.36,budget:1.25,distance:147},
+  lantern:{color:"#ffcf8f",intensity:1.1,height:55},bossHeight:26,farTint:.92,
+  hubLight:{castle:{day:.85,night:1.28},garden:{day:.16,night:1.38},maxIntensity:.75,haloOpacity:.32},
   biomes:[
     {name:"Vườn Hoàng Gia",bg:"#203149",sky:"#dee6ff",ground:"#9bada2",hemi:1.2,sun:"#ffedc3",sunI:1.45,localLight:.5,dots:{n:300,color:"#ffe9a8",size:3,kind:"drift"}},
-    {name:"Đảo Lá Thu",bg:"#1b141b",sky:"#c5adc0",ground:"#725a56",hemi:.88,sun:"#ffd5b1",sunI:1.16,localLight:.86,dots:{n:70,color:"#e0843a",size:3,kind:"drift"}},
-    {name:"Đảo Tuyết",bg:"#142033",sky:"#b7cdea",ground:"#687d9e",hemi:.78,sun:"#e1edff",sunI:.96,localLight:.53,dots:{n:500,color:"#ffffff",size:4.5,kind:"snow"}},
-    {name:"Hang Bướm Đêm",bg:"#0d0a0b",sky:"#c0a9a1",ground:"#69534b",hemi:.84,sun:"#ffdaae",sunI:.83,localLight:1,dots:{n:150,color:"#ffe2b0",size:2.5,kind:"dust"}},
-    {name:"Đầm Nấm Mưa",bg:"#081918",sky:"#a3c5bd",ground:"#517467",hemi:.9,sun:"#c4efdb",sunI:1.02,localLight:.79,dots:{n:340,color:"#afdce9",size:3,kind:"drip"}}]};
+    {name:"Hang Lá Thu",bg:"#263049",sky:"#e3e7ff",ground:"#c58f6e",hemi:1.5,sun:"#ffdfac",sunI:1.76,localLight:1,dots:{n:85,color:"#ffc152",size:4,kind:"drift"}},
+    {name:"Hang Tuyết",bg:"#203754",sky:"#c3dfff",ground:"#9fb1d9",hemi:1.02,sun:"#fff2e9",sunI:1.04,localLight:.54,dots:{n:380,color:"#ffffff",size:4.5,kind:"snow"}},
+    {name:"Hang Bướm Đêm",bg:"#17132a",sky:"#c1bfff",ground:"#9c7797",hemi:1.64,sun:"#ffe8c3",sunI:1.4,localLight:1.24,dots:{n:150,color:"#ffe2b0",size:3,kind:"dust"}},
+    {name:"Đầm Nấm Mưa",bg:"#123039",sky:"#beedff",ground:"#76abb6",hemi:1.72,sun:"#d6ffdf",sunI:1.52,localLight:1.1,dots:{n:340,color:"#afdce9",size:3,kind:"drip"}}]};
 const el=id=>document.getElementById(id), tau=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const entryX=C.wall+C.playerRadius, midY=C.height/2;

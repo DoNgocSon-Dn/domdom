@@ -22,7 +22,9 @@ function windStep(dt){
 function advanceSkillClock(dt){
   time+=dt;
   if(time>=seasonUntil&&!el("season-banner").hidden)el("season-banner").hidden=true;
-  while(skillFx.length&&time-skillFx[0].at>=1)skillFx.shift();
+  for(let i=skillFx.length-1;i>=0;i--){
+    if(time-skillFx[i].at>=(skillFx[i].visualLife??1))skillFx.splice(i,1);
+  }
   const seconds=Math.ceil(skillCd);
   skillCd=Math.max(0,skillCd-dt);
   if(Math.ceil(skillCd)!==seconds)updateSkillHud();
@@ -51,6 +53,14 @@ function step(dt){
     return
   }
   advanceSkillClock(dt);
+  // Chốt tâm Vòng Băng đúng một lần, khi hoa tuyết trên mũ vỡ.
+  for(const fx of skillFx){
+    if(fx.kind!=="ice"||fx.burst||time-fx.at<fx.charge)continue;
+    fx.burst=true;
+    fx.x=p.x;fx.y=p.y;
+    applyRadialSkill();
+    if(mode!=="play")return;
+  }
   sparks=sparks.filter(s=>s.until>time);
   flash=Math.max(0,flash-dt);
   comboTime-=dt;
@@ -92,6 +102,7 @@ function step(dt){
     }
   }
   followPet(dt);collectCoins();
+  if(room){relicBag.tick(dt);blessings.tick(dt);coop.tick(dt)}
   tickHeroSkills(dt);if(mode!=="play")return;
   if(p.shieldT>0){
     p.shieldT=Math.max(0,p.shieldT-dt);
@@ -105,6 +116,7 @@ function step(dt){
   for(const chest of chests){
     if(chest.opened||dist(p,chest)>C.playerRadius+C.chest.radius)continue;
     chest.opened=true;
+    relicBag.drop(cellOf(room),relicBag.randomItem());
     chest.at=time;
     const heal=Math.min(C.chest.heal,C.hearts-p.hp);
     p.hp+=heal;
@@ -113,6 +125,7 @@ function step(dt){
     beep(0,false,C.pickup.chime);
   }
   if(room&&doorOpen){
+    updateHeroPrompt();
     if(pickups.length)collectPickup();
     doorLift=Math.min(1,doorLift+dt/C.door.liftTime);
     const dir=p.x>=C.width?"e":p.x<=0?"w":p.y<=0?"n":p.y>=C.height?"s":null;
@@ -137,6 +150,10 @@ function step(dt){
     }
   }
   warning=Math.max(0,warning-dt);
+  if(room&&!warning&&enemies.length){
+    tickEliteTraits(dt);
+    planEnemyTactics();
+  }
   for(const e of enemies){
     e.owlWarn=owlAlert(e);
     const stunned=e.stun>0,slowed=e.slow>0;
@@ -151,7 +168,9 @@ function step(dt){
     const oldX=e.x;
     if(stunned||time<e.holdUntil)continue;
     const enemyDt=slowed?dt*e.slowFactor:dt;
-    if(e.type==="boss")bossStep(e,enemyDt);else enemyStep(e,enemyDt);
+    if(e.type==="boss")bossStep(e,enemyDt);
+    else if(!stepEnemyTactics(e,enemyDt))enemyStep(e,enemyDt);
+    if(mode!=="play")return;
     if(e.x!==oldX)e.facing=Math.sign(e.x-oldX);
     const contact=!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge";
     if(contact&&p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(e,p)<e.r+C.playerRadius+24){
@@ -162,7 +181,7 @@ function step(dt){
       beep(0,false,C.pickup.chime);
       launchFly();
     }
-    if(contact&&dist(e,p)<e.r+C.playerRadius)hurt();
+    if(contact&&dist(e,p)<e.r+C.playerRadius)hurt(enemyPower(e));
     if(mode!=="play")return;
   }
   shots=shots.filter(s=>{
@@ -183,12 +202,13 @@ function step(dt){
     }
     if(dist(s,p)>C.playerRadius+C.shooter.shotRadius)return true;
     if(s.slowOnHit&&!p.safe)p.webUntil=time+C.spider.slowTime;
-    hurt();
+    hurt(s.damage);
     return false;
   });
   if(mode!=="play")return;
   for(const f of flies)(room?flyStep:hubFlyStep)(f,dt);
   if(mode!=="play")return;
+  arena.tick(dt);if(mode!=="play")return;
   attractMana(dt);
   enemies=enemies.filter(e=>e.hp>0);
   if(!doorOpen&&!enemies.length)nextWave();
@@ -196,6 +216,7 @@ function step(dt){
 let previous;
 
 function frame(now){
+  if(coop.guest()){previous=now;requestAnimationFrame(frame);return}
   let elapsed=previous===undefined?0:Math.min(.06,(now-previous)/1000);
   previous=now;
   while(elapsed>0){
@@ -205,6 +226,7 @@ function frame(now){
   }
   if(window.view3d&&!window.view3dDungeon&&(room||mode==="slide"))renderDungeon2D();
   else render();
+  if(!window.view3d||(!window.view3dDungeon&&(room||mode==="slide")))coop.capture(null);
   requestAnimationFrame(frame);
 }
 const _qb=Number(new URLSearchParams(location.search).get("biome"));

@@ -5,6 +5,7 @@ function press(id){
   if(mode!=="play"||triggers.has(id))return;
   if(!triggers.size){
     launchFly();
+    if(room)relicBag.attack();
     cooldown=C.interval
   }
   triggers.add(id);
@@ -36,8 +37,14 @@ function useSkill(){
   if(mode!=="play"||skillCd>0||mana<skillCost())return;
   skillCd=skillMax;
   setMana(mana-skillCost());
+  if(room)blessings.cast();
   const fx={kind:skill.kind,x:p.x,y:p.y,x2:p.x,y2:p.y,r:skill.radius??C.playerRadius,at:time};
   skillFx.push(fx);
+  if(skill.kind==="ice"){
+    fx.charge=1.06;
+    fx.visualLife=fx.charge+1.48;
+    return;
+  }
   if(skill.kind==="shield"){p.shieldT=skill.duration;orbit();return}
   if(castHeroSkill(fx))return;
   if(skill.kind==="wind"){
@@ -51,6 +58,10 @@ function useSkill(){
     p.vx=p.vy=0;
     return;
   }
+  applyRadialSkill();
+}
+
+function applyRadialSkill(){
   if(!room)hitDummies(p.x,p.y,p.x,p.y,skill.radius,skill.damage??1);
   for(const e of enemies.slice()){
     if(e.hp<=0||dist(p,e)>skill.radius)continue;
@@ -61,6 +72,7 @@ function useSkill(){
     }else{
       e.slow=skill.duration;
       e.slowFactor=skill.slowFactor;
+      if(skill.kind==="ice")e.frostUntil=time+skill.duration;
       damageEnemy(e,skill.damage);
     }
   }
@@ -95,13 +107,32 @@ document.addEventListener("fullscreenchange",()=>{
   el("full").setAttribute("aria-label",document.fullscreenElement?"Thoát toàn màn hình":"Bật toàn màn hình");
 });
 function showMenu(modes){
-  el("intro-title").innerHTML=modes?'CHỌN <span class="sk-red">C</span>HẾ Đ<span class="sk-red">Ộ</span>':'HẦM <span class="sk-red">Đ</span>OM Đ<span class="sk-red">Ó</span>M';
+  el("intro-title").hidden=modes;
+  if(modes)el("menu-hero").src="assets/pixel/chibi/"+selectedHero+".jpg?v=20261213f";
+  el("intro").setAttribute("aria-labelledby",modes?"mode-title":"intro-title");
   el("play").hidden=modes;
   el("modes").hidden=!modes;
   if(el("online-note"))el("online-note").textContent="";
   el(modes?"offline":"play").focus();
 }
 let skMuted=false;
+el("menu-guide").onclick=()=>el("guide").showModal();
+el("guide-close").onclick=()=>el("guide").close();
+for(let i=0;i<24;i++){
+  const dot=document.createElement("i");
+  dot.style.left=(3+(i*37)%95)+"%";dot.style.top=(13+(i*19)%92)+"%";
+  dot.style.animationDelay=-i*.78+"s";dot.style.animationDuration=6+i%8+"s";
+  document.querySelector(".menu-sparks").append(dot);
+}
+function toggleSound(){
+  skMuted=!skMuted;
+  el("menu-sound").classList.toggle("muted",skMuted);
+  el("menu-sound").title=skMuted?"Bật âm thanh":"Tắt âm thanh";
+  el("menu-sound").setAttribute("aria-label",el("menu-sound").title);
+  el("sk-mute").textContent=skMuted?"🔇":"🔊";
+  if(audio)(skMuted?audio.suspend():audio.resume()).catch(()=>{});
+}
+el("menu-sound").onclick=toggleSound;
 function togglePause(force){
   const box=el("sk-pause");if(!box)return;
   const open=force!==undefined?force:box.hidden;
@@ -128,20 +159,15 @@ function togglePause(force){
 }
 if(el("pause-btn"))el("pause-btn").onclick=()=>togglePause();
 if(el("sk-resume"))el("sk-resume").onclick=()=>togglePause(false);
-if(el("sk-home"))el("sk-home").onclick=()=>{togglePause(false);if(room){settleRun(false);start(0,true)}else{mode="intro";el("intro").hidden=false;showMenu(false)}};
-if(el("sk-mute"))el("sk-mute").onclick=()=>{skMuted=!skMuted;el("sk-mute").textContent=skMuted?"🔇":"🔊";if(typeof audio!=="undefined"&&audio)audio.suspend&&audio.resume&&(skMuted?audio.suspend():audio.resume())};
-function launchStage(biome){
-  if(mode!=="intro")return;
-  start(0,false,undefined,biome);
-  enterRoom(floor.entry+1);
-  mode="intro";
-  begin();
-}
+if(el("sk-home"))el("sk-home").onclick=()=>{togglePause(false);if(room){settleRun(false);start(0,true)}else{coop.stop();mode="intro";el("intro").hidden=false;showMenu(false)}};
+el("sk-mute").onclick=toggleSound;
 el("play").onclick=()=>showMenu(true);
 el("back").onclick=()=>showMenu(false);
 el("offline").onclick=begin;
-if(el("online"))el("online").onclick=()=>{el("online-note").textContent="Chế độ Online (Co-op) sắp ra mắt — đang phát triển!"};
+if(el("online"))el("online").onclick=()=>coop.open();
 window.addEventListener("keydown",e=>{
+  if(coop.busy()||el("guide").open)return;
+  if(mode==="relics"||mode==="blessings")return;
   if(e.code==="KeyF"){e.preventDefault();if(!e.repeat)toggleFull();return}
   if(mode==="pause"){
     if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();if(!e.repeat)togglePause(false)}
@@ -153,11 +179,16 @@ window.addEventListener("keydown",e=>{
   if(mode==="dialog"){
     if(dialog?.choices){
       e.preventDefault();if(e.repeat)return;
+      if(["KeyE","Space","Enter"].includes(e.code)&&finishDialogTyping())return;
       const buttons=Array.from(el("hub-actions").children).filter(b=>!b.disabled);
       const i=buttons.indexOf(document.activeElement);
       if(e.code==="Escape")closePanel();
       else if(e.code.startsWith("Arrow")||e.code==="Tab"){
-        const back=["ArrowUp","ArrowLeft"].includes(e.code)||e.shiftKey;buttons[(i+(back?-1:1)+buttons.length)%buttons.length].focus();
+        const back=["ArrowUp","ArrowLeft"].includes(e.code)||e.shiftKey;
+        const grid=getComputedStyle(el("hub-actions")).gridTemplateColumns.split(" ").length;
+        const delta=e.code==="ArrowUp"||e.code==="ArrowDown"?grid:1;
+        const next=i+(back?-delta:delta);
+        buttons[next>=0&&next<buttons.length?next:(i+(back?-1:1)+buttons.length)%buttons.length]?.focus();
       }else if(["KeyE","Space","Enter"].includes(e.code))(buttons[i]||buttons[0]).click();
       return;
     }
@@ -166,14 +197,14 @@ window.addEventListener("keydown",e=>{
   }
   if(e.target===el("full")&&["Space","Enter"].includes(e.code))return;
   if(mode==="intro"){
-    const buttons=el("modes").hidden?[el("play")]:["offline","online","back"].map(el).filter(Boolean);
+    const buttons=(el("modes").hidden?[el("play")]:["offline","online","back"].map(el)).concat(el("menu-guide"),el("menu-sound"),el("full")).filter(b=>b.offsetWidth);
     const index=buttons.indexOf(document.activeElement);
     if(e.code==="Escape"){e.preventDefault();showMenu(false)}
     else if(e.code==="Tab"||e.code.startsWith("Arrow")){
       e.preventDefault();
       const reverse=e.code==="ArrowUp"||e.code==="ArrowLeft"||(e.code==="Tab"&&e.shiftKey);
       buttons[(index+(reverse?-1:1)+buttons.length)%buttons.length].focus();
-    }else if(e.code==="Enter"){
+    }else if(e.code==="Enter"||e.code==="Space"){
       e.preventDefault();
       if(!e.repeat)(buttons[index]??buttons[0]).click();
     }
@@ -186,13 +217,22 @@ window.addEventListener("keydown",e=>{
   if(mode==="play"&&(e.code==="ShiftLeft"||e.code==="ShiftRight")){
     e.preventDefault();if(!e.repeat)dash();return
   }
+  if(mode==="play"&&(e.code==="KeyB"||room&&e.code==="KeyI")){
+    e.preventDefault();if(!e.repeat)relicBag.openBook();return;
+  }
+  if(mode==="play"&&room&&e.code==="Tab"){
+    e.preventDefault();if(!e.repeat)relicBag.swap();return;
+  }
   if(mode==="play"&&!room&&e.code==="Tab"){
     e.preventDefault();if(!e.repeat)cycleHero(e.shiftKey?-1:1);return
   }
   if(mode==="play"&&e.code==="KeyI"&&!e.repeat){stationMenu("inventory");return}
   if(e.code==="KeyH"&&!e.repeat)useHerb();
   if(e.code==="KeyQ"&&!e.repeat)useSkill();
-  if(mode==="play"&&!room&&e.code==="KeyE"&&!e.repeat)interactHub();
+  if(mode==="play"&&!room&&!e.repeat&&!e.ctrlKey&&!e.altKey&&/^(Digit|Numpad)[1-4]$/.test(e.code)){
+    setGateMode(Number(e.code.at(-1))-1);
+  }
+  if(mode==="play"&&e.code==="KeyE"&&!e.repeat)(room?useDungeonStation:interactHub)();
   if(e.code==="KeyR"&&!e.repeat){
     if(room)settleRun(false);
     start(0,true);

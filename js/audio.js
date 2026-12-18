@@ -10,7 +10,7 @@ async function begin(){
   el("intro").hidden=true;
   updateHeroPrompt();
   try{
-    if(audio){
+    if(audio&&!skMuted){
       await audio.resume();
       const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
       gain.gain.setValueAtTime(C.audioWarmup.gain,t);

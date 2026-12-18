@@ -1,0 +1,24 @@
+/* Thẻ tên vùng chỉ xuất hiện khi đã vào phòng đầu, không chặn điều khiển. */
+main #season-banner:not([hidden]){
+  display:flex;align-items:stretch;top:auto;bottom:6%;transform:translateX(-50%);
+  overflow:hidden;padding:0;border:1px solid #efcc80;border-radius:10px;
+  color:#fff1c4;text-align:left;font:600 14px/1.4 "Segoe UI",sans-serif;
+  background:linear-gradient(110deg,#16293bfa,#0d1124f2);box-shadow:0 5px 16px #070c1fa6;
+}
+#season-banner canvas{width:clamp(96px,14vw,176px);height:auto;object-fit:cover;image-rendering:pixelated}
+#season-banner>span{display:grid;align-content:center;gap:1px;padding:10px 20px 12px 16px}
+#season-banner small{color:#c0d5ed;font-size:.84em;letter-spacing:.08em;text-transform:uppercase}
+#season-banner strong{font-size:1.42em;color:#ffdb82}
+#season-banner span span{color:#a8edca}
+#season-banner span span:last-child{color:#ffb9a6}
+#hero-prompt[data-portal]{text-align:center;width:max-content;max-width:94%;line-height:1.5;white-space:pre-line}
+@media(max-width:640px),(max-height:520px){
+  main #season-banner:not([hidden]){font-size:12px;bottom:4%}
+  #season-banner>span{padding:6px 10px}
+  #season-banner canvas{width:76px;min-width:0}
+  #hero-prompt[data-portal]{font-size:12px;bottom:24px}
+}
+@media(prefers-reduced-motion:no-preference){
+  main #season-banner:not([hidden]){animation:zone-arrival .24s both}
+  @keyframes zone-arrival{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+}

@@ -38,9 +38,9 @@ const PORTRAIT_MATCH=[
 ];
 
 function portraitIdFor(title,explicit){
-  if(explicit&&PORTRAIT_IMAGES[explicit])return explicit;
+  if(explicit&&PORTRAIT_CAST[explicit])return explicit;
   const m=PORTRAIT_MATCH.find(([re])=>re.test(title||""));
-  return m&&PORTRAIT_IMAGES[m[1]]?m[1]:null;
+  return m&&PORTRAIT_CAST[m[1]]?m[1]:null;
 }
 
 function inferMood(text,fallback="calm"){
@@ -271,104 +271,77 @@ for(const [k,src] of Object.entries(PORTRAIT_IMAGES)){
   im.src=src;
 }
 
-// Bộ điều khiển hoạt họa chân dung + gõ chữ đồng bộ cho #hub-dialog
-const portraitCtrl={id:null,mood:"calm",fullText:"",shown:0,talking:false,raf:0,lastT:0,canvas:null};
+// Ảnh NPC nằm trong một atlas 3 × 2. Ô cuối dành cho đom đóm ở menu.
+const townFaces=["smith","librarian","quest","gardener","walker"];
+const townArt=new Image();
+townArt.src="assets/pixel/chibi/townsfolk.png";
+const portraitCtrl={id:null,mood:"calm",fullText:"",talking:false,raf:0};
+const quietFaces=matchMedia("(prefers-reduced-motion: reduce)");
 
 function setPortraitFlags(av,mood,talking){
-  if(!av)return;
-  av.dataset.mood=mood||"calm";
+  av.dataset.mood=mood;
   av.dataset.talking=talking?"1":"0";
+  const guide=el("dialog-advance");
+  if(guide)guide.textContent=talking?"Hiện cả câu":"Đồng ý";
 }
-
 function stopPortraitAnim(){
-  if(portraitCtrl.raf){cancelAnimationFrame(portraitCtrl.raf);portraitCtrl.raf=0}
+  cancelAnimationFrame(portraitCtrl.raf);portraitCtrl.raf=0;
   portraitCtrl.talking=false;
   setPortraitFlags(el("hub-avatar"),portraitCtrl.mood,false);
 }
-
 function finishDialogTyping(){
   if(!portraitCtrl.talking)return false;
-  portraitCtrl.shown=portraitCtrl.fullText.length;
   portraitCtrl.talking=false;
+  el("hub-text").textContent=portraitCtrl.fullText;
   setPortraitFlags(el("hub-avatar"),portraitCtrl.mood,false);
-  const txt=el("hub-text");if(txt)txt.textContent=portraitCtrl.fullText;
   return true;
 }
 
 function startPortraitAnim(id,mood,fullText,typewrite=true){
   stopPortraitAnim();
-  const av=el("hub-avatar");
-  if(!av)return;
-  portraitCtrl.id=id;
-  portraitCtrl.mood=mood||"calm";
-  portraitCtrl.fullText=fullText||"";
-  portraitCtrl.shown=typewrite?0:portraitCtrl.fullText.length;
-  portraitCtrl.talking=typewrite&&portraitCtrl.fullText.length>0;
-  portraitCtrl.lastT=performance.now();
-  setPortraitFlags(av,portraitCtrl.mood,portraitCtrl.talking);
-
-  const imgSrc=PORTRAIT_IMAGES[id];
-  const useArt=!!(imgSrc&&portraitImgOk[id]!==false);
-  const txtEl=el("hub-text");
-  if(typewrite&&txtEl)txtEl.textContent="";
-
-  if(useArt){
-    portraitCtrl.canvas=null;
-    av.replaceChildren();
-    const im=document.createElement("img");
-    im.src=imgSrc;im.alt=id;im.className="dlg-art";
-    im.onerror=()=>{portraitImgOk[id]=false;startPortraitAnim(id,mood,fullText,false)};
-    av.appendChild(im);
-    const mInfo=PORTRAIT_MOODS[portraitCtrl.mood];
-    if(mInfo?.badge){
-      const b=document.createElement("span");b.className="dlg-emote";b.textContent=mInfo.badge;av.appendChild(b);
-    }
-    const talkDot=document.createElement("span");talkDot.className="dlg-talk-ind";talkDot.innerHTML="<i></i><i></i><i></i>";
-    av.appendChild(talkDot);
-
-    function loopArt(now){
-      if(el("hub-dialog")?.hidden){stopPortraitAnim();return}
-      const dt=Math.min(.08,(now-portraitCtrl.lastT)/1000);
-      portraitCtrl.lastT=now;
-      if(portraitCtrl.talking){
-        portraitCtrl.shown=Math.min(portraitCtrl.fullText.length,portraitCtrl.shown+dt*52);
-        if(txtEl)txtEl.textContent=portraitCtrl.fullText.slice(0,Math.floor(portraitCtrl.shown));
-        if(portraitCtrl.shown>=portraitCtrl.fullText.length){
-          portraitCtrl.talking=false;
-          setPortraitFlags(av,portraitCtrl.mood,false);
-        }
-        portraitCtrl.raf=requestAnimationFrame(loopArt);
-      }else{
-        portraitCtrl.raf=0;
-      }
-    }
-    if(portraitCtrl.talking)portraitCtrl.raf=requestAnimationFrame(loopArt);
-    return;
-  }
-
-  if(!id||!PORTRAIT_CAST[id]){portraitCtrl.canvas=null;return}
-  let c=portraitCtrl.canvas;
-  if(!c||c.parentNode!==av){
-    c=document.createElement("canvas");c.width=64;c.height=64;c.className="dlg-portrait";
-    av.replaceChildren(c);
-    portraitCtrl.canvas=c;
-  }
-  const ctx=c.getContext("2d");
-
+  const av=el("hub-avatar"),txtEl=el("hub-text"),card=el("hub-dialog");
+  const index=townFaces.indexOf(id),reduced=quietFaces.matches;
+  const lines=Array.from(fullText);
+  const talking=!!(typewrite&&lines.length&&!reduced);
+  Object.assign(portraitCtrl,{id,mood,fullText,talking});
+  setPortraitFlags(av,mood,talking);
+  txtEl.textContent=talking?"":fullText;
+  txtEl.dataset.line=fullText;
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  canvas.width=canvas.height=512;canvas.className="face-art";
+  av.replaceChildren(canvas);
+  const b=document.createElement("span");
+  b.className="face-emotion";
+  b.textContent=({happy:"♪",excited:"✦",shy:"♡",smirk:"✧",calm:"❀",focused:"!",sad:"…"})[mood]||"✦";
+  av.append(b);
+  const talkDot=document.createElement("span");talkDot.className="dlg-talk-ind";
+  talkDot.innerHTML="<i></i><i></i><i></i>";av.appendChild(talkDot);
+  const start=performance.now();
+  let lastDraw=-Infinity,shown=0;
   function loop(now){
-    if(el("hub-dialog")?.hidden){stopPortraitAnim();return}
-    const dt=Math.min(.08,(now-portraitCtrl.lastT)/1000);
-    portraitCtrl.lastT=now;
+    if(card.hidden||canvas.parentNode!==av){stopPortraitAnim();return}
+    const t=(now-start)/1000;
     if(portraitCtrl.talking){
-      portraitCtrl.shown=Math.min(portraitCtrl.fullText.length,portraitCtrl.shown+dt*52);
-      if(txtEl)txtEl.textContent=portraitCtrl.fullText.slice(0,Math.floor(portraitCtrl.shown));
-      if(portraitCtrl.shown>=portraitCtrl.fullText.length){
-        portraitCtrl.talking=false;
-        setPortraitFlags(av,portraitCtrl.mood,false);
-      }
+      const n=Math.min(lines.length,Math.floor(t*38));
+      if(n===lines.length)finishDialogTyping();
+      else if(shown!==n){shown=n;txtEl.textContent=lines.slice(0,n).join("")}
     }
-    drawHeroPortrait(ctx,portraitCtrl.id,portraitCtrl.mood,portraitCtrl.talking,now/1000);
-    portraitCtrl.raf=requestAnimationFrame(loop);
+    const img=index>=0?townArt:portraitImgOk[id];
+    if(now-lastDraw>=1000/24){
+      lastDraw=now;
+      ctx.save();
+      if(img?.naturalWidth){
+        if(index>=0){
+          const w=img.naturalWidth/3,h=img.naturalHeight/2;
+          ctx.drawImage(img,index%3*w,Math.floor(index/3)*h,w,h,0,0,512,512);
+        }else ctx.drawImage(img,0,0,512,512);
+        if(typeof drawSpeakingFace==="function")drawSpeakingFace(ctx,id,mood,portraitCtrl.talking,reduced?0:t);
+      }else{
+        ctx.scale(8,8);drawHeroPortrait(ctx,id,mood,portraitCtrl.talking,reduced?0:t);
+      }
+      ctx.restore();
+    }
+    if(!reduced||(index>=0?!img.complete:img===undefined))portraitCtrl.raf=requestAnimationFrame(loop);
   }
-  portraitCtrl.raf=requestAnimationFrame(loop);
+  loop(start);
 }

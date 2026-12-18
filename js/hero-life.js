@@ -116,7 +116,7 @@ for(const h of hubState.heroes)HUB.interact.push({id:h.id,kind:"hero",x:h.x,y:h.
 function say(h,text,time=2.5){h.emote=text;h.emoteUntil=hubClock+time}
 function walkTo(h,x,y,then,state="Walk"){h.path=findPath(h,{x,y});h.then=then;h.state=state;h.stuck=0}
 function beginActivity(h,act){
-  h.act=act;h.state=act[0];h.timer=7+Math.random()*7;h.acts.add(act[1]);
+  h.act=act;h.state=act[0];h.duration=h.timer=7+Math.random()*7;h.acts.add(act[1]);
   const pool=HERO_EMOTE[h.id]?.[act[0]]||WORK_EMOTE[act[0]];
   say(h,pool[0],2);
 }
@@ -211,26 +211,10 @@ function tickHeroLife(dt){
   }
 }
 function heroMenu(id){
-  const h=hubState.heroes.find(h=>h.id===id),def=C.heroes.find(d=>d.id===id),life=HERO_LIFE[id];
+  const h=hubState.heroes.find(h=>h.id===id);
+  if(!h||id===selectedHero)return;
   interrupt(h,"Interact");
-  const doing=["Work","Practice","Rest"].includes(h.saved?.state)&&h.act?h.act[1].toLowerCase():"đi dạo";
-  const sub=life.zone+" · đang "+doing;
-  const s=def.skill,stats="♥ "+def.hearts+" tim  ·  Tốc độ "+def.playerSpeed+"  ·  "+def.count+" đom đóm  ·  Lướt "+def.distance+
-    "\n✦ Chiêu Q — "+s.name+": "+s.cost+" mana, hồi "+s.cooldown+" giây.\n"+def.description;
-  const curAct=h.act??life.acts[0],quote=curAct[4],curMood=curAct[5]||inferMood(quote);
-  const actIdx=Math.max(0,life.acts.indexOf(curAct));
-  const openChat=()=>{
-    h.chatIdx=((h.chatIdx??actIdx)+1)%life.acts.length;
-    const pick=life.acts[h.chatIdx];
-    const m=pick[5]||inferMood(pick[4]);
-    panel(def.name,"“"+pick[4]+"”",[
-      ["Nói tiếp với "+def.name,openChat],
-      ["← Quay lại",()=>heroMenu(id)]
-    ],{portrait:id,sub:life.zone+" · "+pick[1],mood:m});
-  };
-  panel(def.name,"“"+quote+"”",[
-    ["Chọn "+def.name+" làm nhân vật chính",()=>{closePanel();selectHero(id);save.hero=id;persist()}],
-    ["Trò chuyện thêm",openChat],
-    ["Xem chỉ số & kỹ năng",()=>panel(def.name,stats,[["← Quay lại",()=>heroMenu(id)]],{portrait:id,sub:life.zone+" · Hồ sơ Anh Hùng",mood:"focused",typewrite:false})]
-  ],{portrait:id,sub,mood:curMood});
+  faceToward(h,p);
+  h.emote="";
+  conversations.hero(h);
 }

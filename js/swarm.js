@@ -54,6 +54,7 @@ function flyStep(f,dt){
     f.x+=f.dx*step;
     f.y+=f.dy*step;
   }
+  if(typeof arena!=="undefined")arena.fly(f,x,y);
   if(warning<=0)for(const e of enemies){
     const along=clamp((e.x-x)*f.dx+(e.y-y)*f.dy,0,step);
     if(e.spawnWarning||e.hp<=0||f.hits.has(e)||Math.hypot(e.x-x-f.dx*along,e.y-y-f.dy*along)>e.r+C.flyRadius*(back?returnScale:1))continue;
@@ -80,7 +81,7 @@ function flyStep(f,dt){
         combo=batch.targets.size;
         comboTime=.8;
         // Quét trúng càng nhiều quái thì khựng và rung càng mạnh.
-        freeze=Math.min(.13,C.hitStop*combo);
+        if(typeof arena==="undefined"||!arena.reduced)freeze=Math.min(.13,C.hitStop*combo);
         flash=Math.min(.36,.1+.06*combo);
       }
     }else beep(0);
@@ -107,7 +108,7 @@ function wallDistance(a,r){
 
 function flightLength(a,r){
   let end=wallDistance(a,r);
-  for(const [x,y,w,h] of roomData(room).pillars){
+  for(const [x,y,w,h] of solidBoxes()){
     let near=-Infinity,far=Infinity;
     for(const [v,d,lo,hi] of [[a.x,a.dx,x-r,x+w+r],[a.y,a.dy,y-r,y+h+r]]){
       if(!d){

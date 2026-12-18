@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 71 39">
+ <title>Hầm Đom Đóm</title>
+ <defs>
+  <linearGradient id="light" x2="0" y2="1">
+    <stop stop-color="#ffffea"/><stop offset=".65" stop-color="#fff2bb"/><stop offset=".66" stop-color="#ffe181"/><stop offset="1" stop-color="#ffbe44"/>
+  </linearGradient>
+  <linearGradient id="ember" x2="0" y2="1">
+    <stop stop-color="#ffae43"/><stop offset=".15" stop-color="#ff7844"/><stop offset=".6" stop-color="#ff5841"/><stop offset=".61" stop-color="#f03741"/><stop offset="1" stop-color="#d52943"/>
+  </linearGradient>
+  <path id="m" d="M0 10V0H2V1H3V3H4V4H5V3H6V1H7V0H9V10H6.5V5H6V6H5V8H4V6H3V5H2.5V10Z"/>
+  <path id="d" fill-rule="evenodd" d="M1 0H8V1H9V2H10V8H9V9H8V10H1V6H0V4H1V0ZM4 2V4H6V6H4V8H7V2Z"/>
+  <path id="o" fill-rule="evenodd" d="M1 0H8V1H9V9H8V10H1V9H0V1H1ZM3 2V8H6V2Z"/>
+  <g id="ham">
+   <path d="M0 0H3V4H6V0H9V10H6V6H3V10H0Z"/>
+   <path fill-rule="evenodd" d="M11 10V2H12V1H13V0H18V1H19V2H20V10H17V7H14V10ZM14 2V5H17V2Z"/>
+   <path d="M12.5 -1V-2.5H14V-4H17V-2.5H18.5V-1H16.5V-2H14.5V-1ZM9 -6H11V-5H12V-3.5H10.5V-4.5H9Z"/>
+   <use href="#m" x="22"/>
+  </g>
+  <g id="dom"><use href="#d"/><use href="#o" x="11"/><use href="#m" x="21"/></g>
+  <g id="words"><use href="#ham" x="17" y="6"/><use href="#dom" y="20"/><use href="#dom" x="35" y="20"/>
+   <path d="M49 19V17.5H50.5V16H53V17.5H52V18.3H51V19Z"/>
+  </g>
+  <path id="star" d="M0 0H1V2H2V3H4V4H2V5H1V7H0V5H-1V4H-3V3H-1V2H0Z"/>
+  <g id="trim"><use href="#star" x="8" y="7.5"/><path d="M1 10.7H6V11.3H1ZM11 10.7H15V11.3H11Z"/></g>
+ </defs>
+ <use href="#words" y="1.8" fill="#190f27" stroke="#140e22" stroke-width="3.3"/>
+ <use href="#words" fill="#2a162a" stroke="#140e22" stroke-width="3.3"/>
+ <use href="#words" y="1.6" stroke="#662139" stroke-width="1.6" fill="#6b2434"/>
+ <use href="#words" y=".9" stroke="#bb422d" stroke-width="1.5" fill="#bc472f"/>
+ <use href="#words" stroke="#ffedb1" stroke-width="1.15" fill="#fff4bf"/>
+ <use href="#ham" x="17" y="6" fill="url(#light)"/>
+ <use href="#dom" y="20" fill="url(#ember)"/><use href="#dom" x="35" y="20" fill="url(#ember)"/>
+ <path fill="#ff8142" d="M49 19V17.5H50.5V16H53V17.5H52V18.3H51V19Z"/>
+ <g fill="#ffdf80"><use href="#trim"/><use href="#trim" transform="translate(65) scale(-1 1)"/></g>
+</svg>

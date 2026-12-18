@@ -1,0 +1,72 @@
+#blessing-open {
+  position:absolute;bottom:90px;left:16px;padding:5px 10px;
+  border:1px solid #ae915e;border-radius:4px;background:#101831ed;
+  color:#ffdb8a;font-size:12px;font-weight:700;box-shadow:0 2px #060a19;
+}
+#blessing-open:hover{background:#2b365b}
+#blessing-book {
+  margin:auto;width:min(920px,96vw);max-height:94dvh;overflow:auto;
+  border:2px solid #b79356;border-radius:9px;
+  padding:clamp(14px,2.2vw,28px);color:#edf3ff;
+  background:radial-gradient(ellipse at 50% -30%,#343863,#18213b 55%,#0a1021);
+  box-shadow:inset 0 0 0 4px #0c1224,0 20px 90px #0009;
+}
+#blessing-book::backdrop{background:#010716c9}
+#blessing-book .bl-head{text-align:center}
+#blessing-book .bl-head small{color:#efc36c;letter-spacing:.18em;font-weight:700}
+#blessing-book h2{color:#ffe6aa;font-size:clamp(21px,3.5vw,32px);line-height:1.25;margin:6px 0;text-shadow:0 3px #321e36}
+#blessing-book p{color:#c5d5ee;font-size:14px;margin:6px 0;line-height:1.5}
+.bl-options,.bl-owned{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.bl-owned{grid-template-columns:repeat(2,minmax(0,1fr))}
+#blessing-book .blessing-card,.bl-family {
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 13%,#111c33),#0d1428 70%);
+  border:1px solid color-mix(in srgb,var(--ink) 55%,#242944);
+  border-bottom:4px solid var(--ink);border-radius:6px;
+  color:#f6faff;padding:16px;box-shadow:inset 0 0 0 3px #0d1427,0 4px #070d1b;
+}
+#blessing-book .blessing-card {display:flex;flex-direction:column;align-items:center;gap:10px}
+#blessing-book .blessing-card:is(:focus,:hover) {
+  outline:2px solid var(--ink);outline-offset:2px;
+  box-shadow:inset 0 0 25px color-mix(in srgb,var(--ink) 14%,transparent),0 5px 16px #0007;
+}
+.bl-caption{display:flex;align-items:center;gap:9px;text-align:left;color:var(--ink);font-size:14px;width:100%}
+.bl-caption kbd{border:1px solid #ccd6ff77;color:#fff;padding:3px 6px;background:#0e152a;border-radius:4px;font-size:12px}
+.bl-caption .bl-gems{display:flex;gap:6px;margin-left:auto;padding:3px}
+.bl-gems i{width:10px;height:10px;transform:rotate(45deg);background:#0c1323;border:1px solid var(--ink)}
+.bl-gems .filled{background:var(--ink)}
+.bl-gems .next{background:linear-gradient(90deg,var(--ink) 50%,#0a0f24 50%);box-shadow:0 0 7px var(--ink)}
+#blessing-book .bl-medal{
+  position:relative;display:grid;place-items:center;
+  width:90px;height:90px;margin:12px auto;
+  background:radial-gradient(circle,color-mix(in srgb,var(--ink) 26%,transparent),transparent 70%);
+}
+.bl-medal::before,.bl-medal::after{
+  content:"";position:absolute;inset:9%;border:1px solid var(--ink);transform:rotate(45deg);opacity:.47;
+}
+.bl-medal::after{inset:0;opacity:.18}
+#blessing-book canvas.bl-icon{position:relative;image-rendering:pixelated;width:66px;height:66px;filter:drop-shadow(0 4px 3px #0007)}
+#blessing-book .bl-family canvas.bl-icon{width:33px;height:33px}
+.bl-name{font-size:clamp(17px,2vw,21px);font-weight:800;color:var(--ink)}
+.bl-desc{line-height:1.55;margin-bottom:7px}
+.bl-bonus {display:grid;gap:5px;margin-top:auto;width:100%;background:#060e1d8c;border-radius:5px;padding:10px;color:#c3d1eb;font-size:13px;line-height:1.4;text-align:left}
+.bl-bonus strong{color:var(--ink)}
+.bl-bonus.lit{background:color-mix(in srgb,var(--ink) 11%,#0b1529);border:1px solid var(--ink);color:white}
+#blessing-book .bl-family p{font-size:13px;margin-bottom:10px}
+.bl-family p strong{color:white;margin-right:5px}
+#blessing-book footer{text-align:center;color:#cbd7ef;font-size:13px;margin-top:18px}
+#blessing-book .bl-exit{display:block;margin:20px auto 0;background:#ffe097;color:#1d2032;font-weight:bold;padding:7px 18px}
+#blessing-book .bl-empty{grid-column:1/-1;text-align:center}
+@media(max-height:610px) {
+  #blessing-book .bl-medal{width:55px;height:55px;margin:4px auto}
+  #blessing-book canvas.bl-icon{width:44px;height:44px}
+  #blessing-book .blessing-card{gap:6px;padding:10px}
+}
+@media(max-width:760px){
+  #blessing-open{left:16px;bottom:100px;padding:4px 8px;font-size:11px}
+  .bl-owned,.bl-options{grid-template-columns:1fr;gap:12px;margin-top:12px}
+  #blessing-book .blessing-card{display:grid;grid-template-columns:48px 1fr;gap:4px 10px;text-align:left;padding:10px}
+  #blessing-book .bl-medal{margin:0;width:42px;height:42px;grid-row:1/3}
+  #blessing-book canvas.bl-icon{width:33px;height:33px}
+  #blessing-book .bl-desc,.bl-bonus{grid-column:1/-1;font-size:13px;margin:0}
+  #blessing-book .bl-bonus{padding:5px 8px;gap:2px}
+}

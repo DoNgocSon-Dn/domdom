@@ -5,7 +5,7 @@ const HUB = {
   solids:[], props:[], interact:[],
   zones:[
     ["armory","Xưởng cơ khí",24,24,596,495],["upgrade","Phòng nghi lễ",1300,24,596,495],
-    ["library","Thư viện",24,550,596,530],["gate","Ban công · Cổng dungeon",1300,550,596,530],
+    ["library","Thư viện",24,550,596,530],["gate","Ban công · Cổng Hầm Ngục",1300,550,596,530],
     ["hall","Đại điện Ngai Vàng",620,24,680,426],["carpet","Sảnh Anh Hùng",820,450,280,630],["lamps","Hành lang Đèn Lồng",620,450,680,630],
     ["herbs","Vườn thảo dược",0,1100,640,490],["pets","Vườn anh đào",1280,1100,640,490],["practice","Sân luyện kiếm",0,1720,640,520],
     ["archery","Bãi bắn cung",1060,1720,220,520],["fish","Hồ cá",1280,1720,640,520],["garden","Vườn Hoàng Gia",0,1100,1920,1140]
@@ -38,7 +38,7 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   }
   solid(0,1080,805,28);solid(1115,1080,805,28);
   for(const x of [738,1148])for(const y of [260,510,770,995])solid(x,y,32,32,"pillar");
-  solid(912,86,96,74,"throne");target("throne",960,158,"Ngắm ngai vàng");
+  solid(912,86,96,74,"throne");target("throne",960,158,"Nâng cấp Lâu Đài");
   for(const x of [100,280,460])solid(x,615,100,32,"shelf");
   for(const x of [45,1340])for(const y of [1480,1780])solid(x,y,510,30,"hedge");
   solid(828,1488,264,264,"fountain");
@@ -68,7 +68,7 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   for(const x of [90,680,1235,1820])for(const y of [1190,1440,1840,2140]){
     prop("tree",x,y);solid(x-8,y-7,16,14,"trunk");
   }
-  prop("portal",1560,750);target("portal",1560,765,"Vào tầng dungeon",110);
+  prop("portal",1560,750);target("portal",1560,765,"Vào hầm ngẫu nhiên",110);
   for(const x of [250,385,520]){
     const id="dummy"+x;prop("dummy",x,1950,id);target("dummy",x,1950,"Xem hình nộm",55,id);
     hubState.dummies.push({id,x,y:1950,hitAt:-Infinity,lastDmg:0});
@@ -106,7 +106,18 @@ const BENCH_THEMES={
     gifts:[[.6,"coins",3,5,"🌙 Huyết Nguyệt ban thưởng +{n} xu"],[.85,"ore",1,1,"🩸 Huyết thạch kết tinh +1 Quặng"],[1,"herb",1,1,"🌙 Hoa trăng nở rộ +1 Thảo dược"]]}
 };
 function benchTheme(){return BENCH_THEMES[selectedHero]||BENCH_THEMES.den}
+let hubManaCarry=0;
 function tickHub(dt){
+  // Chỉ cộng phần nguyên để HUD và chi phí trang bị luôn dùng cùng số mana.
+  if(mana<C.mana.max){
+    hubManaCarry+=dt*C.mana.hubRegen;
+    const gain=Math.floor(hubManaCarry+1e-9);
+    if(gain>0){
+      hubManaCarry=Math.max(0,hubManaCarry-gain);
+      setMana(mana+gain);
+    }
+  }
+  if(mana>=C.mana.max)hubManaCarry=0;
   if(!hubState.bench)hubState.bench={sitting:false,hero:selectedHero,time:0,nextGift:8,gifts:0,lastGiftAt:-99,lastText:""};
   if(p.sitting){
     const b=hubState.bench,th=benchTheme();
@@ -241,25 +252,14 @@ function interactHub(){
     updateHeroPrompt();return;
   }
   if(t.kind==="hero"){heroMenu(t.id);return}
-  if(t.kind==="portal"){
-    const go=biome=>{closePanel();start(0,false,undefined,biome);enterRoom(floor.entry+1)};
-    panel("Cổng Hầm Ngục","Chọn mùa hầm ngục để bắt đầu cuộc chinh phục:",[
-      ["🍁 Màn 1 · Đảo Lá Thu (Trùm: Bù Nhìn Rơm)",()=>go(1)],
-      ["❄️ Màn 2 · Đảo Tuyết (Trùm: Hải Mã Băng)",()=>go(2)],
-      ["🏮 Màn 3 · Hang Bướm Đêm (Trùm: Nữ Hoàng Bướm)",()=>go(3)],
-      ["🍄 Màn 4 · Đầm Nấm Mưa (Trùm: Cóc Khổng Lồ)",()=>go(4)],
-      ["🎲 Ngẫu nhiên (Bốn Mùa)",()=>go(undefined)]
-    ],{sub:"Ban công · Cổng Hầm Ngục",icon:"🌀",color:"#f5cf72",typewrite:false});
-    return;
-  }
+  if(t.kind==="portal"){enterRandomDungeon();return}
+  if(t.kind==="npc"||t.kind==="quest"){conversations.npc(t.id);return}
   if(stationMenu(t.id))return;
-  const npc=hubState.npcs.find(n=>n.id===t.id);
-  let pages=[npc?.line??(t.label+". Sắp mở ở bản sau.")],accept;
+  let pages=[t.label+". Sắp mở ở bản sau."];
   if(t.kind==="dummy")pages=["Phóng đàn đóm hoặc dùng Q để thử sức trên hình nộm rơm."];
-  if(t.kind==="throne")pages=["Ngai vàng nhìn xuống thảm đỏ của đại điện."];
-  clearInput();mode="dialog";dialog={pages,index:-1,npc,accept};if(npc)npc.talking=true;
-  const sub=npc?"Cư dân Lâu Đài":t.kind==="dummy"?"Bãi luyện tập":t.kind==="throne"?"Đại điện":"Lâu Đài Anh Hùng";
-  const chr=setDialogChrome(t.label.replace(/^Trò chuyện với /,""),sub,{portrait:npc?.kind,text:pages[0]});
+  clearInput();mode="dialog";dialog={pages,index:-1};
+  const sub=t.kind==="dummy"?"Bãi luyện tập":"Lâu Đài Anh Hùng";
+  const chr=setDialogChrome(t.label,sub,{text:pages[0]});
   dialog.pid=chr.pid;
   const box=el("hub-actions");box.replaceChildren();
   const nextBtn=document.createElement("button");nextBtn.textContent="Tiếp tục";nextBtn.onclick=()=>dialogPage();

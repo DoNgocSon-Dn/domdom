@@ -1,0 +1,107 @@
+main:has(#intro:not([hidden])) :is(header,#pause-btn,#hint,#hero-prompt){visibility:hidden}
+#intro{
+  z-index:3;isolation:isolate;overflow:auto;display:flex;align-items:center;justify-content:flex-start;
+  padding:0;color:#fff1ce;background:#051729;--ink:#100e24;--gold:#ffe5a2;
+}
+#intro::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(90deg,#07112a55,transparent 51%),url("assets/pixel/menu/grotto.png") 62% center/cover no-repeat;
+}
+.menu-sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.menu-sparks i{
+  position:absolute;opacity:0;width:4px;height:4px;background:#fffdd0;box-shadow:0 0 4px 1px #ffd05d,0 0 14px 5px #ffb71a9e;
+  animation:drift 9s linear infinite
+}
+@keyframes drift{
+  0%{opacity:0}24%{opacity:.92;transform:translate(14px,-16px)}
+  50%{opacity:.2;transform:translate(-9px,-36px)}75%{opacity:.86;transform:translate(-14px,-55px)}
+  100%{transform:translate(14px,-90px);opacity:0}
+}
+#intro [hidden],#intro #play[hidden],#online-note:empty{display:none}
+.menu-card{position:relative;width:min(40.5%,79dvh);margin:0 0 3dvh 3.9%;text-align:center}
+#intro-title{transform:rotate(-4deg);filter:drop-shadow(0 10px 2px #03102288)}
+#intro-title img{display:block;width:100%;height:auto}
+#intro button{transition:transform .16s,filter .16s;touch-action:manipulation}
+#intro button:hover{filter:brightness(1.12);transform:translateY(-2px)}
+#intro button:active{transform:translateY(2px)}
+#intro button:focus-visible{outline:2px solid #fff8cf;outline-offset:4px}
+#intro #play{
+  position:relative;margin:clamp(20px,6dvh,60px) auto 0;display:flex;align-items:center;justify-content:center;gap:1em;
+  padding:.86em 1.8em .94em;color:#4c1b19;text-transform:uppercase;letter-spacing:.045em;
+  font:900 clamp(15px,1.5vw,26px)/1.15 "Segoe UI",sans-serif;
+  border:2px solid #fff4bb;border-radius:6px;
+  background:linear-gradient(#ffeb96,#ffcb59 51%,#ffba42 51%,#ffad29);
+  box-shadow:inset 0 3px #fffdcf,inset 0 -3px #f78f2a,0 5px #a74725,0 6px 0 3px #1a0c27,0 0 0 4px #1a0c27,0 9px 35px #ed82385e;
+}
+#play span{display:block;width:.96em;height:1.08em;background:currentColor;clip-path:polygon(0 0,24% 0,24% 12%,45% 12%,45% 24%,66% 24%,66% 36%,86% 36%,86% 43%,100% 43%,100% 57%,86% 57%,86% 64%,66% 64%,66% 76%,45% 76%,45% 88%,24% 88%,24% 100%,0 100%);animation:ready 1.4s ease-in-out infinite}
+@keyframes ready{50%{transform:translateX(4px)}}
+#play::before,#play::after{content:"";position:absolute;top:calc(50% - 7px);width:14px;height:14px;background:#ffe39d;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+#play::before{left:-33px}#play::after{right:-33px}
+main:has(#intro:not([hidden])) #full,#menu-sound,#menu-guide,#modes #back{
+  width:42px;height:42px;display:flex;gap:9px;align-items:center;justify-content:center;
+  border:1px solid #f3cd8675;border-radius:7px;color:#fff2ca;background:#05162dd9;box-shadow:inset 0 0 0 2px #ffffff0b,0 3px #020e1fbb;
+  padding:0;font-size:22px;position:absolute;z-index:4;top:18px;right:18px
+}
+#menu-sound{right:69px}#menu-sound svg,#menu-guide svg{width:22px;height:22px}
+#menu-sound:not(.muted) .speaker-off,#menu-sound.muted .speaker-on{display:none}
+#menu-guide,#modes #back{width:auto;top:auto;left:22px;right:auto;bottom:22px;padding:0 16px;font-size:15px;font-weight:650}
+#modes{width:min(93%,435px);display:grid;margin:auto;gap:clamp(13px,2.8dvh,26px);animation:show-modes .26s ease-out}
+@keyframes show-modes{from{opacity:0;transform:translateX(-16px)}}
+#mode-title{
+  display:flex;align-items:center;justify-content:center;gap:.4em;color:var(--gold);font:900 clamp(21px,2.6vw,42px)/1.35 "Segoe UI",sans-serif;
+  text-transform:uppercase;letter-spacing:.045em;text-shadow:0 3px #8b441e,0 5px var(--ink);margin-bottom:6px
+}
+#mode-title::before,#mode-title::after{content:"";height:.44em;flex:1;background:linear-gradient(90deg,transparent,#ffe1a1);clip-path:polygon(0 43%,74% 43%,85% 0,100% 50%,85% 100%,74% 57%,0 57%)}
+#mode-title::after{transform:rotate(180deg)}
+#modes :is(#offline,#online){
+  --c:#ffdc8b;display:flex;align-items:center;gap:.78em;text-align:left;
+  padding:.45em .84em .45em .55em;color:#fff6dc;
+  background:linear-gradient(100deg,#52313a,#251828 90%);border:2px solid var(--c);border-radius:8px;
+  box-shadow:inset 0 3px #fff3ce22,0 4px #71352d,0 0 0 4px #050e25,0 7px #050e25;
+  font:800 clamp(18px,1.83vw,27px)/1.25 "Segoe UI",sans-serif
+}
+#modes #online{--c:#80e7d9;background:linear-gradient(100deg,#11475a,#0d223c 90%);box-shadow:inset 0 3px #bafff522,0 4px #194566,0 0 0 4px #050e25,0 7px #050e25}
+#modes small{display:block;color:var(--c);font-size:.65em;font-weight:550;margin-top:4px}
+#modes img,#modes .menu-bug{border-radius:6px;width:clamp(52px,11dvh,88px);aspect-ratio:1;display:block;background:#0b1225;border:1px solid color-mix(in srgb,var(--c),transparent 55%);object-fit:cover}
+#modes .menu-bug{background:url("assets/pixel/chibi/townsfolk.png") right bottom/300% 200%}
+#modes :is(#offline,#online)::after,#modes #back::before{
+  content:"";width:.42em;height:.42em;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg);margin-left:auto;color:var(--c)
+}
+#modes #back{justify-self:center;position:static;background:#051329ab;border-color:#ffffff40}
+#modes #back::before{transform:rotate(225deg);border-width:2px 2px 0 0}
+#online-note{position:absolute;top:100%;width:100%;margin:12px 0;color:white;text-shadow:0 1px 4px black}
+#guide{color:#fff8e9;background:linear-gradient(#172e46,#0c152b);text-align:left;padding:22px 26px;border:2px solid #ecca8a;border-radius:10px;width:min(94vw,480px);max-height:90dvh}
+#guide::backdrop{background:#020c20c9}
+#guide-title{color:#ffe1a0;font-size:25px}
+#guide p{line-height:1.6;color:#c1dce7}
+#guide dl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#guide dd{margin:0;text-align:right;font-weight:700;color:#8ef6df}
+#guide-close{width:100%;background:#ffd275;color:#301b23;font-weight:800;margin-top:8px}
+@media(min-aspect-ratio:19/10){
+  #intro::before{background-size:cover,auto 100%;background-position:center,right center}
+  #intro::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#051729 calc(100% - 178dvh),transparent 58%)}
+  .menu-card{margin-inline:auto 55%}
+}
+@media(max-aspect-ratio:13/10){
+  #intro{align-items:flex-end}
+  #intro::before{background:linear-gradient(0deg,#051729 22%,#051729fa 35%,transparent 60%),url("assets/pixel/menu/grotto.png") 94% top/auto max(65dvh,62vw) no-repeat}
+  .menu-card{width:min(86%,56dvh,540px);margin:0 auto 11dvh}
+  #intro #play{margin-top:2dvh}
+  #intro:has(#modes:not([hidden]))::before{background:linear-gradient(0deg,#051729 38%,transparent 68%),url("assets/pixel/menu/grotto.png") 90% top/auto max(54dvh,57vw) no-repeat}
+  #modes{width:min(100%,360px);gap:15px}
+  #mode-title{margin-bottom:0;font-size:24px}
+  #modes :is(#online,#offline){font-size:19px}
+  #modes img,#modes .menu-bug{width:58px}
+  #menu-guide{height:36px;left:14px;bottom:14px;font-size:13px;padding:0 11px}
+}
+@media(max-height:530px){
+  #intro #play{padding:.75em 1em;margin-top:12px;font-size:14px}
+  #modes{gap:12px}#mode-title{font-size:18px;margin-bottom:0}
+  #modes :is(#offline,#online){font-size:16px;padding:.4em .7em}
+  #modes img,#modes .menu-bug{width:43px}
+  #modes #back,#menu-guide{height:32px;font-size:13px;bottom:10px}
+  #intro:has(#modes:not([hidden])) #menu-guide{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #intro *,#intro *::before,#intro *::after{animation:none!important;transition:none!important}
+}

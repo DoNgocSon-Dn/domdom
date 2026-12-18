@@ -1,0 +1,33 @@
+#coop,#coop-view,#coop-leave{color:#fff5d6;font:600 15px/1.45 "Segoe UI",sans-serif}
+#coop{
+  position:fixed;box-sizing:border-box;width:min(490px,94vw);max-height:94dvh;
+  background:linear-gradient(#1b3154,#0a152e);border:2px solid #ffd48b;border-radius:14px;
+  box-shadow:0 0 0 5px #10172f,0 17px 65px #000a;padding:clamp(18px,4vw,30px)
+}
+#coop::backdrop{background:#020924bf;backdrop-filter:blur(4px)}
+#coop h2{margin:.08em 0 .35em;font-size:clamp(25px,5vw,34px)}
+#coop small{display:block;font-size:13px;color:#b4cae1;font-weight:500}
+#coop small:first-of-type{color:#7fead7;font-weight:800;letter-spacing:.13em}
+#coop p{margin:0 0 18px;color:#d4e6ff}
+#coop [hidden],#coop-view[hidden],#coop-leave[hidden]{display:none}
+#coop button,#coop-leave{background:#294e75;color:#f2fbff;font-weight:700;border:1px solid #72a3cf;border-bottom-width:3px}
+#coop button:hover,#coop-leave:hover{filter:brightness(1.2)}
+#coop .coop-close{position:absolute;right:16px;top:16px;padding:0;width:32px;height:32px;font-size:20px}
+.coop-roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#coop #coop-host,#coop #coop-connect{background:#ffdb84;border-color:#c98c49;color:#382440}
+#coop-net{display:block;margin-top:16px;font-size:14px}
+#coop-net input{vertical-align:middle;accent-color:#7ee6ca}
+#coop-form{display:grid;gap:10px}
+#coop-form label{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
+#coop-send{grid-row:1}
+#coop-form span{grid-column:1/-1}
+#coop textarea{box-sizing:border-box;color:#b8fff6;background:#071226;padding:8px;border:1px solid #6086ac;border-radius:5px;width:100%;resize:none}
+#coop-receive textarea{grid-column:1/-1}
+#coop #coop-reset{background:transparent;padding:5px;border:0;color:#b4d6ff}
+#coop #coop-note{margin:12px 0;color:#ffdf94}
+#coop-view{position:fixed;inset:0;background:#030816;z-index:120}
+#coop-view video{display:block;width:100%;height:calc(100% - 46px);object-fit:contain}
+#coop-view div{font-size:clamp(11px,1.4vw,16px);padding:8px 106px 0 12px}
+#coop-view b{color:#65eadb;margin-right:14px}
+#coop-leave{position:fixed;right:10px;bottom:8px;padding:5px 10px;z-index:121;font-size:13px}
+main.dungeon~#coop-leave{bottom:12px}

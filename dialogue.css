@@ -1,0 +1,213 @@
+/* Chỉ áp dụng khi có người đối thoại. Các bảng vật phẩm và cổng giữ bố cục riêng. */
+#hub-dialog.is-speaker {
+  --ink: #10192f;
+  --gold: #f6cd81;
+  --tint: color-mix(in srgb, var(--dlg-accent) 56%, #fff3cb);
+  --portrait: clamp(158px, 21vw, 204px);
+  bottom: max(3.6%, env(safe-area-inset-bottom), 12px);
+  width: min(94vw, 880px);
+  max-height: 92dvh;
+  border: 2px solid #d6af70;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--dlg-accent) 18%, transparent), transparent 53%),
+    linear-gradient(128deg, #222f49fa, #111b31fa 55%, #0d1427fa);
+  box-shadow: 0 0 0 3px #0b1020, 0 18px 50px #03071abc, inset 0 2px 0 #fff0bf26;
+}
+#hub-dialog.is-speaker::before, #hub-dialog.is-speaker::after {
+  border-color: var(--gold);
+  width: 14px;
+  height: 14px;
+}
+.is-speaker #hub-inner {
+  gap: 24px;
+  grid-template-columns: var(--portrait) minmax(0, 1fr);
+  align-items: center;
+  padding: 20px 24px;
+  max-height: calc(92dvh - 46px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bb9b65 transparent;
+}
+.is-speaker #hub-avatar, .is-speaker #hub-avatar[data-talking="1"] {
+  width: var(--portrait);
+  height: var(--portrait);
+  overflow: visible;
+  border: 3px solid var(--tint);
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--ink), 0 7px 0 #0a0f21a6, 0 5px 22px #060b1c66;
+  animation: portraitBreathe 3.2s ease-in-out infinite;
+}
+.is-speaker #hub-avatar[data-talking="1"] {
+  animation: portraitSpeak .55s ease-in-out infinite;
+}
+.is-speaker #hub-avatar .face-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  image-rendering: auto;
+}
+.is-speaker #hub-avatar::after { border-radius: 13px }
+.is-speaker .face-emotion {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: -11px;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.55em;
+  font: bold 22px/1 "Segoe UI Symbol", sans-serif;
+  color: #643d36;
+  background: #fff1c9;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 0 #11172e) drop-shadow(0 0 2px #11172e);
+  animation: dlgEmote 1.8s ease-in-out infinite;
+}
+.is-speaker .face-emotion::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 18%;
+  border: 5px solid transparent;
+  border-left-color: #fff1c9;
+  transform: rotate(17deg);
+}
+.is-speaker [data-mood="shy"] .face-emotion { color: #bf375c }
+.is-speaker #hub-avatar .dlg-talk-ind {
+  bottom: -10px;
+  z-index: 1;
+  border-color: var(--tint);
+  padding: 5px 10px;
+  background: var(--ink);
+}
+.is-speaker .dlg-talk-ind i { background: var(--tint) }
+@keyframes portraitBreathe {
+  50% { transform: translateY(-2px) }
+}
+@keyframes portraitSpeak {
+  40% { transform: translateY(-4px) rotate(-.7deg) }
+  80% { transform: translateY(-1px) rotate(.45deg) }
+}
+
+.is-speaker #hub-col { gap: 12px }
+.is-speaker #hub-head {
+  padding-bottom: 9px;
+  border-color: #f9d48140;
+  overflow-wrap: anywhere;
+}
+.is-speaker #hub-meta { gap: 5px }
+.is-speaker #hub-title {
+  color: #ffe3a1;
+  font: 800 24px/1.2 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-shadow: 0 2px #060c1d;
+}
+.is-speaker #hub-sub-row { gap: 4px 10px }
+.is-speaker #hub-sub { font-size: 13px; color: #d1ddec }
+.is-speaker #hub-mood {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--dlg-accent) 14%, #0c152a);
+  font-size: 12px;
+  color: var(--tint);
+}
+.is-speaker #hub-close {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+  color: #ffe4aa;
+}
+.is-speaker #hub-text {
+  display: flow-root;
+  padding: 0;
+  border: none;
+  min-height: 2lh;
+  color: #fff8ea;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+/* Đo đủ cả câu ở đúng chiều rộng trong lúc hiệu ứng gõ chỉ mới hiện vài ký tự. */
+.is-speaker #hub-text[data-line]::before {
+  content: attr(data-line);
+  float: left;
+  width: 100%;
+  margin-right: -100%;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+.is-speaker #hub-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.is-speaker #hub-actions button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-color: #465575;
+  background: linear-gradient(#293a59, #1f2d48);
+  box-shadow: 0 2px #070d1d;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.is-speaker #hub-actions button::before { color: var(--tint) }
+.is-speaker #hub-actions button:last-child:nth-child(odd) { grid-column: 1/-1 }
+.is-speaker #hub-actions button:is(:hover, :focus-visible):not(:disabled) {
+  background: linear-gradient(#ffedb6, #f3c578);
+  border-color: #fff2d2;
+  color: #35243a;
+  box-shadow: 0 2px #a46b40;
+  transform: none;
+}
+.is-speaker #hub-actions button:is(:hover, :focus-visible):not(:disabled)::before {
+  color: #93532d;
+}
+.is-speaker #hub-actions button:focus-visible:not(:disabled) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.is-speaker #hub-actions button:active:not(:disabled) { transform: translateY(1px) }
+.is-speaker #hub-foot {
+  justify-content: center;
+  gap: 24px;
+  color: #c5d0e4;
+  background: #080e1f99;
+}
+.is-speaker #dialog-advance { min-width: 6.5em }
+
+@media (max-width: 660px) {
+  #hub-dialog.is-speaker { --portrait: clamp(82px, 24vw, 122px) }
+  .is-speaker #hub-inner { gap: 14px 18px; padding: 17px 16px }
+  .is-speaker #hub-col { display: contents }
+  .is-speaker #hub-head { padding-bottom: 0; border: none; gap: 5px }
+  .is-speaker #hub-title { font-size: 20px }
+  .is-speaker #hub-sub { font-size: 12px }
+  .is-speaker #hub-text, .is-speaker #hub-actions { grid-column: 1/-1 }
+  .is-speaker #hub-text { font-size: 15px }
+  .is-speaker #hub-actions button { gap: 6px; font-size: 13px; padding: 7px 9px }
+  .is-speaker .face-emotion { font-size: 17px; top: -7px; right: -8px }
+  .is-speaker #hub-foot { gap: 8px; padding-inline: 12px }
+}
+@media (max-width: 420px), (max-height: 460px), (hover: none) and (pointer: coarse) {
+  .is-speaker #hub-foot { display: none }
+  .is-speaker #hub-inner { max-height: calc(92dvh - 6px) }
+}
+@media (max-width: 360px) {
+  .is-speaker #hub-actions { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-height: 460px) {
+  #hub-dialog.is-speaker { --portrait: min(25vw, 124px) }
+  .is-speaker #hub-inner { gap: 10px 16px; padding: 14px 16px }
+  .is-speaker #hub-col { gap: 7px }
+  .is-speaker #hub-title { font-size: 19px }
+  .is-speaker #hub-text { font-size: 14px }
+  .is-speaker #hub-actions button { min-height: 36px; padding-block: 6px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-speaker #hub-avatar, .is-speaker #hub-avatar[data-talking="1"],
+  .is-speaker .face-emotion, .is-speaker .dlg-talk-ind i { animation: none }
+}

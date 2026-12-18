@@ -13,7 +13,43 @@ function doorTarget(n,dir){
   return id===null?null:id+1;
 }
 
-function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome){
+// Tọa độ theo mặt sàn 960 × 640. Mỗi hệ có ba trận địa và một đấu trường
+// rộng dùng cho trùm hoặc phòng nghỉ. Mỗi khối [x,y,w,h] có một khối đối diện.
+function pairedPillars(...blocks){
+  return blocks.concat(blocks.map(([x,y,w,h])=>[C.width-x-w,C.height-y-h,w,h]));
+}
+const indoorLayouts=[null,
+  // Lò Rèn Dung Nham — các bệ lò ngang và cột đe.
+  [
+    pairedPillars([192,160,144,48],[592,224,48,48],[720,112,48,48]),
+    pairedPillars([248,112,56,136],[600,144,152,56]),
+    pairedPillars([144,224,112,48],[320,112,56,56],[624,160,136,48]),
+    pairedPillars([176,144,112,48],[688,184,72,56])
+  ],
+  // Pháo Đài Băng — tường chắn dọc, đường vòng qua hai sườn.
+  [
+    pairedPillars([184,248,48,144],[320,136,48,112],[656,112,48,48]),
+    pairedPillars([192,112,48,136],[320,352,48,152]),
+    pairedPillars([128,144,56,56],[248,256,56,128],[344,112,48,64]),
+    pairedPillars([192,128,48,104],[696,128,48,104])
+  ],
+  // Điện Tinh Tú — hai cung cột bao quanh vòng sao ở tâm.
+  [
+    pairedPillars([192,296,48,48],[264,160,48,48],[568,120,48,48]),
+    pairedPillars([168,168,56,56],[320,240,48,48],[608,128,56,56]),
+    pairedPillars([224,208,48,48],[344,112,48,48],[712,208,48,48]),
+    pairedPillars([232,168,56,56],[672,168,56,56])
+  ],
+  // Đền Rêu Cổ — nền đền đứt đoạn, lối đi chéo giữa các bậc đá.
+  [
+    pairedPillars([152,168,96,56],[320,296,48,56],[624,112,64,64]),
+    pairedPillars([184,280,64,80],[336,128,56,112],[608,160,96,48]),
+    pairedPillars([144,144,56,56],[264,240,96,56],[600,112,64,64]),
+    pairedPillars([168,128,80,72],[632,176,56,56])
+  ]
+];
+
+function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indoorStart=false){
   if(!Number.isInteger(seed)||biome!==undefined&&(!Number.isInteger(biome)||biome<1||biome>4))
     throw new RangeError("Seed phải là số nguyên và hệ phải từ 1 đến 4");
   let state=seed>>>0;
@@ -23,6 +59,8 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome){
   }
   const rolled=pick([1,2,3,4]);
   biome??=rolled;
+  // Cả hai nhóm đều ở trong hầm. Cờ indoor chọn bộ phòng phế tích thay cho hang tự nhiên.
+  const indoor=indoorStart?stage%5!==3:stage%5===2||stage%5===4;
   const cells=[];
   function add(gx,gy,distance){
     const id=cells.length;
@@ -40,7 +78,7 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome){
   const arms=["e","n","s"],first=pick(arms);
   extend(cells[1],first);
   extend(cells[1],pick(arms.filter(d=>d!==first)));
-  while(cells.length<8){
+  while(cells.length<10){
     const frontier=[];
     for(const c of cells)for(const [dir,[dx,dy]] of Object.entries(directions)){
       const x=c.gx+dx,y=c.gy+dy;
@@ -49,26 +87,99 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome){
     extend(...pick(frontier));
   }
   cells[0].type="entry";
-  const boss=pick(cells.filter(c=>c.distance===Math.max(...cells.map(v=>v.distance))));
-  boss.type="boss";
-  const others=cells.filter(c=>c.type==="fight"),ends=others.filter(c=>Object.values(c.doors).filter(id=>id!==null).length===1);
-  pick(ends.length?ends:others).type="chest";
-  const layouts=[null,C.rooms[0].pillars,[[272,112,64,164],...C.rooms[1].pillars.slice(1)],C.rooms[2].pillars,[[260,180,60,68],[645,404,70,72],[608,180,42,38]]];
-  for(const c of cells){
-    c.pillars=layouts[biome];
-    c.cleared=c.type==="entry"||c.type==="chest";
-    c.waves=[];
-    if(c.type==="boss")c.waves=[[[840,120,"boss"]]];
-    if(c.type!=="fight")continue;
-    const points=[[155,98],[820,542],[820,98],[155,542],[220,150],[740,490],[740,150],[220,490],[300,95],[660,545]];
-    for(let wave=0;wave<(c.distance>=3?2:1);wave++){
-      const spots=points.slice();
-      c.waves.push(Array.from({length:3+Math.floor(c.level/2)},(_,i)=>{
-        const spot=pick(spots);
-        spots.splice(spots.indexOf(spot),1);
-        return [...spot,wave===0&&i===0?C.biomeFoes[biome][0]:pick(C.biomeFoes[biome])];
-      }));
+  const exit=pick(cells.filter(c=>c.distance===Math.max(...cells.map(v=>v.distance))));
+  const isBoss=stage%5===0;
+  exit.type=isBoss?"boss":"exit";
+  // Ưu tiên phòng phụ ở nhánh cụt, giữ phòng đầu tiên sau lối vào để chiến đấu.
+  for(const type of ["chest","shop","event"]){
+    const options=cells.filter(c=>c.type==="fight"&&c.distance>1);
+    const ends=options.filter(c=>Object.values(c.doors).filter(id=>id!==null).length===1);
+    const c=pick(ends.length?ends:options);
+    c.type=type;
+    if(type==="event")c.event=pick(["spring","cache","shrine"]);
+  }
+  // Nối hai nhánh kề nhau để có đường vòng. Chênh đúng một tầng sâu
+  // giữ nguyên khoảng cách từ lối vào và không tạo lối tắt vào phòng trùm.
+  if(indoor){
+    const links=[];
+    for(const c of cells)for(const [dir,[dx,dy]] of Object.entries(directions)){
+      if(c.id===0||c===exit||c.doors[dir]!==null)continue;
+      const next=cells.find(v=>v.gx===c.gx+dx&&v.gy===c.gy+dy);
+      if(next&&next!==exit&&next.distance===c.distance+1)links.push([c,dir,next]);
+    }
+    if(links.length){
+      const [from,dir,to]=pick(links);
+      from.doors[dir]=to.id;
+      to.doors[opposite[dir]]=from.id;
     }
   }
-  return {biome,seed:seed>>>0,cells,entry:0,boss:boss.id,traversed:new Set()};
+  const layouts=[null,C.rooms[0].pillars,[[272,112,64,164],...C.rooms[1].pillars.slice(1)],C.rooms[2].pillars,[[260,180,60,68],[645,404,70,72],[608,180,42,38]]];
+  let pattern=indoor?pick([0,1,2]):0;
+  for(const c of cells){
+    c.cleared=["entry","chest","shop","event"].includes(c.type);
+    if(indoor){
+      const openArena=c.cleared||c.type==="boss";
+      c.pillars=indoorLayouts[biome][openArena?3:pattern++%3];
+    }else c.pillars=layouts[biome];
+    c.waves=[];
+    c.level=Math.min(6,c.distance+Math.floor((stage-1)/5));
+    if(c.cleared)continue;
+    const boss=c.type==="boss";
+    const waves=boss?1:2+Number(c.type==="exit"||stage>=11&&c.distance>=3);
+    for(let wave=0;wave<waves;wave++){
+      const count=boss?4+2*stage/5:Math.min(22,10+Math.floor((stage-1)*.6)+wave+Number(c.distance>=3));
+      const types=C.biomeFoes[biome];
+      const pack=Array.from({length:count},(_,i)=>i%4===0?types[0]:pick(types));
+      if(boss)pack.unshift("boss");
+      c.waves.push(pack);
+    }
+    // Xáo lưới một lần theo seed. Chọn điểm thật khi biết người chơi đang ở đâu.
+    const sectors=[[],[],[],[]];
+    for(let x=145;x<=815;x+=67)for(let y=121;y<=520;y+=66){
+      if(c.pillars.some(([a,b,w,h])=>x>a-34&&x<a+w+34&&y>b-34&&y<b+h+34))continue;
+      sectors[Number(x>=480)+2*Number(y>=320)].push([x,y]);
+    }
+    c.sectors=sectors.map(pool=>{
+      const order=[];
+      while(pool.length)order.push(pool.splice(pool.indexOf(pick(pool)),1)[0]);
+      return order;
+    });
+  }
+  // Mỗi màn có một phòng chiến đấu mở thêm một sự kiện khi đã dọn quái.
+  // Ưu tiên nhánh cụt. Chọn sau khi tạo quái để không làm lệch seed của đợt.
+  const side=cells.filter(c=>c.type==="fight"&&c.distance>1);
+  const ends=side.filter(c=>Object.values(c.doors).filter(v=>v!==null).length===1);
+  const chamber=pick(ends.length?ends:side);
+  const kinds=["secret","vendor","trial","altar","toss","spring","forge","gate","nest","clock"];
+  // Một vòng mười màn sẽ có đủ mười loại, thứ tự tùy điểm khởi hành.
+  const origin=(biome-1-Math.floor((stage-1)/5)+4)%4;
+  chamber.special=kinds[(stage-1+origin*3+(indoorStart?5:0))%kinds.length];
+  return {biome,stage,indoorStart,indoor,seed:seed>>>0,cells,entry:0,exit:exit.id,boss:isBoss?exit.id:null,traversed:new Set()};
+}
+
+function wavePositions(cell,pack,index,player,occupied=[]){
+  const pools=cell.sectors.map(points=>{
+    const offset=index*5%points.length;
+    return points.slice(offset).concat(points.slice(0,offset))
+      .filter(([x,y])=>Math.hypot(x-player.x,y-player.y)>=C.door.clearance&&
+        !occupied.some(e=>e.hp>0&&Math.hypot(x-e.x,y-e.y)<e.r+25));
+  });
+  // Ưu tiên trùm ở khoảng trống gần tâm, tránh tán cây sát vách hang.
+  if(pack[0]==="boss"){
+    const center=pools.flat().reduce((best,v)=>distToCenter(v)<distToCenter(best)?v:best);
+    function distToCenter([x,y]){return Math.hypot(x-C.width/2,y-C.height/2)}
+    const pool=pools.find(points=>points.includes(center));
+    pool.splice(pool.indexOf(center),1);
+    return [[...center,"boss"],...place(pack.slice(1))];
+  }
+  return place(pack);
+  function place(types){
+    // Khi các hộ vệ còn sống đã chiếm chỗ, chỉ triệu hồi số viện binh vừa khoảng trống.
+    const capacity=pools.reduce((sum,points)=>sum+points.length,0);
+    return types.slice(0,capacity).map((type,i)=>{
+      let sector=(i+index)%4;
+      while(!pools[sector].length)sector=(sector+1)%4;
+      return [...pools[sector].pop(),type];
+    });
+  }
 }

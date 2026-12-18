@@ -10,13 +10,14 @@ const herbPlotPrices=[0,20,40,60,90,120];
 function freshSave(){
   return {coins:0,inventory:{herb:0,fish:0,ore:0},equipment:{weapon:"standard"},weapons:["standard"],
     upgrades:{hp:0,mana:0,flies:0},pet:null,hero:"den",best:0,quest:{stage:0,ready:false,biomes:[]},
-    title:"",plants:[0,0,0,0,0,0],herbPlots:1,fishAt:0};
+    title:"",plants:[0,0,0,0,0,0],herbPlots:1,fishAt:0,legacy:legacy.normalize()};
 }
 function loadSave(){
   const s=freshSave();
   try{
     const raw=JSON.parse(localStorage.getItem("hdd_save"));
     if(!raw)return s;
+    s.legacy=legacy.normalize(raw.legacy);
     const count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
     for(const k of ["coins","best"])s[k]=count(raw[k]);
     s.fishAt=Number.isFinite(raw.fishAt)&&raw.fishAt>=0?raw.fishAt:0;
@@ -52,7 +53,8 @@ function updateWorld(now=Date.now()){
   hubState.herbs.forEach((h,i)=>{
     h.unlocked=i<save.herbPlots;
     h.readyAt=h.unlocked?save.plants[i]:0;
-    h.stage=h.readyAt?clamp(Math.floor((now-h.readyAt+90000)/30000),0,3):0;
+    const growth=legacy.herbTime();
+    h.stage=h.readyAt?clamp(Math.floor((now-h.readyAt+growth)*3/growth),0,3):0;
     const t=HUB.interact.find(t=>t.id==="herb"+i);
     if(t){
       if(!h.unlocked){
@@ -84,7 +86,7 @@ function garden(i){
   const now=Date.now(),ready=save.plants[i];
   if(ready>now)return;
   if(ready)save.inventory.herb++;
-  save.plants[i]=ready?0:now+90000;persist();updateWorld(now);
+  save.plants[i]=ready?0:now+legacy.herbTime();persist();updateWorld(now);
 }
 function unlockHerbPlot(i){
   if(i!==save.herbPlots||i>=herbIds.length)return;
@@ -107,18 +109,19 @@ function useHerb(){
 }
 function earnCoins(amount){
   baseCoins+=amount;
-  coins=Math.floor(baseCoins*(runNight?1.5:1));
+  coins=Math.floor(baseCoins*(runNight?1.5:1))-spentCoins;
 }
 function settleRun(win){
   save.coins+=win?coins:Math.floor(coins/2);
-  coins=baseCoins=0;
+  coins=baseCoins=spentCoins=0;
   save.best=Math.max(best,save.best);
-  if(win){
+  persist();
+}
+function recordBossWin(){
     save.inventory.ore++;
     const q=save.quest;
     if(!q.biomes.includes(floor.biome))q.biomes.push(floor.biome);
     if(q.stage===0||q.stage===1&&!bossHit||q.stage===2&&q.biomes.length===4)q.ready=true;
-  }
   persist();
 }
 function followPet(dt){
@@ -154,7 +157,7 @@ function owlAlert(e){
 function collectCoins(){
   for(let i=coinDrops.length-1;i>=0;i--){
     const drop=coinDrops[i];
-    if(dist(p,drop)<=C.playerRadius+6||hubState.pet?.kind==="cat"&&dist(hubState.pet,drop)<=120){
+    if(dist(p,drop)<=C.playerRadius+6+legacy.coinRange()||hubState.pet?.kind==="cat"&&dist(hubState.pet,drop)<=120){
       earnCoins(drop.value);coinDrops.splice(i,1);
     }
   }
@@ -180,6 +183,8 @@ function setDialogChrome(title,sub="",meta=null){
   const color=meta?.color??hit?.[2]??"#e8bc60";
   const pid=typeof portraitIdFor==="function"?portraitIdFor(title,meta?.portrait):null;
   const mood=meta?.mood||(typeof inferMood==="function"?inferMood(meta?.text||""):"calm");
+  dlg.classList.toggle("is-speaker",!!pid);
+  if(pid)dlg.dataset.speaker=pid;else delete dlg.dataset.speaker;
   if(dlg)dlg.style.setProperty("--dlg-accent",color);
   if(moodEl){
     const mInfo=typeof PORTRAIT_MOODS!=="undefined"?PORTRAIT_MOODS[mood]:null;
@@ -205,33 +210,49 @@ function setDialogChrome(title,sub="",meta=null){
 function closePanel(){
   if(typeof stopPortraitAnim==="function")stopPortraitAnim();
   if(dialog?.npc)dialog.npc.talking=false;
-  dialog=null;mode="play";el("hub-dialog").hidden=true;el("hub-actions").replaceChildren();updateHeroPrompt();
+  dialog=null;mode="play";el("hub-dialog").hidden=true;
+  el("hub-dialog").classList.remove("is-speaker");
+  el("hub-actions").replaceChildren();el("hub-text").replaceChildren();updateHeroPrompt();
 }
 function panel(title,message,rows,meta){
-  clearInput();mode="dialog";dialog={choices:true};
+  const previous=dialog?.npc;
+  const npc=hubState.npcs.find(n=>n.id===meta?.portrait);
+  if(previous&&previous!==npc)previous.talking=false;
+  if(npc)npc.talking=true;
+  const speaker=npc||hubState.heroes?.find(h=>h.id===meta?.portrait);
+  clearInput();mode="dialog";dialog={choices:true,npc,speaker};
   el("hub-dialog").hidden=false;
+  el("hub-inner").scrollTop=0;
   const {pid,mood}=setDialogChrome(title,meta?.sub||"",{...(meta||{}),text:message});
   el("hub-text").textContent=message;
   if(pid&&typeof startPortraitAnim==="function")startPortraitAnim(pid,mood,message,meta?.typewrite!==false);
   const box=el("hub-actions");box.replaceChildren();
   for(const [label,action] of [...rows,["Đóng",closePanel]]){
     const b=document.createElement("button");
-    b.textContent=label;b.disabled=!action;b.onclick=action;
+    b.textContent=pid&&label==="Đóng"?"Tạm biệt":label;b.disabled=!action;b.onclick=action;
     if(label==="Đóng")b.className="dlg-close-opt";
     box.appendChild(b);
   }
   const foot=el("hub-foot");
   if(foot)foot.innerHTML='<span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span>';
-  updateHeroPrompt();Array.from(box.children).find(b=>!b.disabled)?.focus();
+  if(foot&&pid)foot.innerHTML='<span><kbd>↑ ↓ ← →</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd><span id="dialog-advance">'+(portraitCtrl.talking?"Hiện cả câu":"Đồng ý")+'</span></span><span><kbd>Esc</kbd> Đóng</span>';
+  updateHeroPrompt();Array.from(box.children).find(b=>!b.disabled)?.focus({preventScroll:true});
 }
 function stationMenu(id){
   const wallet=save.coins+" xu · "+save.inventory.ore+" quặng";
   function refresh(){persist();stationMenu(id)}
+  function service(title,message,rows){
+    const who=id==="book"?"librarian":id==="anvil"?"smith":id;
+    const talking=dialog?.npc?.id===who;
+    if(talking)rows.push(["Quay lại trò chuyện",()=>conversations.npc(who)]);
+    panel(title,message,rows,{portrait:who,typewrite:false,mood:"focused"});
+  }
+  if(id==="throne"){legacy.open();return true}
   if(id==="pond"){fishPond();return true}
   if(id==="herb"||/^herb\d+$/.test(id)){
     updateWorld();
     const now=Date.now();
-    panel("Vườn thảo dược ("+save.herbPlots+"/"+herbIds.length+" mảnh)",wallet+" · Mỗi cây chín sau 90 giây.",hubState.herbs.map((h,i)=>{
+    panel("Vườn thảo dược ("+save.herbPlots+"/"+herbIds.length+" mảnh)",wallet+" · Mỗi cây chín sau "+legacy.herbTime()/1000+" giây.",hubState.herbs.map((h,i)=>{
       if(!h.unlocked){
         const price=herbPlotPrices[i],canBuy=i===save.herbPlots&&save.coins>=price;
         const status=i===save.herbPlots?"Mở khóa · "+price+" xu":"Cần mở mảnh "+i+" trước";
@@ -241,9 +262,9 @@ function stationMenu(id){
       return ["Mảnh "+(i+1)+" · "+(growing?"Còn "+Math.ceil((h.readyAt-now)/1000)+" giây":h.readyAt?"Thu hoạch":"Gieo hạt"),growing?null:()=>{garden(i);stationMenu(id)}];
     }));
   }else if(id==="gardener"){
-    panel("Người làm vườn","Cá trong túi · "+save.inventory.fish,[["Bán 1 cá · 8 xu",save.inventory.fish?()=>{save.inventory.fish--;save.coins+=8;refresh()}:null]]);
+    service("Người làm vườn","Cá trong túi · "+save.inventory.fish,[["Bán 1 cá · 8 xu",save.inventory.fish?()=>{save.inventory.fish--;save.coins+=8;refresh()}:null]]);
   }else if(id==="anvil"||id==="smith"){
-    panel("Thợ rèn",wallet,Object.entries(weaponNames).map(([w,name],i)=>{
+    service("Thợ rèn",wallet,Object.entries(weaponNames).map(([w,name],i)=>{
       const price=[0,60,80][i],ore=Number(w==="shield"),owned=save.weapons.includes(w);
       const equipped=save.equipment.weapon===w;
       return [name+" · "+(equipped?"Đang dùng":owned?"Trang bị":price+" xu"+(ore?" + 1 quặng":"")),!equipped&&(owned||save.coins>=price&&save.inventory.ore>=ore)?()=>{
@@ -252,12 +273,14 @@ function stationMenu(id){
       }:null];
     }));
   }else if(id==="upgrade"){
-    panel("Cầu pha lê",wallet,Object.entries(upgradeNames).map(([k,name])=>{
+    const upgrades=Object.entries(upgradeNames).map(([k,name])=>{
       const level=save.upgrades[k],price=[50,100,160][level];
       return [name+" "+level+"/3 · "+(price?price+" xu":"Tối đa"),price&&save.coins>=price?()=>{
         save.coins-=price;save.upgrades[k]++;selectHero(selectedHero);refresh();
       }:null];
-    }));
+    });
+    upgrades.push(["Nâng cấp lâu đài · Q · Trang phục",legacy.open]);
+    panel("Cầu pha lê",wallet,upgrades);
   }else if(id==="pet"){
     panel("Khu thú cưng","Chọn bạn đồng hành.",Object.entries(petNames).map(([k,name],i)=>{
       const locked=i>save.quest.stage;
@@ -265,7 +288,7 @@ function stationMenu(id){
     }));
   }else if(id==="quest"){
     const q=save.quest,goals=["Hạ một trùm để mở khóa cáo.","Thắng mà không mất tim ở phòng trùm để mở khóa cú.","Thắng cả bốn hệ để nhận danh hiệu và 200 xu."];
-    panel("Hiệp sĩ nhiệm vụ",goals[q.stage]??save.title,q.stage===3?[]:[["Nhận thưởng",q.ready?()=>{
+    service("Hiệp sĩ nhiệm vụ",goals[q.stage]??save.title,q.stage===3?[]:[["Nhận thưởng",q.ready?()=>{
       q.stage++;q.ready=q.stage===2&&q.biomes.length===4;
       if(q.stage===3){save.title="Hiệp sĩ Bốn Mùa";save.coins+=200}
       refresh();
@@ -279,7 +302,7 @@ function stationMenu(id){
       h.id===selectedHero?null:()=>{selectHero(h.id);save.hero=h.id;persist();closePanel()}
     ]));
   }else if(id==="book"){
-    panel("Thư viện","WASD di chuyển · Space phóng đàn, thả để gọi về · Shift lướt · Q "+skill.name+" · I túi đồ · H dùng thảo dược.",[
+    service("Thư viện","WASD di chuyển · Space phóng đàn, thả để gọi về · Shift lướt · Q "+skill.name+" · I túi đồ · H dùng thảo dược.",[
       ...C.seasons.slice(1).map(s=>[s.name,()=>panel(s.name,s.text,[["Quay lại",()=>stationMenu(id)]])]),
       ["Xóa dữ liệu",()=>panel("Xóa dữ liệu?","Toàn bộ tài nguyên, trang bị, cây trồng và nhiệm vụ sẽ được đặt lại.",[["Giữ dữ liệu",()=>stationMenu(id)],["Xác nhận xóa",()=>{
         save=freshSave();persist();selectedHero=save.hero;closePanel();start();

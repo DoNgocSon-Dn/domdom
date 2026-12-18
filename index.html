@@ -33,104 +33,12 @@ header,#hint,#full,#pause-btn{position:absolute;background:linear-gradient(180de
 #hero-prompt{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:8px;border:1px solid rgba(226,192,118,.55);color:#fff6d6;font-weight:600;letter-spacing:.02em;background:linear-gradient(180deg,rgba(18,28,38,.94),rgba(10,17,24,.94));box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none}
 #vitals{display:grid;gap:2px;min-width:4.5em}#mana{width:100%;height:.55em;accent-color:#4ba3ff}#season-banner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;margin:0;padding:.7em 1.2em;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;background:rgba(10,18,26,.94);border:1px solid rgba(212,175,106,.45);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}header{max-width:calc(100% - 60px);flex-wrap:wrap}#season:not(:empty){flex-basis:100%}
 #map-panel{position:absolute;right:10px;top:48px;width:clamp(88px,14vw,140px);margin:0;padding:5px;background:rgba(12,19,26,.92);border:1px solid rgba(212,175,106,.32);text-align:center;pointer-events:none;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.45)}#map-panel canvas{height:auto;image-rendering:pixelated}header{max-width:calc(100% - clamp(110px,16vw,166px))}
-/* Menu chính kiểu Soul Knight: logo nghiêng chữ đỏ nổi bật, nút vuông pixel bên trái, "Nhấn để bắt đầu" nhấp nháy & Chọn màn chơi. */
-main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint,main:has(#intro:not([hidden])) #pause-btn{opacity:0;pointer-events:none}
-#intro{z-index:3;overflow:auto;isolation:isolate;display:grid;place-content:space-between stretch;text-align:center;padding:clamp(22px,4vh,42px) clamp(20px,4vw,48px);background:#04070e}
-#intro:has(#modes:not([hidden])){place-content:center}
-#intro::before,#intro::after{content:"";position:fixed;inset:0;pointer-events:none}
-#intro::before{z-index:-3;background:center center/cover no-repeat url("assets/pixel/menu/menu_title_bg.jpg");filter:brightness(.76) contrast(1.1);transition:opacity .5s ease,transform .65s ease}
-#intro .menu-bg-modes{position:fixed;inset:0;z-index:-2;pointer-events:none;background:center center/cover no-repeat url("assets/pixel/menu/menu_modes_bg.jpg");opacity:0;transform:scale(1.03);transition:opacity .5s ease,transform .65s ease}
-#intro:has(#modes:not([hidden])) .menu-bg-modes{opacity:1;transform:scale(1)}
-#intro::after{z-index:-1;background:radial-gradient(ellipse at 56% 58%,rgba(36,130,138,.22) 0%,rgba(5,9,18,.74) 55%,rgba(3,5,10,.95) 100%)}
-.sk-top-note{position:fixed;top:14px;right:18px;z-index:2;margin:0;font:600 11px/1.35 ui-monospace,Consolas,monospace;color:#b8c7dc;text-align:right;opacity:.85;pointer-events:none}
-.sk-side-btns{position:fixed;left:18px;bottom:22px;z-index:2;display:grid;gap:10px}
-.sk-side-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:6px;border:2.5px solid #121620;background:linear-gradient(180deg,#485672,#2d364a);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
-.sk-side-btn.blue{background:linear-gradient(180deg,#3d74b8,#24497d)}
-.sk-side-btn.gold{background:linear-gradient(180deg,#b59256,#7c6032)}
-.sk-side-btn:hover{transform:translateY(-2px);filter:brightness(1.14)}
-#intro:has(#modes:not([hidden])) .sk-side-btns,#intro:has(#modes:not([hidden])) .sk-top-note{display:none}
-.menu-sparks{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.menu-sparks i{position:absolute;width:4px;height:4px;border-radius:0;background:#8ef7ff;box-shadow:0 0 12px 2px rgba(120,245,255,.85);opacity:0;animation:ff-drift var(--d,11s) var(--dl,0s) ease-in-out infinite}
-@keyframes ff-drift{0%{transform:translate3d(0,18px,0) scale(.7);opacity:0}22%{opacity:.92}55%{transform:translate3d(22px,-36px,0) scale(1.15);opacity:1}82%{opacity:.45}100%{transform:translate3d(-10px,-80px,0) scale(.6);opacity:0}}
-.menu-card{position:relative;z-index:1;width:100%;max-width:960px;min-height:calc(100dvh - 84px);margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:#f3ede0}
-.menu-card:has(#modes:not([hidden])){min-height:auto;width:min(94vw,920px);justify-content:center}
-.menu-card [hidden]{display:none!important}
-.sk-logo-wrap{align-self:flex-start;margin-top:clamp(10px,3vh,28px);text-align:left;transform:rotate(-5deg);transform-origin:left center}
-.menu-card:has(#modes:not([hidden])) .sk-logo-wrap{align-self:center;transform:none;text-align:center;margin-top:0}
-.menu-card h2{margin:0;font:900 clamp(40px,6.2vw,74px)/1.02 ui-monospace,"Cascadia Mono",Consolas,"Segoe UI",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ffffff;text-shadow:0 5px 0 #101522,0 10px 26px rgba(0,0,0,.92)}
-.menu-card h2 .sk-red{color:#e63946;text-shadow:0 5px 0 #3a0b12,0 0 18px rgba(230,57,70,.5)}
-.menu-card:has(#modes:not([hidden])) h2{font-size:clamp(30px,4vw,44px);margin-bottom:8px;color:#ffeab8}
-.menu-rule{display:none}
-.menu-card:has(#modes:not([hidden])) .menu-rule{display:flex;align-items:center;gap:10px;width:240px;margin:0 auto 12px}
-.menu-rule::before,.menu-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,207,114,.92),rgba(245,207,114,.08))}
-.menu-rule::before{background:linear-gradient(90deg,rgba(245,207,114,.08),#f5cf72)}
-.menu-rule b{width:8px;height:8px;background:#ffe08a;transform:rotate(45deg);box-shadow:0 0 14px rgba(255,224,138,.9)}
-.menu-roster{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0}
-.menu-roster img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid #2b354a;background:#0d1426;box-shadow:0 6px 16px rgba(0,0,0,.72);transition:transform .16s ease,border-color .16s ease}
-.menu-roster img:hover{transform:translateY(-4px) scale(1.1);border-color:#ffe699}
-.menu-modes-lead{margin:0 auto 18px;max-width:48ch;font-size:14px;line-height:1.5;color:#d2dff2;text-shadow:0 2px 12px rgba(3,6,14,.95)}
-.menu-card:has(#modes:not([hidden])) .menu-roster{display:none}
-.menu-card button{font:inherit;cursor:pointer;transition:transform .16s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
-.menu-card button:focus-visible{outline:2px solid #fff3c4;outline-offset:3px}
-.menu-card #play{margin-bottom:clamp(14px,4vh,34px);padding:12px 34px;border-radius:6px;border:2px solid rgba(142,247,255,.45);background:rgba(10,18,32,.68);color:#f0faff;font:800 clamp(17px,2.2vw,22px)/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 12px rgba(100,235,255,.7);box-shadow:0 0 28px rgba(80,220,240,.22);animation:skPulse 1.6s ease-in-out infinite}
-.menu-card #play:hover,.menu-card #play:focus-visible{background:rgba(24,42,68,.88);border-color:#ffe694;color:#fff8d6;transform:scale(1.04)}
-@keyframes skPulse{0%,100%{opacity:.78;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-#modes{display:grid;gap:14px;animation:menu-in .26s ease-out}
-@keyframes menu-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
-.mode-btn{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:0;border-radius:12px;overflow:hidden;text-align:left;color:#f3ede0;border:2px solid #59657d;background:linear-gradient(175deg,rgba(26,33,48,.94),rgba(14,19,30,.97));box-shadow:0 16px 40px rgba(2,5,14,.76),inset 0 2px 0 rgba(255,255,255,.12)}
-#offline{border-color:#d8b062;background:linear-gradient(165deg,rgba(36,30,52,.94) 0%,rgba(16,22,38,.96) 62%,rgba(40,24,34,.94) 100%);box-shadow:0 18px 44px rgba(2,5,14,.8),0 0 28px rgba(245,207,114,.16),inset 0 2px 0 rgba(255,244,210,.2)}
-.mode-btn:hover,.mode-btn:focus-visible{transform:translateY(-4px);border-color:#ffe394;box-shadow:0 22px 48px rgba(2,5,14,.86),0 0 34px rgba(245,207,114,.25)}
-.mode-btn:active{transform:translateY(-1px)}
-.mode-banner{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px 14px;background:radial-gradient(circle at 50% 80%,rgba(245,207,114,.2),rgba(10,16,32,.68) 72%);border-bottom:1px solid rgba(245,207,114,.22)}
-#online .mode-banner{background:radial-gradient(circle at 50% 80%,rgba(110,175,245,.18),rgba(10,16,32,.74) 72%);border-bottom-color:rgba(140,175,220,.2)}
-.mode-banner img{width:62px;height:62px;border-radius:12px;object-fit:cover;border:2px solid rgba(245,207,114,.78);background:#0d1426;box-shadow:0 8px 18px rgba(0,0,0,.62)}
-.mode-banner img.hero-mid{width:74px;height:74px;transform:translateY(-3px);border-color:#ffedb8}
-#online .mode-banner img{border-color:rgba(145,180,225,.58)}
-.mode-body{display:grid;gap:9px;padding:4px 20px 18px;flex:1;align-content:start}
-.mode-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mode-name{display:inline-flex;align-items:center;gap:8px;font:900 18.5px/1.2 ui-monospace,Consolas,"Segoe UI",sans-serif;color:#fff8e6;white-space:nowrap}
-.mode-name::before{content:"◆";font-size:9px;color:#f5cf72}
-#online .mode-name::before{color:#7eb4f0}
-.mode-tag{padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-#offline .mode-tag{background:linear-gradient(180deg,#fce6a4,#dfb048);color:#1a1106}
-#online .mode-tag{background:rgba(145,180,225,.16);color:#c2d6f0;border:1px solid rgba(145,180,225,.35)}
-.mode-desc{font-size:13.5px;line-height:1.54;color:#c7d4e8}
-#online .mode-desc{color:#9eb2d0}
-.mode-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.mode-traits span{padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;color:#eed9a4;background:rgba(242,201,107,.12);border:1px solid rgba(242,201,107,.28)}
-#online .mode-traits span{color:#b4caea;background:rgba(140,175,225,.12);border-color:rgba(140,175,225,.26)}
-.mode-cta{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,244,210,.1);display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#f7d784}
-#online .mode-cta{color:#9ab6dc}
-#online-note:empty{display:none}
-#online-note{margin:0 auto;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:700;color:#ffe6aa;background:rgba(16,24,42,.94);border:1.5px solid rgba(242,201,107,.5);border-left:4px solid #f5cf72}
-@media(max-width:720px){.mode-grid{grid-template-columns:1fr}}
-.mode-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
-.menu-card #back{padding:9px 18px;border-radius:6px;border:1px solid rgba(217,173,82,.42);background:rgba(10,16,30,.85);color:#e4ebf7;font-size:13.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.menu-card #back:hover,.menu-card #back:focus-visible{border-color:#f5cf72;background:rgba(20,31,54,.96);color:#fff8e6;transform:translateY(-1px)}
-.menu-card #back:active{transform:translateY(1px)}
-.menu-keys{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;font-size:12px;letter-spacing:.02em;color:#aab9d1;text-shadow:0 2px 8px rgba(3,6,14,.95)}
-.menu-card:has(#modes:not([hidden])) .menu-keys{justify-content:center;margin-top:10px}
-.menu-keys span{display:inline-flex;align-items:center;gap:5px}
-.menu-keys kbd{padding:2px 6px;border-radius:3px;font:700 11px/1.2 ui-monospace,Consolas,monospace;color:#f7e8c4;background:rgba(12,19,34,.88);border:1px solid rgba(217,173,82,.42);box-shadow:0 2px 0 rgba(0,0,0,.55)}
-@media(max-aspect-ratio:4/3){
-  #intro{place-content:end center;text-align:center;padding:24px 20px max(28px,5vh)}
-  #intro:has(#modes:not([hidden])){place-content:center;padding:18px 16px}
-  #intro::before{background-position:86% 24%}
-  #intro::after{background:linear-gradient(180deg,rgba(6,10,20,.06) 0%,rgba(6,10,20,.24) 46%,rgba(6,10,20,.90) 84%,rgba(5,8,16,.97) 100%)}
-  .menu-card{text-align:center}
-  .menu-rule{margin:0 auto 14px}
-  .menu-lead{margin:0 auto 18px}
-  .menu-roster{justify-content:center}
-  .menu-keys{justify-content:center}
-}
 @media(max-width:860px){.stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
-  #intro{padding:16px 14px max(20px,4vh)}
+
   .hub-banner-btn{flex-direction:column;align-items:flex-start}
   .stage-grid{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.menu-sparks i,#modes{animation:none}#intro::before,#intro .menu-bg-modes,.menu-card,.menu-card button{transition:none}}
 @media(prefers-reduced-transparency:reduce){.hub-banner-btn,.stage-card,.menu-eyebrow{background:#0f172a;backdrop-filter:none;-webkit-backdrop-filter:none}}
 #hub-dialog{--dlg-accent:#e8bc60;position:absolute;z-index:5;bottom:max(20px,4.5%);left:50%;transform:translateX(-50%);width:min(92vw,740px);max-height:78dvh;overflow:visible;padding:0;border-radius:12px;border:1.5px solid rgba(236,192,104,.78);background:linear-gradient(165deg,rgba(16,24,44,.95) 0%,rgba(9,14,28,.98) 60%,rgba(14,18,34,.97) 100%);color:#f6efdf;box-shadow:0 24px 60px rgba(2,5,14,.86),0 0 0 1px rgba(255,244,210,.1) inset,0 0 36px color-mix(in srgb,var(--dlg-accent) 18%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #hub-dialog::before,#hub-dialog::after{content:"";position:absolute;width:18px;height:18px;border-color:var(--dlg-accent);border-style:solid;pointer-events:none;opacity:.9}
@@ -181,31 +89,126 @@ main:has(#intro:not([hidden])) header,main:has(#intro:not([hidden])) #hint,main:
 #hub-foot span{display:inline-flex;align-items:center;gap:5px}
 #hub-foot kbd{padding:2px 6px;border-radius:3px;font:700 10.5px/1.15 ui-monospace,Consolas,monospace;color:#f7e8c4;background:rgba(16,24,42,.92);border:1px solid rgba(217,173,82,.38);box-shadow:0 1px 0 rgba(0,0,0,.5)}
 @media(max-width:600px){#hub-inner{grid-template-columns:1fr;gap:12px}#hub-avatar{width:88px;height:88px}}
-#swap-hero{margin-left:2px;padding:3px 9px;border:1px solid #c99b49;border-radius:7px;background:rgba(46,34,24,.88);color:#ffe89e;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto}#swap-hero:hover{background:#523c26;color:#fff8d6}</style><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><div id="sk-vitals"><div class="sk-bar"><span class="sk-ico">❤️</span><div class="sk-track"><span id="sk-hp-fill" class="sk-fill hp"></span><span id="sk-hp-txt" class="sk-val">3/3</span></div></div><div class="sk-bar"><span class="sk-ico">🛡️</span><div class="sk-track"><span id="sk-armor-fill" class="sk-fill armor"></span><span id="sk-armor-txt" class="sk-val">5/5</span></div></div><div class="sk-bar"><span class="sk-ico">💎</span><div class="sk-track"><span id="sk-mana-fill" class="sk-fill mana"></span><span id="sk-mana-txt" class="sk-val">100/100</span></div></div></div><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><button id="pause-btn" type="button" title="Tạm dừng (P / Esc)">⏸</button><div id="sk-pause" hidden role="dialog" aria-modal="true" aria-label="Tạm dừng"><div class="sk-pbox"><div class="sk-phead"><div class="sk-pava"><img id="sk-pava-img" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""></div><div class="sk-ribbon">TẠM DỪNG</div></div><div id="sk-buffs" class="sk-buffs"><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div></div><div class="sk-pbtns"><button id="sk-home" class="sk-pbtn" type="button" title="Về Lâu Đài">🏠</button><button id="sk-resume" class="sk-pbtn play-main" type="button" title="Tiếp tục">▶</button><button id="sk-mute" class="sk-pbtn" type="button" title="Âm thanh">🔊</button></div></div></div><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title"><div class="menu-bg-modes" aria-hidden="true"></div><div class="menu-sparks" aria-hidden="true"><i style="left:54%;top:62%;--d:10s;--dl:-2s"></i><i style="left:68%;top:48%;--d:13s;--dl:-5s"></i><i style="left:79%;top:70%;--d:9s;--dl:-1s"></i><i style="left:61%;top:78%;--d:12s;--dl:-7s"></i><i style="left:86%;top:54%;--d:11s;--dl:-4s"></i><i style="left:46%;top:72%;--d:14s;--dl:-9s"></i><i style="left:73%;top:36%;--d:12s;--dl:-3s"></i><i style="left:90%;top:68%;--d:10s;--dl:-6s"></i></div><p class="sk-top-note">LƯU Ý: Dữ liệu trò chơi được lưu cục bộ<br>trên trình duyệt của bạn.</p><div class="sk-side-btns"><button class="sk-side-btn" type="button" title="Chọn màn chơi" onclick="showMenu(true)">🗺️</button><button class="sk-side-btn blue" type="button" title="Vào Lâu Đài ngay" onclick="begin()">🏰</button><button class="sk-side-btn gold" type="button" title="Toàn màn hình (F)" onclick="toggleFull()">⚙️</button></div><section class="menu-card"><div class="sk-logo-wrap"><h2 id="intro-title">HẦM <span class="sk-red">Đ</span>OM Đ<span class="sk-red">Ó</span>M</h2><div class="menu-rule" aria-hidden="true"><b></b></div><div class="menu-roster" aria-label="Đội hình Chibi"><img src="assets/pixel/chibi/den.jpg?v=20261213f" alt="Người Gác Đèn"><img src="assets/pixel/chibi/suong.jpg?v=20261213f" alt="Phù Thủy Sương"><img src="assets/pixel/chibi/gio.jpg?v=20261213f" alt="Kiếm Khách Gió"><img src="assets/pixel/chibi/lua.jpg?v=20261213f" alt="Hiệp Sĩ Ánh Lửa"><img src="assets/pixel/chibi/kysu.jpg?v=20261213f" alt="Kỹ Sư Cơ Giáp"><img src="assets/pixel/chibi/nguyet.jpg?v=20261213f" alt="Nữ Hoàng Huyết Nguyệt"></div></div><button id="play">Nhấn để bắt đầu</button><div id="modes" hidden><p class="menu-modes-lead">Chọn chế độ chơi Offline (Chơi đơn) hoặc Online (Co-op cùng bạn bè).</p><div class="mode-grid"><button id="offline" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/chibi/suong.jpg?v=20261213f" alt=""><img class="hero-mid" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""><img src="assets/pixel/chibi/lua.jpg?v=20261213f" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi đơn (Offline)</span><span class="mode-tag">Sẵn sàng</span></span><span class="mode-desc">Khám phá Lâu Đài Anh Hùng, chọn 10 nhân vật, rèn vũ khí, trồng thảo dược và chinh phục 4 mùa hầm ngục.</span><span class="mode-traits"><span>10 Anh hùng</span><span>Giáp tự hồi</span><span>4 Trùm 2 Pha</span></span><span class="mode-cta"><span>Bước vào Lâu Đài</span><span>→</span></span></span></button><button id="online" class="mode-btn"><span class="mode-banner"><img src="assets/pixel/chibi/gio.jpg?v=20261213f" alt=""><img class="hero-mid" src="assets/pixel/chibi/kysu.jpg?v=20261213f" alt=""><img src="assets/pixel/chibi/cung.jpg?v=20261213f" alt=""></span><span class="mode-body"><span class="mode-head"><span class="mode-name">Chơi cùng bạn (Online)</span><span class="mode-tag">Sắp ra mắt</span></span><span class="mode-desc">Lập tổ đội trực tuyến 2–4 người để phối hợp chiêu thức và cùng nhau săn Trùm hầm ngục.</span><span class="mode-traits"><span>Co-op 2–4 người</span><span>Phòng Trùm Tổ Đội</span></span><span class="mode-cta"><span>Đang phát triển</span><span>✦</span></span></span></button></div><p id="online-note" role="status"></p><div class="mode-footer"><button id="back">← Quay lại</button></div></div><p class="menu-keys"><span><kbd>Enter</kbd> Xác nhận</span><span><kbd>Esc</kbd> Quay lại / Tạm dừng</span><span><kbd>F</kbd> Toàn màn hình</span></p></section></div><div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
-<script src="js/config.js?v=20261213l"></script>
-<script src="js/hub.js?v=20261213j"></script>
-<script src="js/floor.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/state.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/flow.js?v=20261213g"></script>
-<script src="js/swarm.js?v=20261213g"></script>
-<script src="js/enemies.js?v=20261213g"></script>
-<script src="js/input.js?v=20261213i"></script>
-<script src="js/lighting.js"></script>
-<script src="js/render.js"></script>
+#swap-hero{margin-left:2px;padding:3px 9px;border:1px solid #c99b49;border-radius:7px;background:rgba(46,34,24,.88);color:#ffe89e;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto}#swap-hero:hover{background:#523c26;color:#fff8d6}
+/* Chừa khoảng giữa màn hình cho thanh máu trùm. */
+.dungeon header{display:grid;grid-template-columns:136px auto;gap:3px 12px;align-items:center;width:max-content;padding:7px 10px;background:#091225dd}
+.dungeon #sk-vitals{grid-row:1/4}
+.dungeon header :is(#resources,#hero-name,#swap-hero,#season,#vitals),.dungeon #hint{display:none}
+.dungeon #wave{grid-column:1/3;color:#ffde8b;font-weight:700}
+.dungeon #hero-skill{max-width:184px;text-wrap:balance}
+.dungeon #hero-prompt{bottom:24px}
+@media(max-width:960px){
+  .dungeon header{grid-template-columns:136px;gap:4px;font-size:11px;padding:4px}
+  .dungeon #wave{grid-column:1}
+  .dungeon #hero-skill{display:none}
+}
+</style><link rel="stylesheet" href="menu.css?v=20261218v"><link rel="stylesheet" href="relics.css?v=20261218v"><link rel="stylesheet" href="map-gate.css?v=20261218v"><link rel="stylesheet" href="blessings.css?v=20261218v"><link rel="stylesheet" href="coop.css?v=20261218v"><link rel="stylesheet" href="dialogue.css?v=20261218v"><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><div id="sk-vitals"><div class="sk-bar"><span class="sk-ico">❤️</span><div class="sk-track"><span id="sk-hp-fill" class="sk-fill hp"></span><span id="sk-hp-txt" class="sk-val">3/3</span></div></div><div class="sk-bar"><span class="sk-ico">🛡️</span><div class="sk-track"><span id="sk-armor-fill" class="sk-fill armor"></span><span id="sk-armor-txt" class="sk-val">5/5</span></div></div><div class="sk-bar"><span class="sk-ico">💎</span><div class="sk-track"><span id="sk-mana-fill" class="sk-fill mana"></span><span id="sk-mana-txt" class="sk-val">100/100</span></div></div></div><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><button id="pause-btn" type="button" title="Tạm dừng (P / Esc)">⏸</button><div id="sk-pause" hidden role="dialog" aria-modal="true" aria-label="Tạm dừng"><div class="sk-pbox"><div class="sk-phead"><div class="sk-pava"><img id="sk-pava-img" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""></div><div class="sk-ribbon">TẠM DỪNG</div></div><div id="sk-buffs" class="sk-buffs"><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div></div><div class="sk-pbtns"><button id="sk-home" class="sk-pbtn" type="button" title="Về Lâu Đài">🏠</button><button id="sk-resume" class="sk-pbtn play-main" type="button" title="Tiếp tục">▶</button><button id="sk-mute" class="sk-pbtn" type="button" title="Âm thanh">🔊</button></div></div></div><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · B: sổ trang bị · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title">
+<div class="menu-sparks" aria-hidden="true"></div>
+  <section class="menu-card">
+    <h2 id="intro-title"><img src="assets/pixel/menu/title.svg?v=20261215b" alt="Hầm Đom Đóm"></h2>
+    <button id="play"><span aria-hidden="true"></span>Nhấn để bắt đầu</button>
+    <div id="modes" hidden>
+      <h2 id="mode-title">Chọn chế độ</h2>
+      <button id="offline">
+        <img id="menu-hero" src="assets/pixel/chibi/den.jpg?v=20261213f" alt="">
+        <span>Chơi đơn<small>Offline · Vào Lâu Đài</small></span>
+      </button>
+      <button id="online">
+        <i class="menu-bug" aria-hidden="true"></i>
+        <span>Chơi cùng bạn<small>Online · 2 người</small></span>
+      </button>
+      <button id="back">Quay lại</button>
+      <p id="online-note" role="status"></p>
+    </div>
+  </section>
+  <div class="menu-tools">
+    <button id="menu-sound" aria-label="Tắt âm thanh" title="Tắt âm thanh">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+      <path class="speaker-on" d="M15 9q3 3 0 6m3-9q6 6 0 12" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path class="speaker-off" d="m15 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+  <button id="menu-guide"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14"/></svg>Cách chơi</button>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Cách chơi</h2>
+    <p>Từ Sảnh Anh Hùng, đi sang phải tới cổng và nhấn <kbd>E</kbd> để vào một hầm ngẫu nhiên. Có thể đổi chế độ tại cổng bằng phím <kbd>1</kbd> Hành trình, <kbd>2</kbd> Ác mộng, <kbd>3</kbd> Vô tận hoặc <kbd>4</kbd> Boss Rush.</p>
+    <dl>
+      <dt>Di chuyển</dt><dd>W A S D / ↑ ← ↓ →</dd>
+      <dt>Trò chuyện, nhặt đồ</dt><dd>E</dd>
+      <dt>Phóng đóm, thả để gọi về</dt><dd>Space / Chuột trái</dd>
+      <dt>Lướt né</dt><dd>Shift / Chuột phải</dd>
+      <dt>Chiêu đặc trưng</dt><dd>Q</dd>
+      <dt>Đổi anh hùng hoặc trang bị</dt><dd>Tab</dd>
+      <dt>Trang bị / Ấn</dt><dd>B / V</dd>
+      <dt>Tạm dừng</dt><dd>P / Esc</dd>
+    </dl>
+    <button id="guide-close">Đã hiểu</button>
+  </dialog>
+</div>
+<aside id="relic-hud" hidden aria-label="Trang bị trong hầm">
+  <button class="relic-slot"></button><button class="relic-slot"></button>
+  <button id="relic-open">
+    <span class="relic-summary"><strong id="relic-name"></strong><span id="relic-cost" class="mana-cost"></span></span>
+    <span id="relic-ready"></span> · Tab đổi · B xem
+  </button>
+</aside>
+<dialog id="relic-book" aria-labelledby="book-title">
+  <div class="book-head"><h2 id="book-title">Sổ trang bị</h2><button id="relic-close" aria-label="Đóng sổ">Đóng · Esc</button></div>
+  <div class="book-body">
+    <div id="relic-grid"></div>
+    <section id="relic-info" aria-live="polite"><figure></figure><small></small><h3></h3><p></p><strong></strong><span class="relic-origin"></span><button id="relic-forge" hidden>Rèn và hợp nhất</button></section>
+  </div>
+  <footer>Giữ chuột trái hoặc Space để đánh · E nhặt · Tab đổi món · Đom đóm vẫn đánh được khi hết mana.</footer>
+</dialog>
+<div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
+<script src="js/config.js?v=20261218v"></script>
+<script src="js/hub.js?v=20261218v"></script>
+<script src="js/map-gate.js?v=20261218v"></script>
+<script src="js/floor.js?v=20261218v"></script>
+<script src="js/sprites.js?v=20261218v"></script>
+<script src="js/state.js?v=20261218v"></script>
+<script src="js/audio.js?v=20261218v"></script>
+<script src="js/relics.js?v=20261218v"></script>
+<script src="js/relic-combat.js?v=20261218v"></script>
+<script src="js/relic-bag.js?v=20261218v"></script>
+<script src="js/relic-view.js?v=20261218v"></script>
+<script src="js/elites.js?v=20261218v"></script>
+<script src="js/tactics.js?v=20261218v"></script>
+<script src="js/elite-view.js?v=20261218v"></script>
+<script src="js/forge.js?v=20261218v"></script>
+<script src="js/blessings.js?v=20261218v"></script>
+<script src="js/special-rooms.js?v=20261218v"></script>
+<script src="js/legacy.js?v=20261218v"></script>
+<script src="js/arena.js?v=20261218v"></script>
+<script src="js/boss-variants.js?v=20261218v"></script>
+<script src="js/expedition.js?v=20261218v"></script>
+<script src="js/companion.js?v=20261218v"></script>
+<script src="js/coop.js?v=20261218v"></script>
+<script src="js/face-expressions.js?v=20261218v"></script>
+<script src="js/conversations.js?v=20261218v"></script>
+<script src="js/gate-art.js?v=20261218v"></script>
+<script src="js/suong-mesh.js?v=20261218v"></script>
+<script src="js/keeper-mesh.js?v=20261218v"></script>
+<script src="js/flow.js?v=20261218v"></script>
+<script src="js/swarm.js?v=20261218v"></script>
+<script src="js/enemies.js?v=20261218v"></script>
+<script src="js/input.js?v=20261218v"></script>
+<script src="js/lighting.js?v=20261218v"></script>
+<script src="js/render.js?v=20261218v"></script>
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/pixdata.js"></script>
 <script src="js/vendor/models.js"></script>
 <script src="js/vendor/gemini-models.js"></script>
-<script src="js/portraits.js?v=20261213f"></script>
-<script src="js/systems.js?v=20261207q"></script>
-<script src="js/hero-skills.js"></script>
-<script src="js/hero-life.js?v=20261207m"></script>
-<script src="js/main.js?v=20261213g"></script>
-<script src="js/hd2d-textures.js"></script>
-<script src="js/hub-assets.js"></script>
-<script src="js/skill-vfx.js"></script>
-<script src="js/hd2d-hub.js?v=20261213l"></script>
-<script src="js/three-view.js?v=20261213l"></script>
+<script src="js/portraits.js?v=20261218v"></script>
+<script src="js/systems.js?v=20261218v"></script>
+<script src="js/hero-skills.js?v=20261218v"></script>
+<script src="js/hero-life.js?v=20261218v"></script>
+<script src="js/main.js?v=20261218v"></script>
+<script src="js/hd2d-textures.js?v=20261218v"></script>
+<script src="js/hub-assets.js?v=20261218v"></script>
+<script src="js/skill-vfx.js?v=20261218v"></script>
+<script src="js/hd2d-hub.js?v=20261218v"></script>
+<script src="js/cavern.js?v=20261218v"></script>
+<script src="js/dungeon-view.js?v=20261218v"></script>
+<script src="js/three-view.js?v=20261218v"></script>
 </html>
