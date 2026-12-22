@@ -12,8 +12,7 @@ function orbit(){
   }
 }
 
-function shoot(){
-  const f=flies.find(v=>v.state==="orbit"); 
+function shoot(f=flies.find(v=>v.state==="orbit")){
   if(!f)return;
   const edge=C.wall+C.flyRadius;
   f.x=clamp(f.x,edge,C.width-edge);
@@ -26,6 +25,7 @@ function shoot(){
 }
 
 function recall(group=flies){
+  if(selectedHero==="kim"&&group===flies&&flies.some(f=>f.state==="out"||f.state==="wait"))p.reloadAt=time;
   const batch={hits:0,targets:new Set()};
   for(const f of group)if(f.state==="out"||f.state==="wait"){
     f.state="back"; 

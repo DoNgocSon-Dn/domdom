@@ -102,7 +102,7 @@ header,#hint,#full,#pause-btn{position:absolute;background:linear-gradient(180de
   .dungeon #wave{grid-column:1}
   .dungeon #hero-skill{display:none}
 }
-</style><link rel="stylesheet" href="menu.css?v=20261218v"><link rel="stylesheet" href="relics.css?v=20261218v"><link rel="stylesheet" href="map-gate.css?v=20261218v"><link rel="stylesheet" href="blessings.css?v=20261218v"><link rel="stylesheet" href="coop.css?v=20261218v"><link rel="stylesheet" href="dialogue.css?v=20261218v"><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><div id="sk-vitals"><div class="sk-bar"><span class="sk-ico">❤️</span><div class="sk-track"><span id="sk-hp-fill" class="sk-fill hp"></span><span id="sk-hp-txt" class="sk-val">3/3</span></div></div><div class="sk-bar"><span class="sk-ico">🛡️</span><div class="sk-track"><span id="sk-armor-fill" class="sk-fill armor"></span><span id="sk-armor-txt" class="sk-val">5/5</span></div></div><div class="sk-bar"><span class="sk-ico">💎</span><div class="sk-track"><span id="sk-mana-fill" class="sk-fill mana"></span><span id="sk-mana-txt" class="sk-val">100/100</span></div></div></div><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><button id="pause-btn" type="button" title="Tạm dừng (P / Esc)">⏸</button><div id="sk-pause" hidden role="dialog" aria-modal="true" aria-label="Tạm dừng"><div class="sk-pbox"><div class="sk-phead"><div class="sk-pava"><img id="sk-pava-img" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""></div><div class="sk-ribbon">TẠM DỪNG</div></div><div id="sk-buffs" class="sk-buffs"><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div></div><div class="sk-pbtns"><button id="sk-home" class="sk-pbtn" type="button" title="Về Lâu Đài">🏠</button><button id="sk-resume" class="sk-pbtn play-main" type="button" title="Tiếp tục">▶</button><button id="sk-mute" class="sk-pbtn" type="button" title="Âm thanh">🔊</button></div></div></div><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · B: sổ trang bị · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title">
+</style><link rel="stylesheet" href="menu.css?v=20261219l"><link rel="stylesheet" href="relics.css?v=20261219l"><link rel="stylesheet" href="map-gate.css?v=20261219l"><link rel="stylesheet" href="blessings.css?v=20261219l"><link rel="stylesheet" href="coop.css?v=20261219l"><link rel="stylesheet" href="dialogue.css?v=20261219l"><main><canvas width="960" height="640" aria-label="Phòng đá với người chơi, đàn đom đóm và quái"></canvas><header><div id="sk-vitals"><div class="sk-bar"><span class="sk-ico">❤️</span><div class="sk-track"><span id="sk-hp-fill" class="sk-fill hp"></span><span id="sk-hp-txt" class="sk-val">3/3</span></div></div><div class="sk-bar"><span class="sk-ico">🛡️</span><div class="sk-track"><span id="sk-armor-fill" class="sk-fill armor"></span><span id="sk-armor-txt" class="sk-val">5/5</span></div></div><div class="sk-bar"><span class="sk-ico">💎</span><div class="sk-track"><span id="sk-mana-fill" class="sk-fill mana"></span><span id="sk-mana-txt" class="sk-val">100/100</span></div></div></div><span id="vitals"><b id="hp" aria-label="Sinh lực"></b><progress id="mana" aria-label="Mana" max="100" value="100"></progress></span><span>Đóm <b id="stock"></b></span><span>Xu <b id="coins"></b></span><span id="resources"></span><b id="hero-name"></b><button id="swap-hero" type="button" title="Đổi nhanh anh hùng (Tab)">⇄ Đổi</button><span id="hero-skill"></span><span id="wave"></span><small id="season"></small></header><button id="pause-btn" type="button" title="Tạm dừng (P / Esc)">⏸</button><div id="sk-pause" hidden role="dialog" aria-modal="true" aria-label="Tạm dừng"><div class="sk-pbox"><div class="sk-phead"><div class="sk-pava"><img id="sk-pava-img" src="assets/pixel/chibi/den.jpg?v=20261213f" alt=""></div><div class="sk-ribbon">TẠM DỪNG</div></div><div id="sk-buffs" class="sk-buffs"><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div><div class="sk-slot">+</div></div><div class="sk-pbtns"><button id="sk-home" class="sk-pbtn" type="button" title="Về Lâu Đài">🏠</button><button id="sk-resume" class="sk-pbtn play-main" type="button" title="Tiếp tục">▶</button><button id="sk-mute" class="sk-pbtn" type="button" title="Âm thanh">🔊</button></div></div></div><figure id="map-panel" hidden><canvas id="minimap" width="128" height="128" aria-label="Bản đồ tầng"></canvas><figcaption id="map-name"></figcaption></figure><p id="season-banner" role="status" hidden></p><p id="hero-prompt" hidden></p><section aria-modal="true" id="hub-dialog" hidden role="dialog" aria-labelledby="hub-title"><div id="hub-inner"><div id="hub-avatar" aria-hidden="true">✦</div><div id="hub-col"><div id="hub-head"><div id="hub-meta"><h2 id="hub-title"></h2><div id="hub-sub-row"><span id="hub-sub" hidden></span><span id="hub-mood" hidden></span></div></div><button id="hub-close" type="button" aria-label="Đóng">✕</button></div><p id="hub-text" aria-live="polite"></p><div id="hub-actions"></div></div></div><div id="hub-foot"><div class="foot-keys"><span><kbd>↑↓</kbd> Chọn</span><span><kbd>E</kbd>/<kbd>Enter</kbd> Đồng ý</span><span><kbd>Esc</kbd> Đóng</span></div></div></section><p id="hint">Tab: đổi nhanh anh hùng · I: túi đồ · B: sổ trang bị · H: hồi tim · E: tương tác · WASD / ↑↓←→ di chuyển · Giữ chuột trái / Space để phóng, thả để gọi đàn · Shift / chuột phải: tốc biến · Q: chiêu · Lăn chuột / +− để zoom.</p><button id="full" aria-label="Bật toàn màn hình" title="Toàn màn hình (F)">⛶</button><div id="intro" role="dialog" aria-labelledby="intro-title">
 <div class="menu-sparks" aria-hidden="true"></div>
   <section class="menu-card">
     <h2 id="intro-title"><img src="assets/pixel/menu/title.svg?v=20261215b" alt="Hầm Đom Đóm"></h2>
@@ -161,54 +161,59 @@ header,#hint,#full,#pause-btn{position:absolute;background:linear-gradient(180de
   <footer>Giữ chuột trái hoặc Space để đánh · E nhặt · Tab đổi món · Đom đóm vẫn đánh được khi hết mana.</footer>
 </dialog>
 <div id="cover" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="summary" hidden></p><button id="retry">Chơi lại (R)</button></div></main>
-<script src="js/config.js?v=20261218v"></script>
-<script src="js/hub.js?v=20261218v"></script>
-<script src="js/map-gate.js?v=20261218v"></script>
-<script src="js/floor.js?v=20261218v"></script>
-<script src="js/sprites.js?v=20261218v"></script>
-<script src="js/state.js?v=20261218v"></script>
-<script src="js/audio.js?v=20261218v"></script>
-<script src="js/relics.js?v=20261218v"></script>
-<script src="js/relic-combat.js?v=20261218v"></script>
-<script src="js/relic-bag.js?v=20261218v"></script>
-<script src="js/relic-view.js?v=20261218v"></script>
-<script src="js/elites.js?v=20261218v"></script>
-<script src="js/tactics.js?v=20261218v"></script>
-<script src="js/elite-view.js?v=20261218v"></script>
-<script src="js/forge.js?v=20261218v"></script>
-<script src="js/blessings.js?v=20261218v"></script>
-<script src="js/special-rooms.js?v=20261218v"></script>
-<script src="js/legacy.js?v=20261218v"></script>
-<script src="js/arena.js?v=20261218v"></script>
-<script src="js/boss-variants.js?v=20261218v"></script>
-<script src="js/expedition.js?v=20261218v"></script>
-<script src="js/companion.js?v=20261218v"></script>
-<script src="js/coop.js?v=20261218v"></script>
-<script src="js/face-expressions.js?v=20261218v"></script>
-<script src="js/conversations.js?v=20261218v"></script>
-<script src="js/gate-art.js?v=20261218v"></script>
-<script src="js/suong-mesh.js?v=20261218v"></script>
-<script src="js/keeper-mesh.js?v=20261218v"></script>
-<script src="js/flow.js?v=20261218v"></script>
-<script src="js/swarm.js?v=20261218v"></script>
-<script src="js/enemies.js?v=20261218v"></script>
-<script src="js/input.js?v=20261218v"></script>
-<script src="js/lighting.js?v=20261218v"></script>
-<script src="js/render.js?v=20261218v"></script>
+<script src="js/config.js?v=20261219l"></script>
+<script src="js/hub.js?v=20261219l"></script>
+<script src="js/map-gate.js?v=20261219l"></script>
+<script src="js/floor.js?v=20261219l"></script>
+<script src="js/sprites.js?v=20261219l"></script>
+<script src="js/state.js?v=20261219l"></script>
+<script src="js/audio.js?v=20261219l"></script>
+<script src="js/relics.js?v=20261219l"></script>
+<script src="js/relic-combat.js?v=20261219l"></script>
+<script src="js/relic-bag.js?v=20261219l"></script>
+<script src="js/relic-view.js?v=20261219l"></script>
+<script src="js/elites.js?v=20261219l"></script>
+<script src="js/tactics.js?v=20261219l"></script>
+<script src="js/elite-view.js?v=20261219l"></script>
+<script src="js/forge.js?v=20261219l"></script>
+<script src="js/blessings.js?v=20261219l"></script>
+<script src="js/special-rooms.js?v=20261219l"></script>
+<script src="js/legacy.js?v=20261219l"></script>
+<script src="js/arena.js?v=20261219l"></script>
+<script src="js/boss-variants.js?v=20261219l"></script>
+<script src="js/expedition.js?v=20261219l"></script>
+<script src="js/companion.js?v=20261219l"></script>
+<script src="js/coop.js?v=20261219l"></script>
+<script src="js/face-expressions.js?v=20261219l"></script>
+<script src="js/conversations.js?v=20261219l"></script>
+<script src="js/gate-art.js?v=20261219l"></script>
+<script src="js/suong-mesh.js?v=20261219l"></script>
+<script src="js/ninja-mesh.js?v=20261219l"></script>
+<script src="js/nguyet-mesh.js?v=20261219l"></script>
+<script src="js/kim-mesh.js?v=20261219l"></script>
+<script src="js/gio-mesh.js?v=20261219l"></script>
+<script src="js/keeper-mesh.js?v=20261219l"></script>
+<script src="js/flow.js?v=20261219l"></script>
+<script src="js/swarm.js?v=20261219l"></script>
+<script src="js/enemies.js?v=20261219l"></script>
+<script src="js/input.js?v=20261219l"></script>
+<script src="js/lighting.js?v=20261219l"></script>
+<script src="js/wind-flies.js?v=20261219l"></script>
+<script src="js/render.js?v=20261219l"></script>
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/pixdata.js"></script>
 <script src="js/vendor/models.js"></script>
 <script src="js/vendor/gemini-models.js"></script>
-<script src="js/portraits.js?v=20261218v"></script>
-<script src="js/systems.js?v=20261218v"></script>
-<script src="js/hero-skills.js?v=20261218v"></script>
-<script src="js/hero-life.js?v=20261218v"></script>
-<script src="js/main.js?v=20261218v"></script>
-<script src="js/hd2d-textures.js?v=20261218v"></script>
-<script src="js/hub-assets.js?v=20261218v"></script>
-<script src="js/skill-vfx.js?v=20261218v"></script>
-<script src="js/hd2d-hub.js?v=20261218v"></script>
-<script src="js/cavern.js?v=20261218v"></script>
-<script src="js/dungeon-view.js?v=20261218v"></script>
-<script src="js/three-view.js?v=20261218v"></script>
+<script src="js/portraits.js?v=20261219l"></script>
+<script src="js/systems.js?v=20261219l"></script>
+<script src="js/hero-skills.js?v=20261219l"></script>
+<script src="js/hero-life.js?v=20261219l"></script>
+<script src="js/main.js?v=20261219l"></script>
+<script src="js/hd2d-textures.js?v=20261219l"></script>
+<script src="js/hub-assets.js?v=20261219l"></script>
+<script src="js/skill-vfx.js?v=20261219l"></script>
+<script src="js/hd2d-hub.js?v=20261219l"></script>
+<script src="js/cavern.js?v=20261219l"></script>
+<script src="js/dungeon-view.js?v=20261219l"></script>
+<script src="js/three-view.js?v=20261219l"></script>
 </html>

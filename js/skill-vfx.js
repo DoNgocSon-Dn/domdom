@@ -33,11 +33,11 @@
     function vertex(p,c,a){
       position.setXYZ(count,p[0],p[2],p[1]);color.setXYZW(count++,c.r,c.g,c.b,a);
     }
-    function triangle(a,b,c,hex,alpha){
-      if(alpha<=.002||count+3>capacity)return;
+    function triangle(a,b,c,hex,alpha,bAlpha=alpha,cAlpha=alpha){
+      if(Math.max(alpha,bAlpha,cAlpha)<=.002||count+3>capacity)return;
       let rgb=cache.get(hex);
       if(!rgb){rgb=new T.Color(hex);cache.set(hex,rgb)}
-      vertex(a,rgb,alpha);vertex(b,rgb,glow?0:alpha);vertex(c,rgb,glow?0:alpha);
+      vertex(a,rgb,alpha);vertex(b,rgb,glow?0:bAlpha);vertex(c,rgb,glow?0:cAlpha);
     }
     function finish(ox,oz,h){
       mesh.visible=count>0;
@@ -61,8 +61,8 @@
       }
     }
     const paint=brush(body.triangle,glow);
-    return {update(ox,oz,hx,hz,now,p,zones,events,minions=[],clone=null){
-      paint(now,[hx-ox,hz-oz,0],p,zones,events,minions,clone);
+    return {update(ox,oz,hx,hz,now,p,zones,events,minions=[],clone=null,blade){
+      paint(now,[hx-ox,hz-oz,0],p,zones,events,minions,clone,blade);
       // Đất gồ ghề cao tối đa 9, lớp báo đòn của quái ở độ cao 11.
       const h=heightAt(p.x,p.y)>0?10:1;
       body.finish(ox,oz,h);light.finish(ox,oz,h);
@@ -71,7 +71,8 @@
 
   const sy=v=>v[1]-v[2]*.74;
   window.drawSkillVfx2D=(g,now,p,zones,events,minions,clone)=>{
-    function triangle(a,b,c,color,alpha){
+    function triangle(a,b,c,color,alpha,bAlpha=alpha,cAlpha=alpha){
+      alpha=(alpha+bAlpha+cAlpha)/3;
       if(alpha<=.002)return;
       g.globalAlpha=alpha;g.fillStyle=color;
       g.beginPath();g.moveTo(a[0],sy(a));g.lineTo(b[0],sy(b));g.lineTo(c[0],sy(c));g.fill();
@@ -295,41 +296,118 @@
       sparks(o,r*1.15,22,age,pal,k);
     }
     function wind(o,dest,age){
-      const pal=colors.wind,k=fade(age,.66,.43),t=sat(age/.15);
+      const [edge,jade,mint]=colors.wind,gold="#ffdf76";
+      const k=fade(age,.96,.56),t=sat(age/.15);
       if(!k)return;
       const a=Math.atan2(dest[1]-o[1],dest[0]-o[0]),head=mix(o,dest,t);
-      for(let i=-2;i<=2;i++){
-        const v=i*10,base=polar(o,a+PI/2,v,11+8*(i+2));
-        const end=polar(head,a+PI/2,v*.5,12+6*(i+2));
-        beam(mix(base,end,sat(age-.15)),end,1,pal[1],k*.75,9);
-        beam(base,end,.1,pal[2],k,3);
+      const sweep=out(age/.56),side=a+PI/2;
+      // Năm linh quang mô phỏng đóm cuốn quanh người rồi xòe theo hướng chém.
+      // Chúng chỉ phát sáng, không phụ thuộc lượng đóm còn trong quỹ đạo.
+      const turn=sat(age/.33),fan=out((age-.23)/.53),fire=fade(age,.8,.38);
+      for(let i=0;i<5&&fire>0;i++){
+        const angle=i*TAU/5+TAU*turn*turn*(3-2*turn);
+        const spread=a+(i-2)*.54;
+        const arcPos=lag=>mix(
+          polar(head,angle-lag,32+18*sin(PI*turn),36+18*sin(angle-lag)),
+          polar(head,spread-lag*.22,82-lag*22,34+19*sin(i*1.2)),fan);
+        const pos=arcPos(0);
+        let prev=pos;
+        for(let j=1;j<=9;j++){
+          const next=arcPos(j*.125);
+          beam(prev,next,2.3*(10-j)/9,mint,fire*.77,2.3*(9-j)/9);
+          prev=next;
+        }
+        glow(pos,18,jade,.84*fire);
+        star(pos,5*fire,white,fire);
+        for(const dir of [-1,1]){
+          const y=3+2*sin(age*48+i);
+          tri(pos,face(pos,dir*6,y),face(pos,dir*2,y+1),mint,.9*fire);
+        }
       }
-      for(let i=0;i<3;i++){
-        const center=add(mix(o,head,1-i*.23),0,0,5+i*6);
-        blade(center,43-i*6,a+1.05-age*3,pal,k,-1);
+      // Hai luồng gió quấn quanh đường lướt, tan dần từ điểm xuất phát.
+      for(const sign of [-1,1]){
+        const tail=sat((age-.15)/.53);
+        let prev,prevWidth;
+        for(let j=0;j<=24;j++){
+          const u=j/24,v=tail+u*(1-tail),spin=v*5.4-age*7;
+          const width=sin(u*PI)*t*(1-tail);
+          const pt=polar(mix(o,head,v),side,sign*(8+15*cos(spin)),25+sign*16*sin(spin));
+          if(j){
+            beam(prev,pt,8*prevWidth,jade,.43*k,8*width);
+            beam(prev,pt,2.4*prevWidth,mint,k,2.4*width);
+          }
+          prev=pt;prevWidth=width;
+        }
       }
-      glow(add(head,0,0,20),55,pal[1],k*.44);
-      sparks(head,62,12,age*1.45,pal,k);
+      // Lưỡi liềm nghiêng theo hướng kiếm, thu nhỏ dần về hai đầu.
+      const radius=39+33*sweep,span=1.7+1.74*sweep;
+      const point=(u,dr=0)=>polar(head,a+1.02-sweep*1.25+(u-.5)*span,radius+dr-13*(1-u),
+        26+(1-2*u)*cos(a)*17+9*sweep+10*sin(u*PI));
+      let lo=point(0),ridge=lo,lip=lo,trace=point(0,6);
+      for(let j=1;j<=56;j++){
+        const u=j/56,w=sin(PI*u)*(.44+.56*t);
+        const p=point(u,-23*w),q=point(u,-7*w),r=point(u),s=point(u,6+4*w);
+        const power=k*sat((age-.055*u)*16)*sat(w*4);
+        tri(lo,ridge,q,jade,0,.78*power,.78*power);
+        tri(lo,q,p,jade,0,.78*power,0);
+        tri(ridge,lip,r,mint,.08*power,power,power);
+        tri(ridge,r,q,mint,.08*power,power,.08*power);
+        beam(lip,r,2.5*w,white,power);
+        beam(trace,s,1.15*w,gold,.9*power);
+        if(j%3===0)glow(r,26,jade,.46*w*power);
+        lo=p;ridge=q;lip=r;trace=s;
+      }
+      const tip=point(.14+.72*sweep);
+      star(tip,9*k,gold,k);glow(tip,28,gold,.5*k);
+      // Lá lật mặt quanh trục gân. Các tia vàng nhỏ trôi ra ngoài quỹ đạo lá.
+      for(let i=0;i<14;i++){
+        const angle=i*2.4+age*4,spread=22+41*sweep+7*sin(i*7);
+        const pos=polar(mix(o,head,(i%5+1)/5),angle,spread,16+34*sin(PI*age/.96)+10*cos(i));
+        const size=(5+i%4)*k,tilt=angle+PI/2+sin(age*7+i)*.7;
+        const x=cos(tilt)*size,y=sin(tilt)*size,fold=.42*cos(age*14+i);
+        const base=face(pos,-x,-y),end=face(pos,x,y);
+        tri(base,face(pos,-y*fold,x*fold),end,jade,k);
+        tri(base,face(pos,y*fold,-x*fold),end,edge,k);
+        beam(base,end,1.4,mint,k,.1);
+        const spark=polar(pos,angle,13+10*sin(i));
+        star(spark,(2.8+1.8*cos(age*14+i))*k,gold,k);
+        glow(spark,10,gold,.32*k);
+      }
+    }
+    function petal(o,a,size,k){
+      const pt=(x,y)=>face(o,size*(x*cos(a)-y*sin(a)),size*(x*sin(a)+y*cos(a)));
+      for(const side of [-1,1]){
+        const mid=pt(.61,side*.43),tip=pt(1,side*.21);
+        tri(o,mid,pt(.78,0),side>0?"#ff73b8":"#ffbadd",k);
+        tri(mid,tip,pt(.78,0),"#ffe0ed",k);
+      }
+    }
+    function shadowFly(pos,a,k){
+      glow(pos,15,"#ff75be",k*.9);
+      for(const side of [-1,1])petal(pos,PI/2+side*(.89+.4*sin(a)),7,k);
+      star(pos,3.6,"#fff3af",k);
     }
     function stealth(o,age,boom,r){
-      const pal=colors.stealth,k=fade(age,.76,.38);
+      const k=fade(age,.92,.37),charge=boom?1:sat(age/.26);
       if(!k)return;
-      const radius=(boom?r:59)*out(age*4);
-      if(boom)seal(o,radius,4,-age*2,pal,k);
-      const center=add(o,0,0,20);
-      glow(center,radius,pal[1],.52*k);
-      for(let i=0;i<4;i++){
-        const a=-age*5+i*PI/2;
-        blade(center,radius*.63,a,pal,k);
-        const pos=polar(center,a,radius*.86,12*sin(age*5));
-        for(let j=0;j<4;j++){
-          const b=j*PI/2+age*11,tip=polar(pos,b,17);
-          tri(polar(pos,b-1,7),tip,polar(pos,b+.87,5),ink,k);
-          beam(polar(pos,b-1,7),tip,3,pal[2],k,0);
+      const burst=out((age-(boom?0:.26))/.43),radius=boom?r:66;
+      const center=add(o,0,0,23);
+      glow(center,36+burst*24,"#f988ff",k*(.19+.7*charge)*(1-.78*burst));
+      for(let i=0;i<5;i++){
+        const a=TAU*i/5+charge*2.66+burst*.8;
+        const d=radius*(.83*(1-charge)+burst);
+        const pos=polar(center,a,d,12*(1-charge)+burst*(11+9*sin(i*4)));
+        shadowFly(pos,age*32+i,k);
+        if(burst>0){
+          arc(o,radius*burst,2.8,a-.97,.96,"#ff9acb",k,true,8);
+          arc(o,radius*burst*.9,1.3,a-1.14,1.05,"#fff4cd",k*.82,true,4);
+          for(let j=0;j<4;j++){
+            const u=burst*(.53+.16*j);
+            const p=polar(o,a-.41*j,u*radius,7+u*(18+13*sin(3*i+j))+11*sin(burst*PI));
+            petal(p,i*4+j+age*6,burst*(6+j),k);
+          }
         }
-        star(pos,4,pal[1],k);
       }
-      sparks(o,radius,16,age,pal,k);
     }
     function shield(o,now,remaining){
       const pal=colors.shield,k=sat(remaining*4);
@@ -370,28 +448,55 @@
         star(pt,5,pal[2],k);
       }
     }
-    function moon(o,now,remaining){
-      const pal=colors.moon,k=sat(remaining*4);
-      seal(o,60,6,-now*.67,pal,k*.9);
-      const center=add(o,0,0,14);
+    function moon(o,now,remaining,radius=60,duration=4){
+      const pal=colors.moon,gold="#ffdf90",age=duration-remaining,k=sat(remaining*4);
+      const rise=out(age/.66),burst=sat((age-.4)/.42),release=out(burst);
+      const pulse=.5+.5*cos(age*4*PI);
+      // The boundary stays at the damage radius while the eclipse forms.
+      circle(o,radius,1.6,gold,.72*k);
+      for(let j=0;j<8;j++){
+        const a=j*PI/4-now*.48;
+        arc(o,radius-4,1.8,a+.07,.64,pal[1],.76*k);
+        star(polar(o,a,radius),2.6+pulse,gold,k);
+      }
+      const orb=add(o,0,0,98+22*rise+sin(now*3)*3);
+      const r=(18-6*sat((age-.9)*2))*rise*k;
+      const at=(a,d)=>face(orb,cos(a)*d,sin(a)*d);
+      glow(orb,r*2.36,pal[1],.57*k);
+      for(let j=0;j<40;j++){
+        const a=j*TAU/40,b=a+TAU/40;
+        const edge=x=>r*(.74+.17*release-.13*cos(x-age));
+        tri(orb,at(a,edge(a)),at(b,edge(b)),"#260e2c",k);
+        quad(at(a,edge(a)),at(b,edge(b)),at(b,r),at(a,r),pal[1],k);
+        beam(at(a,r),at(b,r),1.35,gold,k);
+        if(j%5===0)star(at(a+age*.92,1.3*r),r*(j%10?.12:.24),gold,k);
+      }
+      if(burst<1&&burst>0){
+        sparks(orb,36,18,burst,pal,1-burst);
+        circle(o,radius*release,3*(1-burst),gold,k*(1-burst));
+      }
       for(const side of [0,PI]){
-        const a=side+now*4.3;
-        blade(center,60,a,pal,k,-1);
-        const pt=polar(center,a,60);
-        beam(pt,polar(center,a-.2,42),5,pal[2],k,1);
-        star(pt,6,pal[2],k);
-        for(let i=1;i<=6;i++)facet(polar(center,a-i*.3,53-3*sin(i),8+i),3,7,pal,k*(1-i/7));
+        const angle=side+age*4.3,sign=side?-1:1;
+        if(release<1){
+          const drop=polar(o,angle,radius-2,18);
+          for(let i=0;i<7;i++){
+            const u=sat(release-i*.038);
+            star(add(mix(orb,drop,u),sign*sin(PI*u)*19,0),4-i*.43,pal[2],k*rise);
+          }
+        }
+        if(release<=0)continue;
+        // Taper both ends of each crescent and bank its edge above the floor.
+        const path=(u,w)=>polar(o,angle-u*1.92,radius-2+w*sin(PI*u),17+9*sin(2*angle-u*3));
+        for(let j=0;j<24;j++){
+          const a=j/24,b=(j+1)/24;
+          quad(path(a,0),path(b,0),path(b,-14),path(a,-14),pal[1],k*.83*release);
+          quad(path(a,0),path(b,0),path(b,3),path(a,3),gold,k*release);
+          beam(path(a,-14),path(b,-14),1,pal[2],k*release);
+          if(j%6===0)star(path(a,-7),3.4*(1-a),gold,k*release);
+        }
+        const tip=path(0,0);
+        star(tip,5,gold,k*release);glow(tip,21,pal[1],.65*k*release);
       }
-      const orb=add(o,0,0,90+sin(now*3)*4);
-      glow(orb,37,pal[1],.48*k);
-      let left=face(orb,0,-15),right=left;
-      for(let i=1;i<=16;i++){
-        const a=i*PI/16;
-        const b=face(orb,-14*sin(a),-15*cos(a)),c=face(orb,-4*sin(a),-15*cos(a));
-        quad(left,right,c,b,pal[1],k);beam(left,b,2,pal[2],k);
-        left=b;right=c;
-      }
-      star(face(orb,5,4),7,pal[2],k);
     }
     function rain(o,r,phase,now,wave){
       const pal=colors.rain;
@@ -416,6 +521,34 @@
           glow(spot,27,pal[1],k*.42);
         }
       }
+    }
+    // Each atomizer hovers above its own fixed damage zone, with an independent rotor.
+    function atomizer(o,z,now,phase){
+      const age=now-z.born,a=z.angle,spin=age*8+a;
+      const open=out((age-.15)/.48),k=open*sat((z.next-now+(z.left-1)*z.every)*4);
+      if(k<.001)return;
+      const start=[z.originX,z.originY,52],end=add(o,0,0,37+4*sin(age*5+a));
+      const hub=add(mix(start,end,open),0,0,21*sin(PI*open));
+      const rim="#ffdb73",metal="#703820",core="#52ffb4",steel="#214557";
+      const base=add(hub,0,0,-11);
+      for(let i=0;i<3;i++){
+        const b=spin+TAU*i/3;
+        const pt=polar(hub,b,18,1);
+        quad(polar(hub,b-.19,5),polar(hub,b-.15,18),polar(hub,b+.09,21,2),polar(hub,b+.31,7,2),"#8deadc",.88*k);
+        beam(polar(hub,b,6),pt,2,rim,k,1);
+        arc(hub,19,1,b,-1.12,"#88fff2",.51*k,true);
+        const spray=polar(o,spin*.25+TAU*i/3,21,2);
+        tri(base,polar(spray,b,6),polar(spray,b+PI,6),core,.52*k,0,0);
+        star(mix(base,spray,(age*2+i/3)%1),2.7,core,k);
+      }
+      beam(base,hub,5,metal,k,13);beam(base,hub,3,core,k,8);
+      for(let j=0;j<8;j++){
+        const b=spin+j*PI/4;
+        beam(polar(hub,b,6),polar(hub,b,10),3.7,rim,k);
+      }
+      circle(hub,6.4,4.7,metal,k);circle(hub,6.7,2.6,rim,k);
+      facet(hub,5,7,[steel,"#18b49b",core],k);
+      glow(base,16+6*phase,core,.51*k);
     }
     function poison(o,r,phase,now){
       const pal=colors.poison;
@@ -459,7 +592,35 @@
       if(s<1)blade(add(o,0,0,11),24,s*4,pal,k*(1-s));
     }
 
-    return function paint(now,hero,p,zones,events,minions,clone){
+    return function paint(now,hero,p,zones,events,minions,clone,blade){
+      if(blade?.length&&blade[0].kim){
+        const {pos,shot}=blade.at(-1),k=sat(1-(now-shot.at)/.073);
+        if(k>0){
+          const at=(forward,side=0,up=0)=>add(pos,forward*shot.dx-side*shot.dy,forward*shot.dy+side*shot.dx,up);
+          beam(pos,at(25*k),8*k,"#7dffdd",.93*k,0);
+          beam(pos,at(19*k),4*k,"#fffada",k,0);
+          for(let i=0;i<5;i++){
+            const a=i*TAU/5,r=9-4*k;
+            beam(at(3),at(11*k,r*cos(a),r*sin(a)),2*k,"#ffda74",k,0);
+          }
+          glow(pos,26,"#55ffc5",.78*k);
+          star(pos,6*k,"#ffe486",k);
+        }
+      }else if(blade?.length){
+        const rose=blade[0].ninja,ruby=blade[0].queen,tint=ruby?"#ff2356":rose?"#fb77bd":"#37e6b8";
+        for(let i=1;i<blade.length;i++){
+          const a=blade[i-1],b=blade[i];
+          const k=sat(1-(now-b.at)/(rose?.095:.15));
+          const end=mix(hero,b.pos,.66),start=mix(hero,a.pos,.66);
+          tri(a.pos,b.pos,end,tint,.51*k,.51*k,0);
+          tri(a.pos,end,start,tint,.51*k,0,0);
+          beam(a.pos,b.pos,2.3*k,ruby?"#ffda8d":rose?"#fff2d4":"#e4ffdf",.95*k);
+          if(ruby&&i%3===1)star(b.pos,3*k,"#ff9492",k);
+        }
+        const head=blade.at(-1),k=sat(1-(now-head.at)/.15);
+        glow(head.pos,24,ruby?"#ff325f":rose?"#ff87cd":"#46ffc4",.7*k);
+        star(head.pos,5.4*k,"#ffe588",k);
+      }
       for(const fx of events){
         const age=now-fx.at;
         if(age<0||age>=(fx.visualLife??1))continue;
@@ -489,7 +650,7 @@
             }
             break;
           }
-          case "shield":case "mech":case "moon":
+          case "shield":case "mech":
             sparks(o,70,14,age,colors[fx.kind],k);
             circle(o,72*out(age*3),3,colors[fx.kind][2],k*.8);
         }
@@ -497,18 +658,24 @@
       for(const z of zones){
         const o=[z.x,z.y,0],phase=sat(1-(z.next-now)/z.every);
         if(z.kind==="rain")rain(o,z.r,phase,now,-z.left);
-        if(z.kind==="poison")poison(o,z.r,phase,now);
+        if(z.kind==="poison"){
+          poison(o,z.r,phase,now);
+          if(z.born!=null)atomizer(o,z,now,phase);
+        }
       }
       if(p.shieldT>0)shield(hero,now,p.shieldT);
       if(p.mechT>0)mech(hero,now,p.mechT);
-      if(p.moonT>0)moon(hero,now,p.moonT);
+      if(p.moonT>0)moon(hero,now,p.moonT,p.moonRadius,p.moonDuration);
       if(clone){
         const o=[clone.x,clone.y,0],left=Math.max(0,clone.until-now);
-        seal(o,clone.r,4,now*.8,colors.stealth,left<.55?.94:.6);
-        arc(o,clone.r-12,4,-PI/2,TAU*sat(left/3),colors.stealth[2],.88);
-        for(let i=0;i<4;i++){
-          const pt=polar(o,i*PI/2+now*2,26,16+sin(now*5+i)*6);
-          facet(pt,4,15,colors.stealth,.89);
+        const k=sat((3-left-.25)*5),pull=sat(1-left/.58);
+        arc(o,clone.r,2,0,TAU,"#e69fff",k*(.53+.38*pull));
+        arc(o,clone.r-5,2.6,-PI/2,TAU*sat(left/3),"#ffe1ef",k*.88);
+        for(let i=0;i<5;i++){
+          const a=i*TAU/5+now*1.91+pull*2;
+          const pt=polar(o,a,clone.r*(.76-.68*pull),16+sin(now*5+i)*6+pull*12);
+          shadowFly(pt,now*28+i,k);
+          arc(o,clone.r-9,2.4,a-.65,.62,"#ff6bad",.8*k,true,4);
         }
       }
       for(const m of minions)spirit(m,now);

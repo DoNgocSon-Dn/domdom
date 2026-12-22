@@ -4,7 +4,7 @@ import bpy
 from mathutils import Euler, Vector
 
 
-def walk_pose(t):
+def walk_pose(t,wind=False):
     a = 2*pi*t
     c, s = cos(a),sin(a)
     drop = -.75+.62*s*s
@@ -22,6 +22,17 @@ def walk_pose(t):
         'cape_tip': (.17+.21*sin(2*a-2.45),.052*sin(a-1.5),.086*lag),
         'lantern': (.14-.39*c+.21*lag,-.14+.034*s,.08*s)
     }
+    if wind:
+        pose.update({
+            'spine':(.11,.026*s,-.105*c),
+            'head':(-.15+.03*sin(2*a),-.052*s,.085*c),
+            'upper_arm.R':(-.24+.23*c,.23,0),
+            'forearm.R':(-.34+.1*s,0,0),
+            'lantern':(.43-.22*c-.08*s,-.2+.04*s,-.08),
+            'pony':(.24+.15*sin(2*a-.85),.1*sin(a+.4),.14*c)
+        })
+        for side,suffix in [(-1,'.R'),(1,'.L')]:
+            pose['hem'+suffix]=(.22+side*.23*c,-side*(.16+.08*s*s),-.07*s)
     a1,a2 = hypot(.28,3.10),hypot(.28,2.75)
     for side,phase in [('.R',t),('.L',(t+.5)%1)]:
         # Stance travels at constant speed. The opposite boot clears the floor
@@ -43,7 +54,9 @@ def walk_pose(t):
     return drop,pose
 
 
-def animate_walk(scene,rig,parts):
+def animate_walk(scene,rig,parts,ninja=False):
+    if ninja:
+        from sakura_ninja import light_step
     idle = rig.animation_data.action
     idle.use_fake_user=True
     rig.animation_data.action=None
@@ -52,7 +65,7 @@ def animate_walk(scene,rig,parts):
     clip=[]
     for index in range(97):
         frame=index+1
-        drop,angles=walk_pose((index%24)/24)
+        drop,angles=light_step((index%24)/24) if ninja else walk_pose((index%24)/24,'pony' in parts)
         pelvis.location=pelvis.bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,drop))
         pelvis.keyframe_insert(data_path='location',frame=frame,group='pelvis')
         row=[round(drop,4)]
@@ -66,7 +79,7 @@ def animate_walk(scene,rig,parts):
             row.extend((round(x,5),round(z,5),round(-y,5)))
         if index<24:
             clip.append(row)
-    rig.animation_data.action.name='Người Gác Đèn • Bước chân'
+    rig.animation_data.action.name=('Ninja' if ninja else 'Người Gác Đèn')+' • Bước chân'
     rig.animation_data.action.use_fake_user=True
     # Check the evaluated mesh (including the Armature modifier) through both contacts.
     floor_error,grip_error,clearance=0,0,0

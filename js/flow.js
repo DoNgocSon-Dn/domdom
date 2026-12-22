@@ -185,7 +185,8 @@ function selectHero(id){
   skill=legacy.skillFor(hero);
   skillMax=skill.cooldown;
   skillCd=0;
-  p.windHits=null;clearHeroSkills();
+  p.reloadAt=-Infinity;
+  p.windHits=p.swordCut=null;clearHeroSkills();
   updateSkillHud();
   C.hearts=hero.hearts+save.upgrades.hp;
   C.mana.max=gearBase.mana+20*save.upgrades.mana;

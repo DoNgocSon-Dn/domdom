@@ -190,13 +190,53 @@ function hitDummies(x,y,x2,y2,r,damage,hits){
 }
 function launchFly(){
   if(p.shieldT>0)return;
-  if(room)return shoot();
   const f=flies.find(f=>f.state==="orbit");
   if(!f)return;
-  const target=hubState.dummies.reduce((near,d)=>dist(p,d)<=C.range&&(!near||dist(p,d)<dist(p,near))?d:near,null);
-  const d=target&&dist(f,target);
-  Object.assign(f,{state:"out",dx:d?(target.x-f.x)/d:p.dx,dy:d?(target.y-f.y)/d:p.dy,left:C.range});
-  f.hits.clear();
+  if(selectedHero==="ninja"){
+    // Ba đóm quét xuống, hai đóm hất lên. Giữ thời gian thu tay riêng
+    // để nhả chuột giữa loạt cũng không làm cánh tay bật về tư thế nghỉ.
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8){
+      const link=last?.key==="throw"&&age>=0&&age<last.duration&&last.at>=p.dashAt;
+      const sweep=C.interval*(link?3.65:3);
+      const join=link?clamp((last.duration-age)/(last.duration-last.sweep),0,1):0;
+      p.swordCut={at:time,key:link?"backhand":"throw",sweep,join,duration:sweep+(link?.075:.17)};
+    }
+    f.launchedAt=time;
+  }else if(selectedHero==="kim"){
+    p.reloadAt=-Infinity;
+    // Cả loạt dùng cùng đường ngắm qua tâm người chơi, không lấy góc của từng đóm đang bay vòng.
+    f.x=p.x;f.y=p.y;
+    f.launchedAt=time;
+  }else if(selectedHero==="nguyet"){
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8){
+      const link=last?.key==="reap"&&last.at>=p.dashAt&&age>=0&&age<last.duration;
+      const sweep=C.interval*(link?3.55:3);
+      const join=link?clamp((last.duration-age)/(last.duration-last.sweep),0,1):0;
+      p.swordCut={at:time,key:link?"return":"reap",sweep,join,duration:sweep+(link?.08:.18)};
+    }
+    f.launchedAt=time;
+  }else if(selectedHero==="gio"){
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8){
+      const key=last?.key==="cut"&&age>=0&&age<1.5?"rise":"cut";
+      p.swordCut={at:time,key,duration:C.interval*3.35};
+    }
+    f.launchedAt=time;
+  }
+  if(room)shoot(f);
+  else{
+    const target=hubState.dummies.reduce((near,d)=>dist(p,d)<=C.range&&(!near||dist(p,d)<dist(p,near))?d:near,null);
+    const d=target&&dist(f,target);
+    Object.assign(f,{state:"out",dx:d?(target.x-f.x)/d:p.dx,dy:d?(target.y-f.y)/d:p.dy,left:C.range});
+    f.hits.clear();
+  }
+  if(selectedHero==="kim"){
+    if(!f.dx&&!f.dy){f.dx=p.dx||0;f.dy=p.dy||(f.dx?0:1)}
+    const key=p.swordCut?.key==="pump"?"flick":"pump";
+    p.swordCut={at:time,key,dx:f.dx,dy:f.dy,duration:C.interval+.15};
+  }
 }
 function hubFlyStep(f,dt){
   if(f.state!=="out"&&f.state!=="back")return;

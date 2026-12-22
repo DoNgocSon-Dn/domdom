@@ -564,7 +564,86 @@ const keeperFireflies=(()=>{
     return f.state==="orbit"?Math.atan2(f.x-p.x,p.y-f.y):Math.atan2(f.dy,f.dx);
   }
   function reach(f){return f.state==="wait"?0:f.state==="orbit"?10:f.state==="back"?38:26}
-  return {frames,trail,frostFrames,frostTrail,frame,size,tilt,direction,reach};
+  const sakuraFrames=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    const beat=Math.sin(i*Math.PI/4);
+    c.translate(48,49);
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);c.rotate(-.33*beat);
+      const wing=c.createLinearGradient(0,0,33,-19);
+      wing.addColorStop(0,"#af45c8");wing.addColorStop(.59,"#ff8bbd");wing.addColorStop(1,"#fff5fa");
+      c.fillStyle=wing;c.lineWidth=2;c.strokeStyle="#fff2f7";
+      c.beginPath();c.moveTo(2,0);c.bezierCurveTo(8,-27,29,-37,32,-28);
+      c.lineTo(30,-22);c.lineTo(37,-24);c.bezierCurveTo(43,-13,21,0,2,0);c.fill();c.stroke();
+      c.fillStyle="#e6acff";c.beginPath();c.ellipse(16,5,13,5,.32,0,2*Math.PI);c.fill();c.restore();
+    }
+    c.shadowColor="#ff9b44";c.shadowBlur=12;c.fillStyle="#ffb856";
+    c.beginPath();c.ellipse(0,6,12,15,0,0,Math.PI*2);c.fill();
+    c.fillStyle="#ffffdc";c.beginPath();c.arc(0,4,9,0,Math.PI*2);c.fill();
+  }));
+  const sakuraTrail=canvas(96,c=>{
+    c.drawImage(trail,0,0);c.globalCompositeOperation="source-in";
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#a459ff");tint.addColorStop(.66,"#ff78bf");tint.addColorStop(1,"#fff4d8");
+    c.fillStyle=tint;c.fillRect(0,0,96,96);
+  });
+  const rubyFrames=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    c.translate(48,48);
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);c.rotate(.47*Math.sin(i*Math.PI/4));
+      const tint=c.createLinearGradient(0,5,33,-18);
+      tint.addColorStop(0,"#970546");tint.addColorStop(.67,"#ff5477");tint.addColorStop(1,"#fff4ac");
+      c.fillStyle=tint;c.strokeStyle="#ffdab4";c.lineWidth=2;
+      c.beginPath();c.moveTo(3,3);c.quadraticCurveTo(14,-30,41,-27);
+      c.quadraticCurveTo(31,-19,35,-5);c.quadraticCurveTo(22,-11,19,7);
+      c.quadraticCurveTo(11,3,5,15);c.closePath();c.fill();c.stroke();c.restore();
+    }
+    c.shadowBlur=14;c.shadowColor="#ff6944";c.fillStyle="#ffb02e";
+    c.beginPath();c.ellipse(0,4,10,15,0,0,Math.PI*2);c.fill();
+    c.fillStyle="#ffffdf";c.beginPath();c.arc(0,2,8,0,Math.PI*2);c.fill();
+  }));
+  const rubyTrail=canvas(96,c=>{
+    c.drawImage(trail,0,0);c.globalCompositeOperation="source-in";
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#ad0749");tint.addColorStop(.7,"#ff3f61");tint.addColorStop(1,"#fff0ad");
+    c.fillStyle=tint;c.fillRect(0,0,96,96);
+  });
+  const clockwork=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    const beat=Math.sin(i*Math.PI/4);
+    c.translate(48,46);
+    function disk(x,y,r,color){
+      c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill();
+    }
+    for(const sign of [-1,1]){
+      c.save();c.scale(sign,1);
+      for(const angle of [-.54-.47*beat,.38+.24*beat]){
+        c.save();c.rotate(angle);
+        c.beginPath();c.moveTo(7,-3);c.lineTo(31,-11);c.lineTo(42,-5);
+        c.lineTo(39,5);c.lineTo(29,9);c.lineTo(7,4);c.closePath();
+        c.fillStyle="#a6fff1";c.fill();c.lineWidth=4;c.strokeStyle="#a35728";c.stroke();
+        c.fillStyle="#ffe9a1";c.fillRect(9,-2,27,4);c.restore();
+      }
+      disk(12,-1,8,"#7b361e");disk(12,-1,5,"#ffbb45");c.restore();
+    }
+    disk(0,-9,15,"#382729");disk(0,-11,12,"#f89632");disk(0,-11,7,"#163945");
+    disk(0,-10,4,"#ccfffb");disk(0,12,17,"#954322");disk(0,13,14,"#ffce57");
+    c.shadowBlur=12;c.shadowColor="#2aff93";
+    disk(0,14,11,"#24eeae");disk(-2,13,7,"#efffd3");
+  }));
+  const brassTrail=canvas(96,c=>{
+    c.drawImage(trail,0,0);c.globalCompositeOperation="source-in";
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#22b498");tint.addColorStop(.76,"#78ffba");tint.addColorStop(1,"#ffe388");
+    c.fillStyle=tint;c.fillRect(0,0,96,96);
+  });
+  const wingSets={
+    kim:{frames:clockwork,trail:brassTrail,scale:1.26},
+    nguyet:{frames:rubyFrames,trail:rubyTrail,scale:1.16},
+    ninja:{frames:sakuraFrames,trail:sakuraTrail,scale:1.18},
+    den:{frames,trail,scale:1},
+    suong:{frames:frostFrames,trail:frostTrail,scale:1.12},
+    gio:{...windFireflies,scale:1.17}
+  };
+  return {wingSets,frame,size,tilt,direction,reach};
 })();
 function drawPlayerAndFlies(){
   window.drawSkillVfx2D?.(g,time,p,zones,skillFx,minions,clone);
@@ -597,19 +676,20 @@ function drawPlayerAndFlies(){
       const r=C.orbit+rain.orbitSwing*Math.cos(beat);
       g.translate(p.x+r*Math.cos(a),p.y+r*Math.sin(a));
     }else g.translate(f.x,f.y);
-    const frost=selectedHero==="suong";
-    const frame=frost||(selectedHero==="den"&&!keeperVariant)?keeperFireflies.frame(time,f.i,f.state):-1;
-    if(frame>=0){
-      const size=keeperFireflies.size(f.state)*(frost?1.12:1);
+    const wings=selectedHero==="den"&&keeperVariant?null:keeperFireflies.wingSets[selectedHero];
+    if(wings){
+      const frame=keeperFireflies.frame(time,f.i,f.state);
+      if(frame<0){g.restore();continue}
+      const size=keeperFireflies.size(f.state)*wings.scale;
       const reach=keeperFireflies.reach(f);
       if(reach){
         g.save();g.rotate(keeperFireflies.direction(f));g.globalAlpha=.54;
-        g.drawImage(frost?keeperFireflies.frostTrail:keeperFireflies.trail,-reach,-4,reach,8);g.restore();
+        g.drawImage(wings.trail,-reach,-4,reach,8);g.restore();
       }
       g.rotate(-keeperFireflies.tilt(time,f.i,f.dx,f.state));
-      g.shadowColor=frost?"#51dfff":back?"#fff3a5":"#ffbd43";g.shadowBlur=back?10:6;
+      g.shadowColor=selectedHero==="gio"?"#62ffb7":selectedHero==="suong"?"#51dfff":back?"#fff3a5":"#ffbd43";g.shadowBlur=back?10:6;
       g.imageSmoothingEnabled=true;
-      g.drawImage((frost?keeperFireflies.frostFrames:keeperFireflies.frames)[frame],-size/2,-size/2,size,size);
+      g.drawImage(wings.frames[frame],-size/2,-size/2,size,size);
       g.restore();continue;
     }
     if(back)g.scale(returnScale,returnScale);

@@ -19,13 +19,27 @@ if not bpy.app.background or bpy.data.filepath:
     raise RuntimeError("Use a fresh background process with --factory-startup")
 args = sys.argv[sys.argv.index('--')+1:]
 witch = '--suong' in args
-name_vn = 'Phù Thủy Sương' if witch else 'Người Gác Đèn'
-stem = 'Phu-Thuy-Suong' if witch else 'Nguoi-Gac-Den'
+wind = '--gio' in args
+ninja = '--ninja' in args
+queen = '--nguyet' in args
+kim = '--kim' in args
+if sum((wind,witch,ninja,queen,kim))>1:
+    raise ValueError('Build one hero at a time')
+name_vn,stem,asset = ('Kiếm Khách Gió','Kiem-Khach-Gio','gio') if wind else (
+    ('Phù Thủy Sương','Phu-Thuy-Suong','suong') if witch else ('Người Gác Đèn','Nguoi-Gac-Den','keeper'))
+if ninja:
+    name_vn,stem,asset='Ninja Bóng Đêm','Ninja-Bong-Dem','ninja'
+if queen:
+    import lunar_queen as lunar
+    name_vn,stem,asset='Nữ Hoàng Huyết Nguyệt','Nu-Hoang-Huyet-Nguyet','nguyet'
 out = Path(args[0]).resolve()
+if kim:
+    import alchemist as brew
+    name_vn,stem,asset='Nhà Giả Kim','Nha-Gia-Kim','kim'
 out.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.name = 'Hầm Đom Đóm • Người Gác Đèn'
+scene.name = 'Hầm Đom Đóm • '+name_vn
 cast = bpy.data.collections.new('01 • '+name_vn)
 studio = bpy.data.collections.new('02 • Studio')
 scene.collection.children.link(cast)
@@ -41,7 +55,36 @@ skin, cheek, ear = '#ffdcbb','#f6938c','#e08b74'
 boot, leather, tan = '#37203a','#743738','#b46337'
 hair0, hair1, hair2, hair3, hair4 = '#644578','#966eac','#be9ad6','#e3c5f0','#ffebf9'
 
-if witch:
+if kim:
+    ink,plum,purple,violet=brew.ink,brew.ink,brew.hide,brew.leaf
+    pelt,red,berry,scarlet,pink=brew.ink,brew.honey,brew.forest,brew.leaf,brew.mint
+    boot,leather,tan=brew.walnut,brew.hide,brew.honey
+    gold,gilt,bronze=brew.gold,brew.light,brew.brass
+    hair0,hair1,hair2,hair3,hair4=brew.hair
+    skin='#ffdfc8'
+elif queen:
+    skin='#ffe2cf'
+    ink,plum,purple,violet=lunar.black,lunar.black,lunar.lace,lunar.wine
+    red,berry,scarlet,pink=lunar.velvet,lunar.wine,lunar.rose,lunar.glint
+    gold,gilt,bronze=lunar.gold,lunar.light,lunar.brass
+    boot,leather,tan=lunar.black,lunar.wine,lunar.velvet
+    hair0,hair1,hair2,hair3,hair4=lunar.hair
+elif ninja:
+    import sakura_ninja as shadow
+    skin="#ffe3d6"
+    ink,plum,purple,violet=shadow.ink,shadow.indigo,shadow.cloth,shadow.orchid
+    red,berry,scarlet,pink=shadow.indigo,shadow.cloth,shadow.orchid,shadow.petal
+    gold,gilt,bronze=shadow.gold,shadow.ivory,shadow.ume
+    boot,leather,tan=shadow.navy,shadow.lapis,shadow.ume
+    hair0,hair1,hair2,hair3,hair4=shadow.hair
+elif wind:
+    import wind_duelist as duelist
+    ink, plum, purple, violet = '#112136','#164844','#ffedca','#4ea892'
+    pelt, berry, red, scarlet, pink = '#166861','#0e7369','#25a58d','#89e5b3','#bdffe0'
+    gold,gilt,bronze,white='#e7a442','#ffea92','#91532b','#fff7de'
+    boot,leather,tan='#163b3b','#5f352c','#bd6838'
+    hair0,hair1,hair2,hair3,hair4=duelist.hair
+elif witch:
     from frost_witch import hat, wand, dress, expression_detail
     ink, plum, purple, violet = '#191935','#233164','#384888','#657fcc'
     pelt, berry, red, scarlet, pink = '#151947','#253a81','#4466bf','#9ddffd','#e4ffff'
@@ -66,6 +109,12 @@ def material(c):
         if c in ('#83ffff','#fffdd2','#ffdf4a','#ff9c16'):
             shader.inputs['Emission Color'].default_value = rgb
             shader.inputs['Emission Strength'].default_value = 3.2
+        if queen and c in (lunar.ruby,lunar.fire,lunar.light,'#eb1442','#d41345'):
+            shader.inputs['Emission Color'].default_value=rgb
+            shader.inputs['Emission Strength'].default_value=1.25 if c==lunar.fire else .56
+        if kim and c in (brew.mint,brew.elixir,brew.lime):
+            shader.inputs['Emission Color'].default_value=rgb
+            shader.inputs['Emission Strength'].default_value=1.1
         swatches[c] = m
     return swatches[c]
 
@@ -168,26 +217,45 @@ for side in [-1,1]:
     box(x,1.6,.64,4.56,2.42,6.18,boot,1)
     box(x,.43,.62,4.7,.86,6.37,ink,1)
     box(x,1.05,.65,4.72,.4,6.35,tan,1)
-    box(x,2.71,2.6,3.72,.62,1.82,leather,.42)
-    box(x,3.98,2.16,2.24,1.49,.29,bronze)
-    box(x,4.15,2.32,1.94,1.04,.23,gold)
-    box(x,4.15,2.48,1.17,.5,.18,boot)
+    if ninja:
+        box(x-side*.65,1.89,3.73,.28,1.57,.32,ink)
+        for band in (-1,1):
+            rod((x-side*.65,2.83,3.37),(x+band*1.91,2.95,1.3),.42,scarlet)
+    else:
+        box(x,2.71,2.6,3.72,.62,1.82,leather,.42)
+    if ninja:
+        for k in [-1,1]:
+            rod((x+1.4*k,5.43,2.19),(x-1.4*k,3.14,2.19),.45,shadow.rose)
+        diamond(x,4.25,2.49,.96,1.2,.45,gold)
+    else:
+        box(x,3.98,2.16,2.24,1.49,.29,bronze)
+        box(x,4.15,2.32,1.94,1.04,.23,gold)
+        box(x,4.15,2.48,1.17,.5,.18,boot)
     part.build()
 
 begin('body',(0,10,0))
-loft(plum,(0,6.6,0,13.9,9.8,2.4),(0,9.4,0,11.7,8.35,2),(0,12,0,9.6,6.6,1.8),(0,16.8,0,11.3,7.2,2))
-box(0,6.87,0,14.1,.73,10,gold,2.5)
-box(0,6.48,0,13.4,.43,9.55,violet,2.3)
-for s in (-1,1):
-    rod((s*.6,11.1,3.9),(s*2.6,7.38,4.9),.45,gilt)
-    diamond(s*4.25,8.12,4.69,1.18,1.36,.46,gold)
-    box(s*3.15,13.8,2.96,1.7,4,1.46,purple,.36)
-box(0,14.5,3.44,3.44,4.8,.82,white,.26)
-box(0,11.5,0,11,1.95,8.3,leather,1.7)
-box(0,11.6,4.29,2.74,1.94,.55,gold,.2)
-box(0,11.6,4.65,1.75,1,.3,boot)
-box(0,11.6,4.84,.6,.64,.2,gilt)
-if witch:
+if kim:
+    brew.outfit(loft,box,gem,rod,diamond)
+elif not (wind or ninja or queen):
+    loft(plum,(0,6.6,0,13.9,9.8,2.4),(0,9.4,0,11.7,8.35,2),(0,12,0,9.6,6.6,1.8),(0,16.8,0,11.3,7.2,2))
+    box(0,6.87,0,14.1,.73,10,gold,2.5)
+    box(0,6.48,0,13.4,.43,9.55,violet,2.3)
+    for s in (-1,1):
+        rod((s*.6,11.1,3.9),(s*2.6,7.38,4.9),.45,gilt)
+        diamond(s*4.25,8.12,4.69,1.18,1.36,.46,gold)
+        box(s*3.15,13.8,2.96,1.7,4,1.46,purple,.36)
+    box(0,14.5,3.44,3.44,4.8,.82,white,.26)
+    box(0,11.5,0,11,1.95,8.3,leather,1.7)
+    box(0,11.6,4.29,2.74,1.94,.55,gold,.2)
+    box(0,11.6,4.65,1.75,1,.3,boot)
+    box(0,11.6,4.84,.6,.64,.2,gilt)
+if queen:
+    lunar.bodice(box,diamond,rod,loft,gem)
+elif ninja:
+    shadow.uniform(box,diamond,rod,loft,gem,islands['body'])
+elif wind:
+    duelist.tunic(box,diamond,rod,loft,gem)
+elif witch:
     dress(box,diamond,rod,star)
 else:
     # Cross-body leather satchel with a clasp.
@@ -196,73 +264,99 @@ else:
     box(5.5,10.35,3.55,4.37,4.12,3.5,tan,.61)
     box(5.46,11.25,5.27,4.27,1.94,.69,leather,.27)
     box(5.46,10.32,5.76,1.17,1.57,.27,gold)
-# High scarf and the firefly brooch.
-box(0,16.1,.12,13.7,2.9,9.78,berry,2.4)
-box(0,17.2,0,13.05,2.4,10.45,red,2.1)
-for s in (-1,1):
-    rod((0,14.8,5.27),(s*5.4,16.57,4.21),.73,scarlet)
-    rod((s*.65,15.55,5.72),(s*2.36,16.47,5.63),.79,gilt)
-diamond(0,15.23,5.66,3.21,3.2,.95,gold)
-diamond(0,15.23,6.27,1.88,2.12,.45,'#73f1ce')
+if not (wind or ninja or queen or kim):
+    # High scarf and the firefly brooch.
+    box(0,16.1,.12,13.7,2.9,9.78,berry,2.4)
+    box(0,17.2,0,13.05,2.4,10.45,red,2.1)
+    for s in (-1,1):
+        rod((0,14.8,5.27),(s*5.4,16.57,4.21),.73,scarlet)
+        rod((s*.65,15.55,5.72),(s*2.36,16.47,5.63),.79,gilt)
+    diamond(0,15.23,5.66,3.21,3.2,.95,gold)
+    diamond(0,15.23,6.27,1.88,2.12,.45,'#73f1ce')
 part.build()
 
-# Single closed cape. Adjacent panels share vertices, including the embroidered
-# star and the border. Three rows of weights let the hem trail the shoulders.
-begin('cape',(0,16.8,-3.2))
-# Height, distance behind the spine, half-width, joint.
-rows=[(17.15,4.24,5.7,'cape'),(16,4.95,6.04,'cape'),
-      (14.6,5.36,6.4,'cape'),(13.4,5.69,6.65,'cape'),
-      (12.5,5.97,6.88,'cape_mid'),(11.6,6.22,7.01,'cape_mid'),
-      (10.7,6.44,7.2,'cape_mid'),(9.8,6.64,7.34,'cape_mid'),
-      (8.9,6.88,7.44,'cape_mid'),(8,7.09,7.56,'cape_tip'),
-      (7.1,7.31,7.73,'cape_tip'),(6.18,7.58,7.88,'cape_tip'),
-      (5.74,7.7,7.95,'cape_tip'),(5.04,7.86,8.07,'cape_tip'),
-      (4.52,7.98,8.12,'cape_tip')]
-cols=17
-def cape_index(row,col,side):
-    return row*(cols+1)*2+col*2+side
+if queen:
+    begin('throne',(0,7,0))
+    lunar.blood_moon(part,rod,diamond,gem)
+    part.build()
+    for side,name in [(-1,'hem.R'),(1,'hem.L')]:
+        begin(name,(side*3,11.6,0))
+        lunar.train(side,part)
+        part.build()
+if kim:
+    begin('cape',(0,16.8,-3.2))
+    brew.pack(box,gem,rod,diamond,islands['cape'])
+    part.build()
+elif ninja:
+    begin('cape',(0,16.8,-3.2))
+    shadow.scarf(part,islands['cape'])
+    part.build()
+elif wind:
+    for side,name in [(-1,'hem.R'),(1,'hem.L')]:
+        begin(name,(side*3,11.6,0))
+        duelist.robe_panel(side,part)
+        part.build()
+    begin('cape',(0,16.8,-3.2))
+    duelist.silk_ties(part,islands['cape'])
+    part.build()
+else:
+    # Single closed cape. Adjacent panels share vertices, including the embroidered
+    # star and the border. Three rows of weights let the hem trail the shoulders.
+    begin('cape',(0,16.8,-3.2))
+    # Height, distance behind the spine, half-width, joint.
+    rows=[(17.15,4.24,5.7,'cape'),(16,4.95,6.04,'cape'),
+          (14.6,5.36,6.4,'cape'),(13.4,5.69,6.65,'cape'),
+          (12.5,5.97,6.88,'cape_mid'),(11.6,6.22,7.01,'cape_mid'),
+          (10.7,6.44,7.2,'cape_mid'),(9.8,6.64,7.34,'cape_mid'),
+          (8.9,6.88,7.44,'cape_mid'),(8,7.09,7.56,'cape_tip'),
+          (7.1,7.31,7.73,'cape_tip'),(6.18,7.58,7.88,'cape_tip'),
+          (5.74,7.7,7.95,'cape_tip'),(5.04,7.86,8.07,'cape_tip'),
+          (4.52,7.98,8.12,'cape_tip')]
+    cols=17
+    def cape_index(row,col,side):
+        return row*(cols+1)*2+col*2+side
 
-def cape_panel(ids,color):
-    part.faces.append(ids)
-    part.colors.append(color)
+    def cape_panel(ids,color):
+        part.faces.append(ids)
+        part.colors.append(color)
 
-for i,(y,back,width,joint) in enumerate(rows):
-    start=len(part.verts)
-    for j in range(cols+1):
-        u=j*2/cols-1
-        x=u*width
-        # Drape around the torso, flaring into a soft scallop near the hem.
-        yy=y+u*u*(i/14)**2*1.16
-        z=-back+u*u*1.38+.17*cos(3*pi*u)*(i/14)
-        for side in (0,1):
-            part.verts.append(blender((x,yy,z+side*.62))-part.pivot)
-    islands['cape'].append((start,len(part.verts),joint))
-for i in range(len(rows)-1):
-    for j in range(cols):
-        d=abs(j-cols//2)
-        base=berry if d in (5,8) else red if d in (0,1,2,4,7) else scarlet
-        for side in (0,1):
-            color=pelt if side else base
-            if i==12:
-                color=gilt if d%3==0 else gold
-            elif i==13:
-                color=berry if not side else pelt
-            elif i==11 and d in (0,6):
-                color=gold
-            elif side==0:
-                star_width={3:0,4:0,5:1,6:3,7:1,8:0,9:0}.get(i,-1)
-                if d<=star_width:
-                    color=gilt if d==0 or i==6 else gold
-                elif (i==5 and d==5) or (i==9 and d==4):
+    for i,(y,back,width,joint) in enumerate(rows):
+        start=len(part.verts)
+        for j in range(cols+1):
+            u=j*2/cols-1
+            x=u*width
+            # Drape around the torso, flaring into a soft scallop near the hem.
+            yy=y+u*u*(i/14)**2*1.16
+            z=-back+u*u*1.38+.17*cos(3*pi*u)*(i/14)
+            for side in (0,1):
+                part.verts.append(blender((x,yy,z+side*.62))-part.pivot)
+        islands['cape'].append((start,len(part.verts),joint))
+    for i in range(len(rows)-1):
+        for j in range(cols):
+            d=abs(j-cols//2)
+            base=berry if d in (5,8) else red if d in (0,1,2,4,7) else scarlet
+            for side in (0,1):
+                color=pelt if side else base
+                if i==12:
+                    color=gilt if d%3==0 else gold
+                elif i==13:
+                    color=berry if not side else pelt
+                elif i==11 and d in (0,6):
                     color=gold
-            cape_panel([cape_index(r,c,side) for r,c in ((i,j),(i,j+1),(i+1,j+1),(i+1,j))],color)
-    for j in (0,cols):
-        cape_panel([cape_index(i+k,j,s) for k,s in ((0,0),(0,1),(1,1),(1,0))],
-                   gold if i==12 else pelt)
-for i in (0,len(rows)-1):
-    for j in range(cols):
-        cape_panel([cape_index(i,j+k,s) for k,s in ((0,0),(0,1),(1,1),(1,0))],pelt)
-part.build()
+                elif side==0:
+                    star_width={3:0,4:0,5:1,6:3,7:1,8:0,9:0}.get(i,-1)
+                    if d<=star_width:
+                        color=gilt if d==0 or i==6 else gold
+                    elif (i==5 and d==5) or (i==9 and d==4):
+                        color=gold
+                cape_panel([cape_index(r,c,side) for r,c in ((i,j),(i,j+1),(i+1,j+1),(i+1,j))],color)
+        for j in (0,cols):
+            cape_panel([cape_index(i+k,j,s) for k,s in ((0,0),(0,1),(1,1),(1,0))],
+                       gold if i==12 else pelt)
+    for i in (0,len(rows)-1):
+        for j in range(cols):
+            cape_panel([cape_index(i,j+k,s) for k,s in ((0,0),(0,1),(1,1),(1,0))],pelt)
+    part.build()
 
 grip=(-8.3,10.3,4.15)
 def at_grip(v):
@@ -278,16 +372,31 @@ def relative_rod(a,b,*args,**kwargs):
 for s in [-1,1]:
     x=s*6.76
     begin('armR' if s<0 else 'armL',(x,16,0))
+    if kim and s<0:
+        brew.mechanical_arm(box,gem,rod,diamond,islands[part.name])
+        part.build()
+        continue
     # A compact elbow joint inside two tapered sleeves. Neither barrel can
     # poke through the gold hem, even when the forearm bends towards the face.
     ex,ey,ez=(-7.57,12.8,1.36) if s<0 else (6.82,12.48,.62)
     wx,wy,wz=(-7.98,11.2,2.35) if s<0 else (7.65,10.73,1.91)
     loft(purple,(ex,ey,ez,3.42,3.36,.72),(x,14.44,.45,4.15,4.25,.86),
          (x,15.94,.26,3.91,4.3,.94))
-    loft(red,(x,14.55,.32,4.97,5.57,1.12),(x,16.51,.28,4.93,5.56,1.03),
-         (x,17.13,.18,3.97,4.37,1.09))
-    box(x,14.42,.32,5.04,.56,5.78,gold,1.11)
+    if queen:
+        lunar.sleeve(x,box,loft,diamond)
+    elif ninja:
+        shadow.sleeve(s,x,ex,ez,box,diamond,rod,loft,gem)
+    else:
+        loft(red,(x,14.55,.32,4.97,5.57,1.12),(x,16.51,.28,4.93,5.56,1.03),
+             (x,17.13,.18,3.97,4.37,1.09))
+        box(x,14.42,.32,5.04,.56,5.78,gold,1.11)
     gem(ex,ey,ez,3.66,3.3,3.63,purple)
+    if wind:
+        start=len(islands[part.name])
+        duelist.sleeve(s,x,ex,ey,loft,diamond)
+        for i in range(start,len(islands[part.name])):
+            a,b,_=islands[part.name][i]
+            islands[part.name][i]=(a,b,'upper_arm.R' if s<0 else 'upper_arm.L')
     lower=len(islands[part.name])
     loft(plum,(wx,wy+.26,wz,4.27,4.47,.79),
          (ex,ey+.14,ez,4.06,4.26,.85),(ex,ey+.49,ez,3.54,3.68,.87))
@@ -309,14 +418,39 @@ for s in [-1,1]:
     part.build()
 
 begin('lantern',grip)
-if witch:
+if kim:
+    brew.launcher(part,at_grip,relative_rod,relative_gem,relative_box)
+elif queen:
+    lunar.sickle(part,at_grip,relative_rod,relative_gem,relative_box)
+elif ninja:
+    shadow.shuriken(part,at_grip,relative_rod,relative_gem)
+elif wind:
+    duelist.saber(part,at_grip,relative_rod,relative_gem)
+elif witch:
     wand(relative_box,relative_gem,relative_rod)
 else:
     hand_prop('den',relative_box,relative_gem,relative_rod)
 part.build()
 
 
-# Sculpted cheeks, lilac bob and the side locks framing the face.
+if ninja:
+    for side,key in [(-1,'ear.R'),(1,'ear.L')]:
+        begin(key,(side*6,30,2.6))
+        shadow.ear(side,loft,gem,rod,diamond)
+        part.build()
+    begin('tail',(0,9,-3.5))
+    shadow.tail(part,islands['tail'])
+    part.build()
+if queen:
+    begin('pony',(0,29,-6))
+    lunar.tresses(loft)
+    part.build()
+elif wind:
+    begin('pony',(7.6,30.5,-4))
+    duelist.ponytail(loft,gem,rod,diamond)
+    part.build()
+
+# Sculpted cheeks and the side locks framing the face.
 begin('head',(0,18,0))
 loft(skin,(0,17.65,.62,10.5,9.4,2.55),(0,19.61,.28,16.35,14.25,2.42),
      (0,21.6,.14,17.55,14.54,2.55),(0,27,.14,17.55,14.54,2.55),(0,30,0,14.9,12,2.45))
@@ -324,34 +458,53 @@ loft(hair0,(0,16.86,-3.15,13.2,8.6,2.52),(0,21,-3.54,19.8,10.7,3),
      (0,28,-2.3,20.25,13.54,3.4),(0,31.8,-1,15.3,11.8,3.42))
 loft(hair2,(0,26.45,-.32,20.58,17.44,3.45),(0,29.66,-.42,20.73,17.78,3.7),
      (0,31.62,-.43,17.7,15.54,3.26),(0,32.68,-.61,12.17,12.23,3.21))
-for s in [-1,1]:
-    # Lower at the nape, higher and lighter by the temples.
-    for i,(xx,zz,yy) in enumerate([(4.27,-7.7,17.3),(7.71,-5.54,16.75),(9.14,-2.05,18.15),(9.26,1.46,19.1)]):
-        x=s*xx
-        loft([hair1,hair2,hair1,hair2][i],
-             (x*.88,yy,zz+.9,1.68,1.41,.42),(x,yy+2,zz,3.12,3.6,.77),
-             (x,26.24,zz,3.64,4.33,1.02),(x*.91,29.5,zz*.88,3.75,3.96,1.15))
-    gem(s*9.22,21.37,3.42,2.3,3.6,3.48,skin)
-    box(s*9.46,21.33,4.85,1.41,1.61,.61,ear,.22)
-    diamond(s*9.55,19.76,5.01,1.29,2.05,.79,gold)
-    loft(hair1,(s*7.57,18.15,6.13,.79,1.35,.22),(s*8.22,20.1,6.06,2.32,3.17,.65),
-         (s*8.36,26.7,5.14,3.86,5.7,1.18),(s*7.62,29.81,4.5,4.3,5.52,1.31))
-    loft(hair3,(s*7.59,19.14,7.42,.82,.76,.22),(s*7.91,22.34,7.38,2.14,1.5,.51),
-         (s*7.76,27.5,6.83,2.92,2.77,.79),(s*6.94,30.62,5.6,3.4,3.94,.82))
-    box(s*8.06,24.96,8.17,1.76,1.26,.24,hair4)
-    box(s*7.49,23.86,8.23,.78,.9,.21,hair4)
-# Fringe sweeps outwards from an off-centre part.
-for x,drift,y,w,col in [(-5.4,-1.32,24.9,3.62,hair2),(-3.24,-1.21,26.17,3.87,hair3),
-                         (-1.08,-.37,24.72,3.51,hair3),(1.5,.77,25.56,3.9,hair2),
-                         (4.32,1.59,25.86,4.03,hair3),(6.01,1.2,24.24,3.1,hair2)]:
-    loft(col,(x+drift,y,8.12,.92,1.38,.37),(x+drift*.72,y+1.46,8.17,w*.83,2.12,.45),
-         (x,29.56,7.36,w,3.76,.85),(x*.73,32.16,4.27,w*.86,3.47,.91))
-    box(x+drift*.29,28.52,9.27,w*.56,.74,.28,hair4)
-    box(x+drift*.29+.58,27.93,9.28,.71,.5,.21,hair4)
-for j in range(-2,3):
-    x=j*2.72
-    rod((x*.52,32.4,-3.26),(x,32.26-abs(j)*.38,4.36),1.14,hair3 if j%2 else hair2)
-if witch:
+if kim:
+    brew.bob(loft,gem,rod,box)
+elif queen:
+    lunar.fringe(loft,gem,diamond,rod)
+else:
+    for s in [-1,1]:
+        # Lower at the nape, higher and lighter by the temples.
+        for i,(xx,zz,yy) in enumerate([(4.27,-7.7,17.3),(7.71,-5.54,16.75),(9.14,-2.05,18.15),(9.26,1.46,19.1)]):
+            x=s*xx
+            loft([hair1,hair2,hair1,hair2][i],
+                 (x*.88,yy,zz+.9,1.68,1.41,.42),(x,yy+2,zz,3.12,3.6,.77),
+                 (x,26.24,zz,3.64,4.33,1.02),(x*.91,29.5,zz*.88,3.75,3.96,1.15))
+        if ninja:
+            for j in (0,1):
+                loft(hair2,(s*(9.42+j),19.7+j*1.6,3.92,1.19,1.58,.47),
+                     (s*(9.62+j),21.91+j*1.6,4.08,2.86,2.89,.81),
+                     (s*(11.54+j),22.24+j*1.6,4.16,.36,.43,.13))
+        else:
+            gem(s*9.22,21.37,3.42,2.3,3.6,3.48,skin)
+            box(s*9.46,21.33,4.85,1.41,1.61,.61,ear,.22)
+            diamond(s*9.55,19.76,5.01,1.29,2.05,.79,gold)
+        loft(hair1,(s*7.57,18.15,6.13,.79,1.35,.22),(s*8.22,20.1,6.06,2.32,3.17,.65),
+             (s*8.36,26.7,5.14,3.86,5.7,1.18),(s*7.62,29.81,4.5,4.3,5.52,1.31))
+        loft(hair3,(s*7.59,19.14,7.42,.82,.76,.22),(s*7.91,22.34,7.38,2.14,1.5,.51),
+             (s*7.76,27.5,6.83,2.92,2.77,.79),(s*6.94,30.62,5.6,3.4,3.94,.82))
+        box(s*8.06,24.96,8.17,1.76,1.26,.24,hair4)
+        box(s*7.49,23.86,8.23,.78,.9,.21,hair4)
+    # Fringe sweeps outwards from an off-centre part.
+    for x,drift,y,w,col in [(-5.4,-1.32,24.9,3.62,hair2),(-3.24,-1.21,26.17,3.87,hair3),
+                             (-1.08,-.37,24.72,3.51,hair3),(1.5,.77,25.56,3.9,hair2),
+                             (4.32,1.59,25.86,4.03,hair3),(6.01,1.2,24.24,3.1,hair2)]:
+        loft(col,(x+drift,y,8.12,.92,1.38,.37),(x+drift*.72,y+1.46,8.17,w*.83,2.12,.45),
+             (x,29.56,7.36,w,3.76,.85),(x*.73,32.16,4.27,w*.86,3.47,.91))
+        box(x+drift*.29,28.52,9.27,w*.56,.74,.28,hair4)
+        box(x+drift*.29+.58,27.93,9.28,.71,.5,.21,hair4)
+    for j in range(-2,3):
+        x=j*2.72
+        rod((x*.52,32.4,-3.26),(x,32.26-abs(j)*.38,4.36),1.14,hair3 if j%2 else hair2)
+if kim:
+    brew.goggles(loft,rod,gem,box)
+elif queen:
+    lunar.crown(part,gem,rod,diamond)
+elif ninja:
+    shadow.mask_and_flower(part,gem,rod,loft,diamond)
+elif wind:
+    duelist.hairpin(gem,rod,loft,diamond,star)
+elif witch:
     hat(loft,box,rod,diamond,star,gem)
 else:
     # High knot, two folded loops and forked ribbon tails.
@@ -383,6 +536,14 @@ else:
 # Whole expressions switch on frame boundaries, keeping pixel edges crisp.
 # Keys tuck the unused features inside the skull, with no overlapping surfaces.
 def expression(mood):
+    if kim:
+        return brew.face(mood,gem,diamond,rod,box)
+    if queen:
+        return lunar.face(mood,gem,diamond,rod,part)
+    if ninja:
+        return shadow.eyes(mood,box,rod,diamond,gem)
+    if wind:
+        return duelist.face(mood,box,rod,diamond,star,gem,loft,skin)
     if witch:
         return expression_detail(mood,box,rod,diamond,star,gem)
     for s in (-1,1):
@@ -402,7 +563,7 @@ def expression(mood):
                 rod((x-1.47,23+j*1.57,7.88),(x+1.47,23-j*1.57,7.88),.91,ink)
             diamond(x+s*1.61,20.85,7.93,1.64,2.12,.45,'#76d1ff')
         elif mood=='shy':
-            rod((x-s*1.84,22.87,7.8),(x+s*.65,22.31,7.8),.72,ink)
+            rod((x-s*1.84,22.87,7.8),(x-side*.65,22.31,7.8),.72,ink)
             rod((x+s*.55,22.27,7.8),(x+s*2.1,23.11,7.8),.69,ink)
             rod((x-s*1.7,25.16,7.84),(x+s*1.42,24.52,7.84),.46,hair0)
         else:
@@ -459,6 +620,14 @@ def expression(mood):
 
 expressions={}
 moods=('calm','blink','happy','shy','excited','smirk','focused','sad','hurt','talk')
+if kim:
+    moods+=brew.moods
+elif queen:
+    moods+=lunar.moods
+if ninja:
+    moods+=('peek','vanish','cat','meditate','startled','dash')
+if wind:
+    moods+=('challenge','puff','gust','grin','whistle','dash')
 if witch:
     moods+=('reading','doze','startle','frost','bashful','delight')
 for mood in moods:
@@ -467,10 +636,28 @@ for mood in moods:
     expressions[mood]=range(first,len(part.verts))
 part.build()
 
-rig=bind_keeper(scene,cast,root,parts,islands)
+if kim:
+    begin('cell',at_grip(brew.socket))
+    brew.cell(relative_gem,relative_box)
+    part.build()
+    for side,suffix in ((-1,'.R'),(1,'.L')):
+        begin('foxEar'+suffix,(side*8,32,0))
+        brew.ear(side,loft,rod)
+        part.build()
+    begin('brush',(0,9,-4))
+    brew.brush(part,islands['brush'])
+    part.build()
+rig=bind_keeper(scene,cast,root,parts,islands,shadow.path if ninja else None)
 verify_rig(scene,rig,parts)
-walk=animate_walk(scene,rig,parts)
-clips=showcase(scene,rig,witch)
+if kim:
+    clips=brew.showcase(scene,rig)
+    walk=clips.pop('walk')
+elif queen:
+    clips=lunar.showcase(scene,rig)
+    walk=clips.pop('walk')
+else:
+    walk=animate_walk(scene,rig,parts,ninja)
+    clips=shadow.showcase(scene,rig) if ninja else showcase(scene,rig,witch,wind)
 
 # Each limb is rigidly weighted. Export armature-relative rest coordinates and
 # one shared face mesh per expression, using the same vertices as the shape keys.
@@ -493,15 +680,31 @@ for name,ob in parts.items():
         triangles.setdefault(section,[]).extend((colors.index(mesh.materials[tri.material_index].name),
                                                 *(base+i for i in tri.vertices)))
 payload=dict(colors=colors,bones=joints,xyz=xyz,weights=weights,triangles=triangles,walk=walk,**clips)
-(ROOT/'js'/('suong-mesh.js' if witch else 'keeper-mesh.js')).write_text(
+if ninja:
+    payload['tip']=list(shadow.center)
+if queen:
+    payload['tip']=list(lunar.tip)
+if kim:
+    payload['tip']=list(brew.tip)
+if wind:
+    # Attach the in-game glint to the exact center of the last blade ring.
+    blade=parts['lantern'].data.vertices
+    payload['tip']=game(sum((blade[i].co for i in range(-14,-8)),Vector())/6)
+(ROOT/'js'/(asset+'-mesh.js')).write_text(
     '// Generated in Blender by tools/keeper.py. Bones: name, parent, rest xyz. Triangles: color, a, b, c.\n'
-    +('window.suongMesh=' if witch else 'window.keeperMesh=')+json.dumps(payload,separators=(',',':'))+';\n',encoding='utf-8')
+    +'window.'+asset+'Mesh='+json.dumps(payload,separators=(',',':'))+';\n',encoding='utf-8')
 
 head=parts['head']
+# The inflated cheeks extend beyond the neutral jaw. Fold them inside the
+# head when inactive so their silhouette cannot leak into the other faces.
+puff_coords={i:head.data.vertices[i].co.copy() for i in expressions.get('puff',())}
 for mood,indices in expressions.items():
     if mood!='calm':
         for i in indices:
-            head.data.vertices[i].co.y+=2.8
+            if mood=='puff':
+                head.data.vertices[i].co=(0,0,4)
+            else:
+                head.data.vertices[i].co.y+=2.8
 basis=head.shape_key_add(name='Basis')
 face_keys={}
 for mood,indices in expressions.items():
@@ -511,7 +714,10 @@ for mood,indices in expressions.items():
     for i in expressions['calm']:
         key.data[i].co.y+=2.8
     for i in indices:
-        key.data[i].co.y-=2.8
+        if mood=='puff':
+            key.data[i].co=puff_coords[i]
+        else:
+            key.data[i].co.y-=2.8
     face_keys[mood]=key
 
 sequence=[(1,'calm'),(11,'blink'),(16,'calm'),(27,'happy'),(42,'smirk'),
@@ -520,6 +726,16 @@ if witch:
     sequence=[(1,'calm'),(9,'blink'),(13,'reading'),(21,'doze'),(28,'startle'),
               (36,'bashful'),(45,'delight'),(51,'blink'),(55,'frost'),(67,'happy'),
               (75,'focused'),(87,'blink'),(92,'calm'),(97,'calm')]
+if wind:
+    sequence=[(1,'calm'),(6,'blink'),(8,'grin'),(11,'puff'),(25,'focused'),(34,'smirk'),
+              (39,'focused'),(46,'challenge'),(51,'focused'),(56,'gust'),(64,'excited'),(70,'happy'),
+              (75,'dash'),(85,'blink'),(88,'whistle'),(94,'calm'),(97,'calm')]
+if ninja:
+    sequence=shadow.faces
+if queen:
+    sequence=lunar.sequence
+if kim:
+    sequence=brew.sequence
 for frame,mood in sequence:
     scene.timeline_markers.new(mood,frame=frame)
     for key_name,key in face_keys.items():
@@ -564,6 +780,18 @@ def light(name,loc,power,size,tint,local=False):
         ob.parent=rig
         ob.parent_type='BONE'
         ob.parent_bone='lantern'
+        if wind:
+            ob.location=(-6,-13,4)
+            data.color=(.15,1,.68)
+        if ninja:
+            ob.location=(-2,-8,3)
+            data.color=(1,.32,.68)
+        if queen:
+            ob.location=(-6,-10,5)
+            data.color=(1,.06,.18)
+        if kim:
+            ob.location=(-1,-8,10)
+            data.color=(.18,1,.63)
         if witch:
             ob.location=(-4,-14,1)
             data.color=(.14,.74,1)
@@ -581,11 +809,31 @@ for frame,energy in [(1,680),(52,540),(58,5200),(63,3100),(68,680),(97,680)]:
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Portrait'))
 studio.objects.link(cam)
 scene.camera=cam
-cam.location=(-34,-105,51)
+cam.location=(-64,-98,46) if ninja else (-13,-110,44) if wind else (-34,-105,51)
 aim(cam,(-.65,0,21 if witch else 18.55))
 cam.data.type='ORTHO'
 cam.data.ortho_scale=56 if witch else 49
+if queen:
+    cam.location=(-21,-124,42)
+    for f,z,scale in [(1,21,63),(57,21,63),(77,21,71),(93,21,67),(114,27,87),(139,21,63),(241,21,63)]:
+        aim(cam,(-2,0,z))
+        cam.keyframe_insert(data_path='rotation_euler',frame=f)
+        cam.data.ortho_scale=scale
+        cam.data.keyframe_insert(data_path='ortho_scale',frame=f)
+    lunar.magic(scene,rig)
+    scene.frame_set(21)
+if ninja:
+    aim(cam,(-4,0,20))
+    shadow.firefly_preview(scene,parts['lantern'])
+    scene.frame_set(4)
+    cam.data.ortho_scale=63
 scene.world=bpy.data.worlds.new('Twilight')
+if kim:
+    cam.location=(-45,-115,42)
+    aim(cam,(0,0,22))
+    cam.data.ortho_scale=60
+    brew.studio(scene,rig)
+    scene.frame_set(4)
 if not scene.world.node_tree:
     scene.world.use_nodes=True
 background=next(n for n in scene.world.node_tree.nodes if n.type=='BACKGROUND')
@@ -596,6 +844,10 @@ scene.cycles.samples=12
 scene.cycles.use_denoising=True
 scene.render.resolution_x=896
 scene.render.resolution_y=960
+if ninja:
+    scene.render.resolution_x,scene.render.resolution_y=1296,936
+if queen:
+    scene.render.resolution_x,scene.render.resolution_y=1176,940
 scene.render.resolution_percentage=100
 scene.render.filepath=str(out/(stem+'.png'))
 for screen in bpy.data.screens:
@@ -608,7 +860,9 @@ for screen in bpy.data.screens:
             view.region_3d.view_location=(0,0,18)
             view.region_3d.view_rotation=cam.rotation_euler.to_quaternion()
             view.region_3d.view_perspective='ORTHO'
-scene.name=name_vn+' • Đi bộ · Q · Lướt'
+scene.name=name_vn+(' • Chém · Hất · Q · Lướt' if wind else ' • Đi bộ · Q · Lướt')
+if queen:scene.name=name_vn+' • Ngai trăng · Gặt đóm · Q'
+if kim:scene.name=name_vn+' • Đóm máy · Bão Giả Kim'
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(out/(stem+'.blend')))
 if '--render' in args:

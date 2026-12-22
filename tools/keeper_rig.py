@@ -3,7 +3,7 @@ import bpy
 from mathutils import Vector, Euler
 
 
-def bind_keeper(scene, cast, root, parts, islands):
+def bind_keeper(scene, cast, root, parts, islands, scarf_path=None):
     """One weight per vertex. Entire hard-edged islands follow their joint."""
     data = bpy.data.armatures.new('Keeper • Skeleton')
     rig = bpy.data.objects.new('Keeper • Rig', data)
@@ -28,10 +28,24 @@ def bind_keeper(scene, cast, root, parts, islands):
     bone('pelvis', (0,0,8.5), (0,0,10), 'root')
     bone('spine', (0,0,10), (0,0,18), 'pelvis', True)
     bone('head', (0,0,18), (0,0,31.5), 'spine', True)
-    bone('cape', (0,4.24,17.15), (0,5.97,12.5), 'spine')
-    bone('cape_mid', (0,5.97,12.5), (0,7.09,8), 'cape', True)
-    bone('cape_tip', (0,7.09,8), (0,7.98,4.52), 'cape_mid', True)
+    if 'throne' in parts:
+        bone('throne',(0,0,7),(0,0,4),'pelvis')
+    if 'tail' in parts:
+        from sakura_ninja import appendages
+        appendages(bone)
+    if 'throne' in parts:
+        bone('pony',(0,6,29),(0,10,13),'head')
+    elif 'pony' in parts:
+        bone('pony',(7.6,4,30.5),(14,9,24),'head')
+    path=scarf_path or [(0,4.24,17.15),(0,5.97,12.5),(0,7.09,8),(0,7.98,4.52)]
+    parent='spine'
+    for j,(a,b) in enumerate(zip(path,path[1:])):
+        name=['cape','cape_mid','cape_tip'][j] if j<3 else 'cape_'+str(j)
+        bone(name,a,b,parent,j>0)
+        parent=name
     for s, suffix in [(-1,'.R'),(1,'.L')]:
+        if 'hem'+suffix in parts:
+            bone('hem'+suffix,(s*3,0,11.6),(s*6,0,4.4),'pelvis')
         hip = (s*2.62,0,8.5)
         knee = (s*2.62,-.28,5.4)
         ankle = (s*2.62,0,2.65)
@@ -46,6 +60,15 @@ def bind_keeper(scene, cast, root, parts, islands):
         bone('forearm'+suffix, elbow, wrist, 'upper_arm'+suffix, True)
         bone('hand'+suffix, wrist, grip, 'forearm'+suffix, True)
     bone('lantern', (-8.3,-4.15,10.3), (-8.3,-4.15,5), 'hand.R', True)
+    if 'brush' in parts:
+        from alchemist import tail_path,socket
+        x,y,z=socket
+        pivot=(-8.3+x,-4.15-z,10.3+y)
+        bone('cell',pivot,(pivot[0],pivot[1],pivot[2]+2),'lantern')
+        for s,suffix in [(-1,'.R'),(1,'.L')]:
+            bone('foxEar'+suffix,(s*8,0,32),(s*13,0,43),'head')
+        for j,(a,b) in enumerate(zip(tail_path,tail_path[1:])):
+            bone('brush'+str(j),a,b,'pelvis' if j==0 else 'brush'+str(j-1),j>0)
     bpy.ops.object.mode_set(mode='OBJECT')
 
     def weight(part, height):

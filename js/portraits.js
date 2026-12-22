@@ -312,7 +312,7 @@ function startPortraitAnim(id,mood,fullText,typewrite=true){
   av.replaceChildren(canvas);
   const b=document.createElement("span");
   b.className="face-emotion";
-  b.textContent=({happy:"♪",excited:"✦",shy:"♡",smirk:"✧",calm:"❀",focused:"!",sad:"…"})[mood]||"✦";
+  b.textContent=id==="gio"&&mood==="shy"?"💢":({happy:"♪",excited:"✦",shy:"♡",smirk:"✧",calm:"❀",focused:"!",sad:"…"})[mood]||"✦";
   av.append(b);
   const talkDot=document.createElement("span");talkDot.className="dlg-talk-ind";
   talkDot.innerHTML="<i></i><i></i><i></i>";av.appendChild(talkDot);

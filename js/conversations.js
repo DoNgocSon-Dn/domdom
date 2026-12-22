@@ -21,12 +21,12 @@ const conversations=(()=>{
         ["Kết tinh thành hoa được không?","Được chứ! Nhìn này, sáu cánh, mỗi cánh lại tách làm… Ơ, mình nói to quá à?","excited"]]
     ],
     gio:[
-      ["Chạy thi đến đài phun nước với mình không? Mình chấp bạn ba bước!","smirk",
-        ["Một, hai… chạy!","Ê, bạn bỏ số ba! Hì, lần tới mình cũng đếm kiểu ấy.","excited"],
-        ["Để gió làm trọng tài.","Khó rồi. Gió cứ đẩy lưng mình, thiên vị quá đi!","shy"]],
-      ["Hình nộm rơi mất mũ rồi. Bạn đoán chiếc mũ bay đi đâu?","focused",
-        ["Lên ngọn cây.","Đúng rồi! Có hai chú chim đang lót rơm vào mũ. Để chúng ở đó nhé.","happy"],
-        ["Ngay sau lưng bạn!","Á! Thì ra cái bóng đội mũ cứ bám theo mình từ nãy giờ…","shy"]]
+      ["Đua tới đài phun nước lần nữa nhé? Lần này mình chấp bạn ba bước!","smirk",
+        ["Chấp mình năm bước đi!","Chốt luôn! Mình còn dư thời gian quay lại vẫy tay chào bạn đấy.","happy"],
+        ["Nãy bạn thua mà?","Hứ! Mình chỉ chậm có nửa bước… Thôi được, bạn thắng. Đua lại đi!","shy"]],
+      ["Thấy đường kiếm vừa rồi chứ? Một nhát chẻ đôi chiếc lá. Mấy điểm nào?","smirk",
+        ["Mười điểm!","Biết ngay mà! Nhìn kỹ nhé, lần này mình sẽ khắc tên bạn lên lá.","excited"],
+        ["Lá còn nguyên trên tóc bạn kìa.","Hừm… Cái lá này giỏi né đấy. Đưa đây, mình đấu lại với nó!","shy"]]
     ],
     lua:[
       ["Ta đang tập chào kiểu hiệp sĩ. Ngươi chọn một động tác kết thúc xem!","focused",
@@ -46,7 +46,7 @@ const conversations=(()=>{
     ],
     ninja:[
       ["Mình ẩn thân kỹ thế mà bạn vẫn tìm ra. Lộ ở đâu vậy?","shy",
-        ["Cánh hoa trên tóc kìa.","Suỵt… mình biết. Nó có hình trái tim nên mình không nỡ phủi đi.","happy"],
+        ["Cái đuôi đang vẫy kìa.","…Mình dặn nó đứng im rồi. Tại đám đóm cứ bay qua bay lại đấy.","happy"],
         ["Mình đoán bừa thôi!","Thế thì lần sau mình để phân thân đứng đây. Để xem bạn còn may không.","smirk"]],
       ["Mình có thể lẻn qua cả lâu đài, trừ một chỗ. Đoán xem?","smirk",
         ["Chỗ chú mèo nằm?","Ừ. Mình cứ phải dừng lại gãi cằm cho nó. Nó còn đòi gãi bên kia nữa.","shy"],
@@ -69,12 +69,12 @@ const conversations=(()=>{
         ["Mỗi chúng ta là một ngọn đèn.","Em ấy thử phát sáng rồi. Nhìn kìa, cả ba đang đua nhau làm đèn lồng!","excited"]]
     ],
     kim:[
-      ["Mình đặt tên cho lọ thuốc hay sủi bọt này là gì nhỉ?","excited",
-        ["Mây bạc hà.","Hợp quá! Bọt bay lên thành đám mây bé tí. Hắt xì! Thơm ghê.","happy"],
-        ["Bụp!","Bụp! Ối, lọ thuốc vừa trả lời bạn đấy. Để mình lau kính đã.","shy"]],
-      ["Chậu cây con cứ nghiêng về phía bạn. Bạn thử nói gì đi!","focused",
-        ["Chào bé lá!","Nó vẫy lá lại rồi! Mình chào cả tuần, nó chỉ vẫy khi thấy bình tưới.","excited"],
-        ["Lớn nhanh nhé.","Mầm mới nhú ra kìa. Mình ghi vào sổ nhé… mỗi sáng một lời động viên.","happy"]]
+      ["Cậu thấy con đóm bằng đồng này không? Mình lắp nó theo sách, đến trang cuối mới biết mình cầm ngược.", "shy",
+        ["Thế nó bay được chứ?", "Được! Bay lùi. Mình ghi thêm một chương về cách bay lùi luôn rồi!", "excited"],
+        ["Để mình giữ cánh cho.", "Cảm ơn cậu. Tay máy giữ được súng, còn vặn con ốc bé tí này thì… á, nó rơi nữa rồi!", "happy"]],
+      ["Mình làm ba máy phun sương để tưới cây. Cậu đoán lần thử đầu tiên thế nào?", "excited",
+        ["Cây lớn nhanh lắm?", "Chưa kịp tưới cây. Cả ba đứa quay lại tưới đuôi mình!", "shy"],
+        ["Cậu chỉnh lại được chưa?", "Rồi! Mình đổi chiều bánh răng. Giờ ba đứa biết bảo vệ mình nữa đó!", "smirk"]]
     ],
     nguyet:[
       ["Ta có một ấm trà và hai tách. Ngươi thích tách nào?","smirk",
@@ -129,13 +129,13 @@ const conversations=(()=>{
   const greetings={
     den:"Bé đóm trên vai bạn sáng ghê. Cho mình mượn nó soi đường một lát nhé?",
     suong:"Mình vừa làm tuyết rơi trong thư viện. Nhờ bạn giữ bí mật với thủ thư nha.",
-    gio:"Kịp rồi! Mình vừa tìm thấy một đám mây trông giống hệt bạn.",
+    gio:"Đến đúng lúc lắm! Mình vừa nghĩ ra một chiêu. Hứa là đừng chớp mắt nhé!",
     lua:"Thật mừng khi thấy ngươi về. Lại đây sưởi ấm một chút nào.",
     kysu:"Suỵt, cơ giáp đang ngủ. Bạn nghe tiếng nó ngáy bằng ống hơi không?",
     ninja:"Bạn tìm ra mình rồi à? Được thôi, hôm nay bạn thắng.",
     cung:"Chào bạn! Chú chim trên cành nhờ mình chào thêm một tiếng nữa đấy.",
     hon:"Ba người bạn nhỏ của ta vừa đồng loạt cúi chào. Bạn thấy chứ?",
-    kim:"May quá, bạn đến rồi! Mình đang cần người khen chậu cây mới trồng.",
+    kim:"Cậu đến đúng lúc lắm! Giữ giúp mình con đóm này với, mình quên lắp phanh rồi!",
     nguyet:"Ngươi đến vừa lúc lắm. Tách trà bên cửa sổ vẫn còn ấm."
   };
   const residents={

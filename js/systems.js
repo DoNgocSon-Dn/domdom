@@ -187,7 +187,8 @@ function setDialogChrome(title,sub="",meta=null){
   if(pid)dlg.dataset.speaker=pid;else delete dlg.dataset.speaker;
   if(dlg)dlg.style.setProperty("--dlg-accent",color);
   if(moodEl){
-    const mInfo=typeof PORTRAIT_MOODS!=="undefined"?PORTRAIT_MOODS[mood]:null;
+    const mInfo=pid==="gio"&&mood==="shy"?{badge:"💢",label:"Hờn dỗi"}:
+      typeof PORTRAIT_MOODS!=="undefined"?PORTRAIT_MOODS[mood]:null;
     if(pid&&mInfo){moodEl.textContent=(mInfo.badge?mInfo.badge+" ":"")+mInfo.label;moodEl.hidden=false}
     else moodEl.hidden=true;
   }

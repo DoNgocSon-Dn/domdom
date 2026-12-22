@@ -34,14 +34,14 @@ const HERO_LIFE={
     ["Practice","Múa lưỡi hái",1760,960,"Lưỡi hái này nhẹ như một cánh dơi.","smirk"],
     ["Work","Dạo ban công",1840,860,"Từ đây nhìn được cả khu vườn hoàng gia.","happy"]]},
   gio:{zone:"Sân luyện kiếm",area:"garden",acts:[
-    ["Practice","Chém hình nộm",250,2000,"Một, hai, ba! Hình nộm này sắp hết rơm rồi.","excited"],
-    ["Practice","Tập bộ pháp",450,2100,"Chân nhanh hơn kiếm, đó là bí quyết của gió.","smirk"],
-    ["Work","Lau kiếm",100,1880,"Kiếm sạch thì gió mới lướt êm.","focused"],
-    ["Rest","Nằm nghỉ trên cỏ",580,2180,"Mây hôm nay bay nhanh ghê.","happy"]]},
+    ["Practice","Chém hình nộm",250,2000,"Mười nhát trúng cả mười! Này, đến lượt bạn phá kỷ lục đấy!","excited"],
+    ["Practice","Tập bộ pháp",450,2100,"Đố bạn chạm được vào tà áo mình trước khi mình đếm đến ba!","smirk"],
+    ["Work","Lau kiếm",100,1880,"Sáng bóng rồi! Khoan, để mình soi thử xem buộc tóc lệch bên nào ngầu hơn.","happy"],
+    ["Rest","Nằm nghỉ trên cỏ",580,2180,"Ai bảo mình mệt? Mình đang… canh xem đám mây kia đi đường tắt nào thôi!","shy"]]},
   ninja:{zone:"Vườn anh đào",area:"garden",acts:[
-    ["Rest","Thiền dưới hoa",1400,1180,"Hoa rơi không tiếng động. Ninja cũng vậy.","calm"],
+    ["Rest","Thiền dưới hoa",1400,1180,"Suỵt… Có con đóm ngủ trên tai mình.","calm"],
     ["Practice","Phóng phi tiêu",1740,1300,"Trúng hồng tâm. Lần thứ một trăm.","smirk"],
-    ["Work","Mài ám khí",1700,1420,"…","focused"],
+    ["Work","Mài ám khí",1700,1420,"Đuôi ơi, đừng đuổi theo đóm nữa.","focused"],
     ["Work","Ngắm hoa anh đào",1820,1230,"Đừng nói với ai là mình thích hoa nhé.","shy"]]},
   cung:{zone:"Bãi bắn cung",area:"garden",acts:[
     ["Practice","Bắn bia",1100,1880,"Gió thổi từ trái, phải nhắm lệch một chút.","focused"],
@@ -49,9 +49,9 @@ const HERO_LIFE={
     ["Work","Kiểm tra bia",1260,1960,"Ba mũi chụm vào giữa. Không tệ.","smirk"],
     ["Rest","Nghỉ trên ghế đá",1150,1720,"Ngồi đây nghe chim hót cũng là một kiểu luyện tai.","happy"]]},
   kim:{zone:"Nhà kính",area:"garden",acts:[
-    ["Work","Chăm thảo dược",350,1400,"Lá bạc hà này sẽ thành thuốc hồi tim đó!","excited"],
-    ["Practice","Pha thuốc thử",520,1200,"Màu xanh lá là thành công… hay là sắp nổ nhỉ?","shy"],
-    ["Work","Hái lá thuốc",160,1300,"Hái nhẹ tay thôi, cây cũng biết đau.","calm"],
+    ["Work","Nghiên cứu lõi đóm",350,1400,"À, lắp cánh nghiêng một chút là đóm bay được rồi!","excited"],
+    ["Practice","Thử máy phun",520,1200,"Khoan, sao nó lại phun về phía mình thế này?","shy"],
+    ["Work","Lắp đóm máy",160,1300,"Con ốc đâu rồi… Ơ, mắc trên đuôi mình!","calm"],
     ["Rest","Nghỉ bên chậu cây",580,1440,"Mùi đất ẩm làm mình thấy bình yên.","happy"]]}
 };
 const MEET={castle:[[[890,480],[1030,480]],[[890,860],[1030,860]]],garden:[[[830,1760],[930,1760]],[[700,1600],[790,1600]]]};
@@ -65,7 +65,7 @@ const HERO_EMOTE={
   kysu:{Work:["🔧","⚙️","Keng!"],Practice:["⚡","Vù!","⚙️"],Rest:["☕","⚙️","Phù~"]},
   hon:{Work:["🔮","…","👻"],Practice:["👻","Hồn…","🔮"],Rest:["…","🔮","~"]},
   nguyet:{Work:["🌙","Hừm","✦"],Practice:["🌙","Xoẹt!","🩸"],Rest:["🍷","🌙","~"]},
-  gio:{Work:["🍃","Vút!","♪"],Practice:["Vút!","⚔️","Ha!"],Rest:["☁️","🍃","~"]},
+  gio:{Work:["✦","Đẹp!","♪"],Practice:["Vút!","Trúng!","Nữa!"],Rest:["Phù…","☁️","♪"]},
   ninja:{Work:["…","🌸","✦"],Practice:["Phập!","✦","…"],Rest:["🌸","…","~"]},
   cung:{Work:["🏹","Hừm","🌿"],Practice:["Vút!","🎯","🏹"],Rest:["🐦","🌿","♪"]},
   kim:{Work:["🌿","🧪","♪"],Practice:["Sủi!","🧪","Ồ!"],Rest:["🌿","~","🧪"]}

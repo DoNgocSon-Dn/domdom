@@ -32,7 +32,7 @@ function castHeroSkill(fx){
   }else if(s.kind==="poison"){
     for(let i=0;i<s.count;i++){
       const a=tau*i/s.count+time;
-      zones.push({kind:"poison",x:p.x+Math.cos(a)*s.radius,y:p.y+Math.sin(a)*s.radius,r:s.radius,next:time,every:s.tick,left:s.duration/s.tick,damage:s.damage});
+      zones.push({kind:"poison",x:p.x+Math.cos(a)*s.radius,y:p.y+Math.sin(a)*s.radius,r:s.radius,born:time,angle:a,originX:p.x,originY:p.y,next:time,every:s.tick,left:s.duration/s.tick,damage:s.damage});
     }
     p.hp=Math.min(C.hearts,p.hp+s.heal);
   }else if(s.kind==="summon"){
@@ -40,7 +40,10 @@ function castHeroSkill(fx){
       const a=tau*i/s.count;
       minions.push({x:p.x+Math.cos(a)*30,y:p.y+Math.sin(a)*30,until:time+s.duration,hitAt:0,speed:s.speed,damage:s.damage,every:s.hitEvery});
     }
-  }else if(s.kind==="moon"){p.moonT=s.duration;p.moonHits=0}
+  }else if(s.kind==="moon"){
+    p.moonT=s.duration;p.moonHits=0;
+    p.moonRadius=s.radius;p.moonDuration=s.duration;
+  }
   else return false;
   return true;
 }
