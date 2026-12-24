@@ -89,17 +89,18 @@ function waypoint(e,target=tacticalGoal(e)){
   return goal;
 }
 
-function damageEnemy(e,damage,isCrit=false){
+function damageEnemy(e,damage,isCrit=false,support=false){
   if(e.hp<=0||e.spawnWarning)return;
-  const crit=isCrit||Math.random()<.22;
-  const raw=moonDamage(damage)*(crit?1.75:1)*(typeof blessings==="undefined"?1:blessings.power(e,crit));
+  const crit=!support&&(isCrit||Math.random()<.22);
+  const raw=support?damage:moonDamage(damage)*(crit?1.75:1)*(typeof blessings==="undefined"?1:blessings.power(e,crit));
   const shown=Math.max(1,Math.round(raw*2));
   const absorbed=Math.min(raw,e.armor);
   e.armor-=absorbed;
   e.hp-=raw-absorbed;
   if(typeof arena!=="undefined")arena.hit(e,crit);
-  if(typeof blessings!=="undefined")blessings.hit(e,crit);
+  if(!support&&typeof blessings!=="undefined")blessings.hit(e,crit);
   if(typeof dmgPopups!=="undefined")dmgPopups.push({x:e.x+(Math.random()-.5)*14,y:e.y-10,val:shown,crit,at:time});
+  if(e.hp<=0&&typeof accountRank!=="undefined")accountRank.award(e);
   if(e.hp<=0&&e.hazard)hazards=hazards.filter(h=>h!==e.hazard);
   if(e.hp<=0&&e.traits.includes("split"))splitElite(e);
   if(e.hp<=0&&e.type!=="boss"&&!e.isClone)coinDrops.push({x:e.x,y:e.y,value:e.elite==="mutant"?8:e.elite?5:1});
@@ -117,13 +118,13 @@ function damageEnemy(e,damage,isCrit=false){
   e.hitAt=time;
   if(e.type==="boss"&&!e.summoned&&e.hp<=e.maxHp*C.boss.reinforceAt){
     e.summoned=true;
-    const ringCount=8+floor.stage/5*2;
+    const tier=Math.floor(floor.stage/5),ringCount=8+tier*2;
     for(let j=0;j<ringCount;j++){
       const a=j*tau/ringCount;
       shots.push({damage:enemyPower(e),x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),speed:215});
     }
-    const types=C.biomeFoes[floor.biome];
-    const pack=Array.from({length:4+floor.stage/5},(_,i)=>types[i%types.length]);
+    const types=floor.tet?C.tetFoes:C.biomeFoes[floor.biome];
+    const pack=Array.from({length:4+tier},(_,i)=>types[i%types.length]);
     enemies.push(...spawn(wavePositions(cellOf(room),pack,1,p,enemies),C.warning));
   }
 }
@@ -208,7 +209,7 @@ function biomeEnemyStep(e,dt){
       shots.push({damage:enemyPower(e),x:e.x,y:e.y,dx:e.dx,dy:e.dy,speed:c.shotSpeed,slowOnHit:true});
       e.state="walk";e.timer=cooldown;
     }else{
-      e.state=beetle?"roll":"lunge";e.left=c.lunge;
+      e.state=beetle?"roll":"lunge";e.left=beetle&&floor.tet?260:c.lunge;
     }
     return;
   }
@@ -268,8 +269,9 @@ function enemyStep(e,dt){
       if(e.timer<=0)e.state="lunge";
       return;
     }
-    if(e.timer<=0&&dist(e,p)<=s.lunge+e.r+C.playerRadius&&clearPath(e,p,pathsFor(e).boxes)&&allowEnemyAttack(e)){
-      aim(e);e.left=Math.min(s.lunge,flightLength(e,e.r));
+    const reach=floor.tet?C.tetCharge:s.lunge;
+    if(e.timer<=0&&dist(e,p)<=reach+e.r+C.playerRadius&&clearPath(e,p,pathsFor(e).boxes)&&allowEnemyAttack(e)){
+      aim(e);e.left=Math.min(reach,flightLength(e,e.r));
       e.tx=e.x+e.dx*e.left;e.ty=e.y+e.dy*e.left;
       e.state="warn";e.timer=s.warning;
       return;
@@ -282,7 +284,11 @@ function enemyStep(e,dt){
     speed=s.speed*(goal===p?Math.sign(dist(e,p)-s.distance):1);
     e.timer=Math.max(0,e.timer-dt);
     if(!e.lock&&e.timer<=s.warning&&clearPath(e,p,pathsFor(e).boxes)&&allowEnemyAttack(e)){
-      aim(e);e.lock={x:p.x,y:p.y,a:Math.atan2(e.dy,e.dx)};
+      aim(e);
+      // Đèn lụa đón trước một bước. Đích không đổi sau khi đã hiện đường ngắm.
+      const lead=floor.tet?Math.min(.38,dist(e,p)/520):0;
+      const x=p.x+(p.vx||0)*lead,y=p.y+(p.vy||0)*lead;
+      e.lock={x,y,a:Math.atan2(y-e.y,x-e.x)};
       e.phase="warn";e.timer=s.warning;
     }
     if(e.phase==="warn"){
@@ -291,8 +297,8 @@ function enemyStep(e,dt){
       e.timer=s.period*e.periodScale;
     }
     if(e.left>0&&(e.gap-=dt)<=0){
-      for(const offset of e.level>=3?[-.24,0,.24]:[0]){
-        const a=e.lock.a+offset;
+      for(const offset of e.level>=3&&(!floor.tet||e.left===2)?[-.24,0,.24]:[0]){
+        const a=e.lock.a+offset+(floor.tet?(C.shooter.burst-1-2*e.left)*.075:0);
         shots.push({damage:enemyPower(e),x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a)});
       }
       e.left--;e.gap=s.burstGap;
@@ -369,22 +375,64 @@ function specialStep(e,dt){
   if(!hazards.some(h=>!h.frog)){e.phase="orbit";e.timer=C.boss.period*(enr?.66:1)*.75*e.periodScale}
 }
 
+// Dấu lốp bám mặt sân kể cả khi xe đã quay đầu. Chỉ lưu vài giây gần nhất.
+function tyreTrace(e,a,b,x,y){
+  const tracks=e.tracks??=[];
+  while(tracks.length&&(tracks.length>=72||time-tracks[0].at>3.4))tracks.shift();
+  if(Math.hypot(x-a,y-b)>0.01)tracks.push({a,b,x,y,at:time});
+}
 function bossStep(e,dt){
+  const rider=e.variant==="tetRider";
+  if(e.fall){
+    const f=e.fall;
+    e.timer=Math.max(0,e.timer-dt);
+    const t=Math.min(1,(f.duration-e.timer)/.31);
+    e.x=f.x-e.dx*f.slide*(1-(1-t)**3);
+    e.y=f.y-e.dy*f.slide*(1-(1-t)**3);
+    if(!e.timer){delete e.fall;e.phase="orbit";e.timer=C.boss.period*e.periodScale}
+    return;
+  }
+  if(rider&&e.drift){
+    const d=e.drift,a=tetFoes.exhaustAngle(d);
+    if(d.prev===undefined)d.prev=a;
+    if(Math.abs(a-d.prev)>=.1){
+      tyreTrace(e,e.x+29*Math.cos(d.prev),e.y+29*Math.sin(d.prev),e.x+29*Math.cos(a),e.y+29*Math.sin(a));
+      d.prev=a;
+    }
+  }
   const b=C.boss,enr=bossEnraged(e);
   if(e.phase==="special")return specialStep(e,dt);
   if(e.phase==="dash"){
     const dashSpd=b.dash*(enr?1.15:1),remaining=flightLength(e,e.r);
+    if(rider){
+      const travel=Math.min(remaining,dashSpd*dt);
+      if(!e.tyre)e.tyre={x:e.x,y:e.y};
+      const x=e.x+e.dx*travel,y=e.y+e.dy*travel;
+      if(travel===remaining||Math.hypot(x-e.tyre.x,y-e.tyre.y)>=14){
+        tyreTrace(e,e.tyre.x,e.tyre.y,x,y);
+        e.tyre=travel===remaining?null:{x,y};
+      }
+    }
     if(dashSpd*dt<remaining){
       e.x+=e.dx*dashSpd*dt;
       e.y+=e.dy*dashSpd*dt;
     }else{
       // Tính khoảng lùi từ vị trí trước va chạm để tránh sai số ngay sát mặt cột.
       const behind=flightLength({...e,dx:-e.dx,dy:-e.dy},e.r);
+      // Cột cắt chuỗi lao. Tường ngoài vẫn cho phép quay đầu như trước.
+      if(rider&&remaining+1e-5<wallDistance(e,e.r)){
+        e.x+=e.dx*remaining;e.y+=e.dy*remaining;
+        e.dashChain=0;e.phase="stun";e.timer=2.25;
+        e.fall={x:e.x,y:e.y,duration:e.timer,slide:Math.min(62,remaining+behind)};
+        if(typeof beep==="function")beep(0,true);
+        return;
+      }
       const travel=remaining-Math.min(b.rebound,remaining+behind);
       e.x+=e.dx*travel;
       e.y+=e.dy*travel;
       if(e.dashChain>0){
         e.dashChain--;aim(e);e.phase="warn";e.timer=b.warning*.72;
+        if(e.variant==="tetRider")riderRev(e.timer);
       }else{
         e.phase="stun";
         e.timer=enr?b.stun*.78:b.stun;
@@ -412,6 +460,7 @@ function bossStep(e,dt){
         e.timer=e.bossKind==="mothqueen"?.38:.24;
       }else{
         e.phase="warn";e.timer=enr?b.warning*.82:b.warning;
+        if(e.variant==="tetRider")riderRev(e.timer);
         e.dashChain=enr?(floor.stage>=15?2:1):0;
       }
       e.nextSpecial=!e.nextSpecial;

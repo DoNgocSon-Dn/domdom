@@ -10,6 +10,7 @@ from math import sin, cos, pi
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 sys.dont_write_bytecode = True
+import viet_attire as viet
 from hand_props import hand_prop, keeper_mitten
 from keeper_rig import bind_keeper, verify_rig
 from keeper_walk import animate_walk
@@ -23,7 +24,12 @@ wind = '--gio' in args
 ninja = '--ninja' in args
 queen = '--nguyet' in args
 kim = '--kim' in args
-if sum((wind,witch,ninja,queen,kim))>1:
+pilot = '--kysu' in args
+knight = '--lua' in args
+elf = '--cung' in args
+dragon = '--hon' in args
+costumed = knight or elf or dragon
+if sum((wind,witch,ninja,queen,kim,pilot,knight,elf,dragon))>1:
     raise ValueError('Build one hero at a time')
 name_vn,stem,asset = ('Kiếm Khách Gió','Kiem-Khach-Gio','gio') if wind else (
     ('Phù Thủy Sương','Phu-Thuy-Suong','suong') if witch else ('Người Gác Đèn','Nguoi-Gac-Den','keeper'))
@@ -33,6 +39,18 @@ if queen:
     import lunar_queen as lunar
     name_vn,stem,asset='Nữ Hoàng Huyết Nguyệt','Nu-Hoang-Huyet-Nguyet','nguyet'
 out = Path(args[0]).resolve()
+if dragon:
+    import spirit_dragon as outfit
+    name_vn,stem,asset='Pháp Sư Linh Hồn','Long-Nhan','hon'
+elif elf:
+    import forest_elf as outfit
+    name_vn,stem,asset='Cung Thủ Rừng Xanh','Cung-Thu-Rung-Xanh','cung'
+elif knight:
+    import ember_knight as outfit
+    name_vn,stem,asset='Hiệp Sĩ Ánh Lửa','Hiep-Si-Anh-Lua','lua'
+if pilot:
+    import engineer as eng
+    name_vn,stem,asset='Kỹ Sư Cơ Giáp','Ky-Su-Co-Giap','kysu'
 if kim:
     import alchemist as brew
     name_vn,stem,asset='Nhà Giả Kim','Nha-Gia-Kim','kim'
@@ -55,7 +73,21 @@ skin, cheek, ear = '#ffdcbb','#f6938c','#e08b74'
 boot, leather, tan = '#37203a','#743738','#b46337'
 hair0, hair1, hair2, hair3, hair4 = '#644578','#966eac','#be9ad6','#e3c5f0','#ffebf9'
 
-if kim:
+if costumed:
+    ink,plum,purple=outfit.ink,outfit.steel,outfit.shadow
+    gold,gilt,bronze=outfit.gold,outfit.light,outfit.brass
+    boot,leather,tan=outfit.steel,outfit.silver,outfit.gold
+    hair0,hair1,hair2,hair3,hair4=outfit.hair
+    pelt,berry,red,scarlet=outfit.claret,outfit.wine,outfit.red,outfit.scarlet
+    if dragon:
+        tan,gold,leather=outfit.shadow,outfit.wine,outfit.steel
+elif pilot:
+    ink,plum,purple,red=eng.navy,eng.navy,eng.denim,eng.cream
+    boot,leather,tan=eng.navy,eng.hide,eng.brass
+    gold,gilt,bronze=eng.brass,eng.light,eng.copper
+    hair0,hair1,hair2,hair3,hair4=eng.hair
+    skin='#ffe1c9'
+elif kim:
     ink,plum,purple,violet=brew.ink,brew.ink,brew.hide,brew.leaf
     pelt,red,berry,scarlet,pink=brew.ink,brew.honey,brew.forest,brew.leaf,brew.mint
     boot,leather,tan=brew.walnut,brew.hide,brew.honey
@@ -210,6 +242,14 @@ def star(x,y,z,r,c):
 for side in [-1,1]:
     x=side*2.62
     begin('legR' if side<0 else 'legL',(x,8.5,0))
+    if kim or dragon:
+        viet.trousers(x,kim,box,loft,gem)
+        part.build()
+        continue
+    if pilot:
+        eng.boot(x,box,gem,rod)
+        part.build()
+        continue
     box(x,6.1,0,3.45,5.2,3.7,ink,.75)
     box(x,4.1,0,3.95,3.8,4.25,leather,.68)
     box(x,5.69,0,4.3,.85,4.65,boot,.82)
@@ -234,9 +274,11 @@ for side in [-1,1]:
     part.build()
 
 begin('body',(0,10,0))
-if kim:
-    brew.outfit(loft,box,gem,rod,diamond)
-elif not (wind or ninja or queen):
+if dragon or kim:
+    viet.tunic(kim,box,gem,rod,loft,diamond,connect)
+elif costumed:
+    outfit.plate(box,gem,rod,loft,diamond,connect)
+elif not (wind or ninja or queen or pilot):
     loft(plum,(0,6.6,0,13.9,9.8,2.4),(0,9.4,0,11.7,8.35,2),(0,12,0,9.6,6.6,1.8),(0,16.8,0,11.3,7.2,2))
     box(0,6.87,0,14.1,.73,10,gold,2.5)
     box(0,6.48,0,13.4,.43,9.55,violet,2.3)
@@ -249,7 +291,9 @@ elif not (wind or ninja or queen):
     box(0,11.6,4.29,2.74,1.94,.55,gold,.2)
     box(0,11.6,4.65,1.75,1,.3,boot)
     box(0,11.6,4.84,.6,.64,.2,gilt)
-if queen:
+if pilot:
+    eng.smith(box,gem,rod,loft,connect)
+elif queen:
     lunar.bodice(box,diamond,rod,loft,gem)
 elif ninja:
     shadow.uniform(box,diamond,rod,loft,gem,islands['body'])
@@ -257,14 +301,14 @@ elif wind:
     duelist.tunic(box,diamond,rod,loft,gem)
 elif witch:
     dress(box,diamond,rod,star)
-else:
+elif not (costumed or kim):
     # Cross-body leather satchel with a clasp.
     rod((-4,16.5,3.75),(4.45,10.25,4.61),1.1,tan)
     box(5.4,10.25,3.36,4.56,4.7,3.4,boot,.63)
     box(5.5,10.35,3.55,4.37,4.12,3.5,tan,.61)
     box(5.46,11.25,5.27,4.27,1.94,.69,leather,.27)
     box(5.46,10.32,5.76,1.17,1.57,.27,gold)
-if not (wind or ninja or queen or kim):
+if not (wind or ninja or queen or kim or pilot or costumed):
     # High scarf and the firefly brooch.
     box(0,16.1,.12,13.7,2.9,9.78,berry,2.4)
     box(0,17.2,0,13.05,2.4,10.45,red,2.1)
@@ -283,9 +327,13 @@ if queen:
         begin(name,(side*3,11.6,0))
         lunar.train(side,part)
         part.build()
-if kim:
-    begin('cape',(0,16.8,-3.2))
-    brew.pack(box,gem,rod,diamond,islands['cape'])
+if pilot:
+    begin('armor',(0,10,0))
+    eng.armor(box,gem,rod,loft,connect,islands['armor'])
+    part.build()
+elif dragon:
+    begin('dragonTail',(0,9,-3))
+    outfit.tail(connect,islands['dragonTail'])
     part.build()
 elif ninja:
     begin('cape',(0,16.8,-3.2))
@@ -299,7 +347,7 @@ elif wind:
     begin('cape',(0,16.8,-3.2))
     duelist.silk_ties(part,islands['cape'])
     part.build()
-else:
+elif not kim:
     # Single closed cape. Adjacent panels share vertices, including the embroidered
     # star and the border. Three rows of weights let the hem trail the shoulders.
     begin('cape',(0,16.8,-3.2))
@@ -358,7 +406,7 @@ else:
             cape_panel([cape_index(i,j+k,s) for k,s in ((0,0),(0,1),(1,1),(1,0))],pelt)
     part.build()
 
-grip=(-8.3,10.3,4.15)
+grip=(-eng.grip_x,eng.level,eng.depth) if pilot else (-8.3,10.3,4.15)
 def at_grip(v):
     return tuple(a+b for a,b in zip(grip,v))
 
@@ -372,6 +420,10 @@ def relative_rod(a,b,*args,**kwargs):
 for s in [-1,1]:
     x=s*6.76
     begin('armR' if s<0 else 'armL',(x,16,0))
+    if pilot:
+        eng.sleeve(s,box,gem,rod,loft,islands[part.name])
+        part.build()
+        continue
     if kim and s<0:
         brew.mechanical_arm(box,gem,rod,diamond,islands[part.name])
         part.build()
@@ -382,7 +434,12 @@ for s in [-1,1]:
     wx,wy,wz=(-7.98,11.2,2.35) if s<0 else (7.65,10.73,1.91)
     loft(purple,(ex,ey,ez,3.42,3.36,.72),(x,14.44,.45,4.15,4.25,.86),
          (x,15.94,.26,3.91,4.3,.94))
-    if queen:
+    if kim or dragon:
+        loft(viet.crimson if kim else viet.silk,(x,12.67,.4,4.93,5.37,1.1),
+             (x,15.84,.13,5.11,5.57,1.1),(x,17.24,0,4.25,4.51,.92))
+    elif costumed:
+        outfit.pauldrons(s,x,box,diamond,loft,gem)
+    elif queen:
         lunar.sleeve(x,box,loft,diamond)
     elif ninja:
         shadow.sleeve(s,x,ex,ez,box,diamond,rod,loft,gem)
@@ -398,10 +455,11 @@ for s in [-1,1]:
             a,b,_=islands[part.name][i]
             islands[part.name][i]=(a,b,'upper_arm.R' if s<0 else 'upper_arm.L')
     lower=len(islands[part.name])
-    loft(plum,(wx,wy+.26,wz,4.27,4.47,.79),
+    sleeve=viet.crimson if kim else viet.silk if dragon else plum
+    loft(sleeve,(wx,wy+.26,wz,4.27,4.47,.79),
          (ex,ey+.14,ez,4.06,4.26,.85),(ex,ey+.49,ez,3.54,3.68,.87))
-    box(wx,wy+.19,wz,4.44,.73,4.63,red,.84)
-    box(wx,wy-.14,wz+.07,4.45,.31,4.68,gold,.82)
+    box(wx,wy+.19,wz,4.44,.73,4.63,viet.jade if kim or dragon else red,.84)
+    box(wx,wy-.14,wz+.07,4.45,.31,4.68,viet.gold if dragon else gold,.82)
     for i in range(lower,len(islands[part.name])):
         a,b,_=islands[part.name][i]
         islands[part.name][i]=(a,b,'forearm.R' if s<0 else 'forearm.L')
@@ -418,7 +476,15 @@ for s in [-1,1]:
     part.build()
 
 begin('lantern',grip)
-if kim:
+if dragon:
+    outfit.orb(relative_rod,relative_gem,relative_box)
+elif elf:
+    outfit.bow(grip,relative_rod,relative_box,relative_gem,connect,islands['lantern'])
+elif knight:
+    outfit.shield(grip,relative_rod,relative_box,relative_gem,connect)
+elif pilot:
+    eng.controller(box,gem,rod,connect,islands['lantern'])
+elif kim:
     brew.launcher(part,at_grip,relative_rod,relative_gem,relative_box)
 elif queen:
     lunar.sickle(part,at_grip,relative_rod,relative_gem,relative_box)
@@ -458,7 +524,11 @@ loft(hair0,(0,16.86,-3.15,13.2,8.6,2.52),(0,21,-3.54,19.8,10.7,3),
      (0,28,-2.3,20.25,13.54,3.4),(0,31.8,-1,15.3,11.8,3.42))
 loft(hair2,(0,26.45,-.32,20.58,17.44,3.45),(0,29.66,-.42,20.73,17.78,3.7),
      (0,31.62,-.43,17.7,15.54,3.26),(0,32.68,-.61,12.17,12.23,3.21))
-if kim:
+if costumed:
+    outfit.fringe(loft,gem)
+elif pilot:
+    eng.twin_buns(gem,rod,loft)
+elif kim:
     brew.bob(loft,gem,rod,box)
 elif queen:
     lunar.fringe(loft,gem,diamond,rod)
@@ -496,8 +566,15 @@ else:
     for j in range(-2,3):
         x=j*2.72
         rod((x*.52,32.4,-3.26),(x,32.26-abs(j)*.38,4.36),1.14,hair3 if j%2 else hair2)
-if kim:
-    brew.goggles(loft,rod,gem,box)
+if dragon:
+    viet.khan_dong(connect,rod,gem)
+elif costumed:
+    outfit.helmet(box,gem,loft,rod,diamond,connect)
+elif pilot:
+    eng.lenses(box,gem,rod,connect)
+    eng.clan(box,gem,rod,loft,connect)
+elif kim:
+    viet.non_la(connect,rod,gem)
 elif queen:
     lunar.crown(part,gem,rod,diamond)
 elif ninja:
@@ -536,6 +613,10 @@ else:
 # Whole expressions switch on frame boundaries, keeping pixel edges crisp.
 # Keys tuck the unused features inside the skull, with no overlapping surfaces.
 def expression(mood):
+    if costumed:
+        return outfit.face(mood,box,gem,rod,diamond)
+    if pilot:
+        return eng.face(mood,box,gem,rod,diamond,star)
     if kim:
         return brew.face(mood,gem,diamond,rod,box)
     if queen:
@@ -620,6 +701,14 @@ def expression(mood):
 
 expressions={}
 moods=('calm','blink','happy','shy','excited','smirk','focused','sad','hurt','talk')
+if dragon:
+    moods+=('dream','aura','sleep','guard','chant','observe')
+if elf:
+    moods+=('aim','whistle','listen','wink','sleep','volley')
+if knight:
+    moods+=('vow','blush','brave','wink','sleep','guard')
+if pilot:
+    moods+=('wink','beat','overdrive','sleep','grin','curious','wonder','left','right','glee','oops')
 if kim:
     moods+=brew.moods
 elif queen:
@@ -641,15 +730,30 @@ if kim:
     brew.cell(relative_gem,relative_box)
     part.build()
     for side,suffix in ((-1,'.R'),(1,'.L')):
-        begin('foxEar'+suffix,(side*8,32,0))
+        begin('foxEar'+suffix,(side*10,37.3,0))
         brew.ear(side,loft,rod)
         part.build()
     begin('brush',(0,9,-4))
     brew.brush(part,islands['brush'])
     part.build()
+if elf:
+    for sign,suffix in ((-1,'.R'),(1,'.L')):
+        begin('elfEar'+suffix,(sign*9,22,3))
+        outfit.ear(sign,gem,rod,diamond,connect,skin)
+        part.build()
+if knight:
+    begin('plume',(0,34,0))
+    outfit.plume(connect,islands['plume'])
+    part.build()
 rig=bind_keeper(scene,cast,root,parts,islands,shadow.path if ninja else None)
 verify_rig(scene,rig,parts)
-if kim:
+if costumed:
+    clips=outfit.showcase(scene,rig)
+    walk=clips.pop('walk')
+elif pilot:
+    clips=eng.showcase(scene,rig,parts)
+    walk=clips.pop('walk')
+elif kim:
     clips=brew.showcase(scene,rig)
     walk=clips.pop('walk')
 elif queen:
@@ -675,6 +779,9 @@ for name,ob in parts.items():
         weights.append(rig.data.bones.find(group))
     for tri in mesh.loop_triangles:
         section='body'
+        if pilot:
+            if name=='armor':section='armor'
+            elif name=='body':section='pilot'
         if name=='head':
             section=next((m for m,r in expressions.items() if tri.vertices[0] in r),'body')
         triangles.setdefault(section,[]).extend((colors.index(mesh.materials[tri.material_index].name),
@@ -686,6 +793,10 @@ if queen:
     payload['tip']=list(lunar.tip)
 if kim:
     payload['tip']=list(brew.tip)
+if costumed:
+    payload['tip']=list(outfit.core)
+if dragon:
+    payload['drake']=outfit.drake
 if wind:
     # Attach the in-game glint to the exact center of the last blade ring.
     blade=parts['lantern'].data.vertices
@@ -734,7 +845,11 @@ if ninja:
     sequence=shadow.faces
 if queen:
     sequence=lunar.sequence
-if kim:
+if pilot:
+    sequence=eng.sequence
+elif costumed:
+    sequence=outfit.sequence
+elif kim:
     sequence=brew.sequence
 for frame,mood in sequence:
     scene.timeline_markers.new(mood,frame=frame)
@@ -780,6 +895,15 @@ def light(name,loc,power,size,tint,local=False):
         ob.parent=rig
         ob.parent_type='BONE'
         ob.parent_bone='lantern'
+        if dragon:
+            ob.location=(0,-5,4)
+            data.color=(.14,.92,1)
+        if elf:
+            ob.location=(-4,-5,3)
+            data.color=(.24,1,.51)
+        if knight:
+            ob.location=(0,-5.3,6.2)
+            data.color=(1,.24,.035)
         if wind:
             ob.location=(-6,-13,4)
             data.color=(.15,1,.68)
@@ -789,6 +913,9 @@ def light(name,loc,power,size,tint,local=False):
         if queen:
             ob.location=(-6,-10,5)
             data.color=(1,.06,.18)
+        if pilot:
+            ob.location=(0,-6,3)
+            data.color=(.12,.8,1)
         if kim:
             ob.location=(-1,-8,10)
             data.color=(.18,1,.63)
@@ -831,9 +958,19 @@ scene.world=bpy.data.worlds.new('Twilight')
 if kim:
     cam.location=(-45,-115,42)
     aim(cam,(0,0,22))
-    cam.data.ortho_scale=60
+    cam.data.ortho_scale=62
     brew.studio(scene,rig)
     scene.frame_set(4)
+if pilot:
+    cam.location=(-31,-112,43)
+    aim(cam,(0,0,17))
+    cam.data.ortho_scale=50
+    eng.studio(scene,studio,material)
+if costumed:
+    cam.location=(-26,-110,43)
+    aim(cam,(-1,0,21))
+    cam.data.ortho_scale=50
+    outfit.studio(scene,studio,material,rig)
 if not scene.world.node_tree:
     scene.world.use_nodes=True
 background=next(n for n in scene.world.node_tree.nodes if n.type=='BACKGROUND')
@@ -863,6 +1000,9 @@ for screen in bpy.data.screens:
 scene.name=name_vn+(' • Chém · Hất · Q · Lướt' if wind else ' • Đi bộ · Q · Lướt')
 if queen:scene.name=name_vn+' • Ngai trăng · Gặt đóm · Q'
 if kim:scene.name=name_vn+' • Đóm máy · Bão Giả Kim'
+if dragon:scene.name=name_vn+' • Long nhân · Long châu · Tam linh'
+if elf:scene.name=name_vn+' • Elf rừng · Cung lá · Mưa Tên'
+if knight:scene.name=name_vn+' • Tuyên thệ · Phóng đóm · Khiên lửa'
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(out/(stem+'.blend')))
 if '--render' in args:

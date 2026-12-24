@@ -66,16 +66,20 @@ C.seasons=[null,
   {name:"Đầm Nấm Mưa",buff:{extraOrb:1},debuff:{recall:3.5},text:"▲ Quái rơi thêm một hạt mana  ▼ Đóm chờ ở xa tự về sau 3,5 giây"}
 ];
 C.biomeFoes=[null,["beetle","slug","bat"],["wolf","shooter","golem","slug"],["spider","bat","shooter","slug"],["frog","slug","shooter","golem"]];
+// Vai trò chiến đấu dùng chung để giữ AI phối hợp, tinh anh và các tương tác với kỹ năng.
+C.tetNames={beetle:"Bánh Chưng",slug:"Trâu Đất",bat:"Én Xuân",shooter:"Đèn Lụa",golem:"Trống Hội"};
+C.tetFoes=Object.keys(C.tetNames);
+C.tetCharge=138;
 C.bossKinds=[null,"scarecrow","walrus","mothqueen","toad"];
 C.heroes=[
   {...baseHero,id:"den",skill:{cost:25,kind:"flash",name:"Đèn Bừng Sáng",radius:140,duration:1.2,bossDuration:.6,cooldown:8},name:"Người Gác Đèn",description:"Nàng giữ đèn cân bằng tốc độ và sức bền."},
   {...baseHero,id:"suong",skill:{cost:40,kind:"ice",name:"Vòng Băng",radius:160,duration:3,slowFactor:.4,damage:1,cooldown:9},name:"Phù Thủy Sương",description:"Nàng phù thủy bước chậm giữa đàn tám đốm sáng.",hearts:4,playerSpeed:150,count:8,cooldown:1.2},
   {...baseHero,id:"gio",skill:{cost:30,kind:"wind",name:"Lốc Gió",distance:180,duration:.15,damage:2,cooldown:6},name:"Kiếm Khách Gió",description:"Nữ kiếm khách ít tim nhưng bước nhanh và lướt xa.",hearts:2,playerSpeed:200,count:5,cooldown:.6,distance:150},
   {id:"lua",name:"Hiệp Sĩ Ánh Lửa",description:"Chàng hiệp sĩ gọi đóm kết thành khiên.",hearts:5,playerSpeed:140,count:6,distance:100,cooldown:1.1,skill:{kind:"shield",name:"Khiên Đom Đóm",radius:40,duration:3,cost:35,damage:1,cooldown:10}},
-  {id:"kysu",name:"Kỹ Sư Cơ Giáp",description:"Cô kỹ sư lái robot đồng thau, bền và bắn đóm cực nhanh khi quá tải.",hearts:6,playerSpeed:130,count:7,distance:90,cooldown:1.3,skill:{kind:"mech",name:"Quá Tải Cơ Giáp",duration:4,speedScale:1.5,cost:40,cooldown:12}},
+  {id:"kysu",name:"Kỹ Sư Cơ Giáp",description:"Cô thợ tộc Lùn Lõi Đồng tự ráp đàn đóm máy và điều khiển chúng bằng tay cầm. Quá Tải giúp đóm bay nhanh gấp rưỡi.",hearts:6,playerSpeed:130,count:7,distance:90,cooldown:1.3,skill:{kind:"mech",name:"Quá Tải Cơ Giáp",duration:4,speedScale:1.5,cost:40,cooldown:12}},
   {id:"ninja",name:"Ninja Bóng Đêm",description:"Nữ ninja mỏng manh nhưng nhanh nhất, ẩn thân để lại phân thân phát nổ.",hearts:3,playerSpeed:210,count:5,distance:160,cooldown:.5,skill:{kind:"stealth",name:"Ẩn Thân Phân Thân",duration:2.5,cloneTime:3,radius:90,damage:2,cost:30,cooldown:9}},
-  {id:"cung",name:"Cung Thủ Rừng Xanh",description:"Chàng cung thủ phóng đóm xa hơn và gọi mưa tên xuống bầy quái.",hearts:3,playerSpeed:175,count:6,distance:120,cooldown:.9,rangeScale:1.15,skill:{kind:"rain",name:"Mưa Tên",radius:110,duration:1.5,ticks:6,damage:1,cost:35,cooldown:8}},
-  {id:"hon",name:"Pháp Sư Linh Hồn",description:"Chàng pháp sư gọi ba chiến binh linh hồn đánh thay mình.",hearts:3,playerSpeed:165,count:6,distance:120,cooldown:.9,skill:{kind:"summon",name:"Đạo Quân Linh Hồn",count:3,duration:8,speed:130,damage:1,hitEvery:.6,cost:45,cooldown:14}},
+  {id:"cung",name:"Cung Thủ Rừng Xanh",description:"Chàng elf tinh nghịch phóng đóm cánh lá đi xa và gọi mưa tên xuống bầy quái.",hearts:3,playerSpeed:175,count:6,distance:120,cooldown:.9,rangeScale:1.15,skill:{kind:"rain",name:"Mưa Tên",radius:110,duration:1.5,ticks:6,damage:1,cost:35,cooldown:8}},
+  {id:"hon",name:"Pháp Sư Linh Hồn",description:"Pháp sư long nhân dùng long châu gọi ba linh hồn rồng con chiến đấu bên mình.",hearts:3,playerSpeed:165,count:6,distance:120,cooldown:.9,skill:{kind:"summon",name:"Đạo Quân Linh Hồn",count:3,duration:8,speed:130,damage:1,hitEvery:.6,cost:45,cooldown:14}},
   {id:"kim",name:"Nhà Giả Kim",description:"Cô giả kim rải mây độc quanh mình và uống thuốc hồi một tim.",hearts:3,playerSpeed:165,count:6,distance:120,cooldown:.9,skill:{kind:"poison",name:"Bão Giả Kim",count:3,radius:70,duration:4,tick:1,damage:1,heal:1,cost:40,cooldown:11}},
   {id:"nguyet",name:"Nữ Hoàng Huyết Nguyệt",description:"Nữ hoàng hút máu: mạnh hơn, hồi tim khi đánh trúng, lưỡi hái xoay quanh.",hearts:4,playerSpeed:175,count:6,distance:120,cooldown:.9,skill:{kind:"moon",name:"Huyết Nguyệt",duration:4,radius:60,damage:1,lifesteal:5,cost:45,cooldown:13}}
 ];

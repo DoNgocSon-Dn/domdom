@@ -70,10 +70,24 @@ const relicBag=(()=>{
   }
   function drop(c,item){
     c.loot??=[];
-    c.loot.push({x:480,y:192,item});
+    // A swap may drop another relic in the same room. Leave space for the
+    // labels and avoid the portal, the chest and the collision boxes.
+    const spots=[];
+    for(const y of [192,464,124,390])for(const x of [328,632,184,776,480]){
+      if(x===480&&y<460)continue;
+      if(c.pillars?.some(([a,b,w,h])=>x>a-26&&x<a+w+26&&y>b-26&&y<b+h+26))continue;
+      spots.push({x,y});
+    }
+    const free=spots.find(q=>c.loot.every(o=>dist(q,o)>76));
+    c.loot.push({...(free||{x:480,y:192}),item});
   }
   function nearby(){
-    return cellOf(room)?.loot?.find(o=>dist(o,p)<59);
+    let best,range=59;
+    for(const o of cellOf(room)?.loot||[]){
+      const d=dist(o,p);
+      if(d<range){best=o;range=d}
+    }
+    return best;
   }
   function offerShop(c,rows){
     rows.push(["⚒ Rèn và hợp nhất",openForge]);

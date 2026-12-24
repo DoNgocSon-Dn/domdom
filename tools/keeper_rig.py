@@ -28,6 +28,18 @@ def bind_keeper(scene, cast, root, parts, islands, scarf_path=None):
     bone('pelvis', (0,0,8.5), (0,0,10), 'root')
     bone('spine', (0,0,10), (0,0,18), 'pelvis', True)
     bone('head', (0,0,18), (0,0,31.5), 'spine', True)
+    if 'dragonTail' in parts:
+        from spirit_dragon import joints
+        for j,(a,b) in enumerate(zip(joints,joints[1:])):
+            bone('coil'+str(j),a,b,'pelvis' if not j else 'coil'+str(j-1),j>0)
+    if 'plume' in parts:
+        bone('plume',(0,0,34),(2,4,39),'head')
+        bone('plume_tip',(2,4,39),(5,12,36),'plume',True)
+    if 'armor' in parts:
+        for s,suffix in ((-1,'.R'),(1,'.L')):
+            bone('drive'+suffix,(s*10,0,14),(s*13,0,9),'spine')
+            bone('rotor'+suffix,(s*13,0,9),(s*13,-8,9),'drive'+suffix,True)
+            bone('vent'+suffix,(s*8,5,14),(s*12,5,22),'spine')
     if 'throne' in parts:
         bone('throne',(0,0,7),(0,0,4),'pelvis')
     if 'tail' in parts:
@@ -56,17 +68,29 @@ def bind_keeper(scene, cast, root, parts, islands, scarf_path=None):
         elbow = (-7.57,-1.36,12.8) if s<0 else (6.82,-.62,12.48)
         wrist = (-7.98,-2.35,11.2) if s<0 else (7.65,-1.91,10.73)
         grip = (-8.3,-4.15,10.3) if s<0 else (7.83,-2.5,9.8)
+        if 'armor' in parts:
+            from engineer import arm_rest
+            elbow,wrist,grip=arm_rest(s)
         bone('upper_arm'+suffix, shoulder, elbow, 'spine')
         bone('forearm'+suffix, elbow, wrist, 'upper_arm'+suffix, True)
         bone('hand'+suffix, wrist, grip, 'forearm'+suffix, True)
-    bone('lantern', (-8.3,-4.15,10.3), (-8.3,-4.15,5), 'hand.R', True)
+    if 'armor' in parts:
+        from engineer import controller_rig
+        controller_rig(bone)
+    else:
+        bone('lantern', (-8.3,-4.15,10.3), (-8.3,-4.15,5), 'hand.R', True)
+    if 'elfEar.R' in parts:
+        for sign,suffix in ((-1,'.R'),(1,'.L')):
+            bone('elfEar'+suffix,(sign*9,-3,22),(sign*16,-2,26),'head')
+        # The string midpoint slides along the bow's local axis.
+        bone('cell',(-4.8,-4.15,10.3),(-4.8,-4.15,12.3),'lantern')
     if 'brush' in parts:
         from alchemist import tail_path,socket
         x,y,z=socket
         pivot=(-8.3+x,-4.15-z,10.3+y)
         bone('cell',pivot,(pivot[0],pivot[1],pivot[2]+2),'lantern')
         for s,suffix in [(-1,'.R'),(1,'.L')]:
-            bone('foxEar'+suffix,(s*8,0,32),(s*13,0,43),'head')
+            bone('foxEar'+suffix,(s*10,0,37.3),(s*14,0,47),'head')
         for j,(a,b) in enumerate(zip(tail_path,tail_path[1:])):
             bone('brush'+str(j),a,b,'pelvis' if j==0 else 'brush'+str(j-1),j>0)
     bpy.ops.object.mode_set(mode='OBJECT')

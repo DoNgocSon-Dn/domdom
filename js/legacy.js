@@ -67,7 +67,7 @@ const legacy=(()=>{
       ["Công trình · "+done+"/"+total,castle],
       ["Luyện chiêu Q · "+save.legacy.skills.length+"/"+C.heroes.length,training],
       ["Trang phục · "+save.legacy.dyes.length+"/"+dyes.length,wardrobe]
-    ],{sub:wallet(),icon:"🏰"});
+    ],{station:"palace",sub:wallet(),icon:"🏰"});
   }
   function castle(){
     const rows=projects.map(pr=>{
@@ -79,11 +79,11 @@ const legacy=(()=>{
           save.legacy.castle[pr.id]++;
           if(pr.id==="keep"){p.maxArmor++;p.armor++;syncSkBars()}
         },castle));
-        panel(pr.name,(cost?"Cấp "+(lv+1)+" · ":"Đã đạt cấp tối đa. ")+pr.desc(lv+Number(!!cost)),actions,{sub:wallet(),icon:"🏰"});
+        panel(pr.name,(cost?"Cấp "+(lv+1)+" · ":"Đã đạt cấp tối đa. ")+pr.desc(lv+Number(!!cost)),actions,{station:"palace",sub:wallet(),icon:"🏰"});
       }];
     });
     rows.push(["Đại điện",open]);
-    panel("Công trình","Mỗi công trình có lợi ích riêng cho cả 10 anh hùng. Chọn để xem chi tiết.",rows,{sub:wallet(),icon:"🏰"});
+    panel("Công trình","Mỗi công trình có lợi ích riêng cho cả 10 anh hùng. Chọn để xem chi tiết.",rows,{station:"palace",sub:wallet(),icon:"🏰"});
   }
   function training(){
     const id=selectedHero,h=hero(id),learned=save.legacy.skills.includes(id),rows=[];
@@ -93,7 +93,7 @@ const legacy=(()=>{
     rows.push(["Đại điện",open]);
     panel("Luyện chiêu Q",h.name+" · "+h.skill.name+(learned?" ★":"")+"\n"+mastery[id][0]+"\n"+
       (learned?"Đã thành thạo. ":"")+"Đổi anh hùng bằng Tab ở sảnh để luyện chiêu khác.",rows,
-      {sub:wallet(),icon:"✦",color:"#90cdff"});
+      {station:"palace",sub:wallet(),icon:"✦",color:"#90cdff"});
   }
   function wardrobe(){
     const id=selectedHero,wear=save.legacy.worn[id]||"base";
@@ -105,12 +105,12 @@ const legacy=(()=>{
         const unlock=purchase([d.cost,0],()=>selectedHero===id&&!save.legacy.dyes.includes(d.id),()=>{
           save.legacy.dyes.push(d.id);save.legacy.worn[id]=d.id;
         },wardrobe);
-        panel(d.name,"Mở màu áo cho cả 10 anh hùng và mặc ngay cho "+hero(id).name+".",[unlock,["Trở lại",wardrobe]],{sub:wallet(),icon:"✦",color:d.color});
+        panel(d.name,"Mở màu áo cho cả 10 anh hùng và mặc ngay cho "+hero(id).name+".",[unlock,["Trở lại",wardrobe]],{station:"palace",sub:wallet(),icon:"✦",color:d.color});
       }];
     });
     rows.push(["Đại điện",open]);
     panel("Trang phục","Mua một lần cho cả đội. Mỗi anh hùng giữ màu áo riêng, không thay đổi sức mạnh.",rows,
-      {sub:hero(id).name+" · "+wallet(),icon:"✦",color:tint()||"#efda9a"});
+      {station:"palace",sub:hero(id).name+" · "+wallet(),icon:"✦",color:tint()||"#efda9a"});
     dyes.forEach((d,i)=>{if(d.color)el("hub-actions").children[i].style.color=d.color});
   }
   return {normalize,open,skillFor,herbTime,coinRange,armorBonus,tint};

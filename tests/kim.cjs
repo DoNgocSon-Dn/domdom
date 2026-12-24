@@ -30,6 +30,30 @@ assert.notDeepEqual(model.pump.frames,model.flick.frames);
 // Recompose the exported barrel transform. Kickback must only move along the bore.
 require("../js/vendor/three.min.js");
 const T=window.THREE;
+// Hat apertures are fixed to the head. Recompose the moving ear in head
+// space and check the cone outside the opening for every authored frame.
+const ears=["foxEar.L","foxEar.R"];
+for(const name of ears){
+  const bone=id(name),pivot=new T.Vector3(...model.bones[bone].slice(2));
+  const vertices=[];
+  model.weights.forEach((joint,i)=>{if(joint===bone)vertices.push(new T.Vector3(...model.xyz.slice(3*i,3*i+3)).sub(pivot))});
+  for(const [key,clip] of Object.entries(model)){
+    if(!clip?.names?.includes(name))continue;
+    let clearance=100;
+    const k=clip.names.indexOf(name)*3+1;
+    for(const frame of clip.frames){
+      const rotation=new T.Euler(...frame.slice(k,k+3),"YZX");
+      for(const local of vertices){
+        const v=local.clone().applyEuler(rotation).add(pivot);
+        const r=Math.hypot(v.x,.423*(v.y-29.48)+.906*(v.z+3.45));
+        const a=Math.atan2(Math.abs(v.x),.423*(v.y-29.48)+.906*(v.z+3.45));
+        const gap=.906*(v.y-29.48)-.423*(v.z+3.45)-(18.2-r)*.72;
+        if(r<=8.4||r>=15.6||a<Math.PI/5||a>5*Math.PI/12)clearance=Math.min(clearance,gap);
+      }
+    }
+    assert(clearance>.45,name+" clips the rim during "+key);
+  }
+}
 // Idle drives the tail continuously under every other action.
 for(const key of ["walk","pump","flick","flash","dash","study","oops","reload"])
   assert(!model[key].names.some(name=>name.startsWith("brush")),key);

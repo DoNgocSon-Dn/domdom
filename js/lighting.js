@@ -304,7 +304,7 @@ function dashWarning(e){
   ring(d,0,C.boss.impactRadius,s.rim,s.width);g.restore();
   const x=e.x+Math.sin(time*90)*2;
   g.save();g.globalAlpha=rain.wingAlpha;
-  if(!spriteOutline("boss_moth",x,e.y,C.pixel.boss,e.facing,s.rim)){
+  if(e.variant!=="tetRider"&&!spriteOutline("boss_moth",x,e.y,C.pixel.boss,e.facing,s.rim)){
     g.save();g.translate(x,e.y);g.scale(e.r/30,e.r/30);
     for(const side of [-1,1]){
       g.scale(side,1);g.beginPath();g.moveTo(0,-6);

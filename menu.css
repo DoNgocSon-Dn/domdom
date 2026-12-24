@@ -33,7 +33,13 @@ main:has(#intro:not([hidden])) :is(header,#pause-btn,#hint,#hero-prompt){visibil
   background:linear-gradient(#ffeb96,#ffcb59 51%,#ffba42 51%,#ffad29);
   box-shadow:inset 0 3px #fffdcf,inset 0 -3px #f78f2a,0 5px #a74725,0 6px 0 3px #1a0c27,0 0 0 4px #1a0c27,0 9px 35px #ed82385e;
 }
-#play span{display:block;width:.96em;height:1.08em;background:currentColor;clip-path:polygon(0 0,24% 0,24% 12%,45% 12%,45% 24%,66% 24%,66% 36%,86% 36%,86% 43%,100% 43%,100% 57%,86% 57%,86% 64%,66% 64%,66% 76%,45% 76%,45% 88%,24% 88%,24% 100%,0 100%);animation:ready 1.4s ease-in-out infinite}
+button .glow-icon{width:22px;height:22px;vertical-align:middle;pointer-events:none;flex:none;filter:drop-shadow(0 2px #101528) drop-shadow(0 0 4px #60e1cf44)}
+#play .glow-icon{width:2.25em;height:1.5em;animation:ready 1.4s ease-in-out infinite;filter:drop-shadow(1px 0 #492838) drop-shadow(-1px 0 #492838) drop-shadow(0 -1px #492838) drop-shadow(0 2px #492838)}
+#play .glow-icon path:nth-child(3){fill:#53233a}
+#play .glow-icon path:last-child{fill:#873c31}
+#hud-tools .glow-icon{margin-right:8px}
+#hud-jobs .glow-icon{width:18px;height:18px}
+#hud-more .glow-icon{width:23px;height:23px}
 @keyframes ready{50%{transform:translateX(4px)}}
 #play::before,#play::after{content:"";position:absolute;top:calc(50% - 7px);width:14px;height:14px;background:#ffe39d;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
 #play::before{left:-33px}#play::after{right:-33px}
@@ -43,7 +49,7 @@ main:has(#intro:not([hidden])) #full,#menu-sound,#menu-guide,#modes #back{
   padding:0;font-size:22px;position:absolute;z-index:4;top:18px;right:18px
 }
 #menu-sound{right:69px}#menu-sound svg,#menu-guide svg{width:22px;height:22px}
-#menu-sound:not(.muted) .speaker-off,#menu-sound.muted .speaker-on{display:none}
+#menu-sound:not(.muted) .silent,#menu-sound.muted .waves{display:none}
 #menu-guide,#modes #back{width:auto;top:auto;left:22px;right:auto;bottom:22px;padding:0 16px;font-size:15px;font-weight:650}
 #modes{width:min(93%,435px);display:grid;margin:auto;gap:clamp(13px,2.8dvh,26px);animation:show-modes .26s ease-out}
 @keyframes show-modes{from{opacity:0;transform:translateX(-16px)}}
@@ -63,12 +69,13 @@ main:has(#intro:not([hidden])) #full,#menu-sound,#menu-guide,#modes #back{
 #modes #online{--c:#80e7d9;background:linear-gradient(100deg,#11475a,#0d223c 90%);box-shadow:inset 0 3px #bafff522,0 4px #194566,0 0 0 4px #050e25,0 7px #050e25}
 #modes small{display:block;color:var(--c);font-size:.65em;font-weight:550;margin-top:4px}
 #modes img,#modes .menu-bug{border-radius:6px;width:clamp(52px,11dvh,88px);aspect-ratio:1;display:block;background:#0b1225;border:1px solid color-mix(in srgb,var(--c),transparent 55%);object-fit:cover}
-#modes .menu-bug{background:url("assets/pixel/chibi/townsfolk.png") right bottom/300% 200%}
-#modes :is(#offline,#online)::after,#modes #back::before{
+#modes .menu-bug{background:radial-gradient(#205666,#0a1b33)}
+#modes .menu-bug svg{width:100%;height:100%;padding:6%}
+#modes :is(#offline,#online)::after{
   content:"";width:.42em;height:.42em;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg);margin-left:auto;color:var(--c)
 }
 #modes #back{justify-self:center;position:static;background:#051329ab;border-color:#ffffff40}
-#modes #back::before{transform:rotate(225deg);border-width:2px 2px 0 0}
+
 #online-note{position:absolute;top:100%;width:100%;margin:12px 0;color:white;text-shadow:0 1px 4px black}
 #guide{color:#fff8e9;background:linear-gradient(#172e46,#0c152b);text-align:left;padding:22px 26px;border:2px solid #ecca8a;border-radius:10px;width:min(94vw,480px);max-height:90dvh}
 #guide::backdrop{background:#020c20c9}

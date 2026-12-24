@@ -36,7 +36,7 @@ function stone(x,y,w,h){
   rect(x+3,y+3,w-6,2,"#71847b");
 }
 
-// Chung biên đá cho cả tám hầm, chỉ chừa khe tại các lối thông thực tế.
+// Chung biên đá cho các hầm, chỉ chừa khe tại các lối thông thực tế.
 function drawCavernWalls(n){
   const {stone,glow}=chamberLooks[roomBiome(n)],half=C.door.width/2;
   for(const [dir,[dx,dy]] of Object.entries(directions)){
@@ -150,6 +150,10 @@ function drawChamber(n){
       if(k===4)rect(x+3,y-5,2,6,"#a3c56477");
     }
   }
+  if(floor.tet){
+    g.drawImage(tetCourt.tiles(W/3,Math.ceil(H/3),n),0,0,W,H);
+    g.drawImage(gateLandscape(9),180,14,176,90);
+  }
   // Tảng đá xếp lớp, khuyết góc và đổ bóng sát chân.
   function crag(x,y,w,h){
     for(let i=0;i<4;i++){
@@ -165,7 +169,13 @@ function drawChamber(n){
   function cluster(x,y){
     lights.push([x,y]);
     floorGlow(x,y,78,glow+"68");
-    if(k===1){
+    if(floor.tet){
+      rect(x-8,y-10,17,19,"#b92232");rect(x-11,y-7,23,12,"#f94c2e");
+      for(const i of [-1,1]){
+        rect(x-7,y+9*i,15,2,"#ffca58");rect(x+i*4,y-7,2,14,"#ffb735");
+      }
+      rect(x,y+9,2,8,"#ffb737");
+    }else if(k===1){
       let dx=x+Math.round(rand(x,y)*10)-5;
       for(let j=0;j<10;j++){
         const dy=y+j*4-15,drift=Math.round(10*(rand(x,y+j)-.5));
@@ -318,6 +328,13 @@ function enemyBody(e){
   }
 }
 function drawEnemyBody(e){
+  if(floor.tet&&tetFoes.units[e.type]){
+    tetArts.draw(e,(x,y,z,X,Y,Z,w,c)=>{
+      g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y-z*.55);g.lineTo(X,Y-Z*.55);g.stroke();
+    });
+    if(e.variant==="tetRider")tetFoes.skid(g,e);
+    return tetFoes.canvas(g,e);
+  }
   if(e.variant)return bossVariants.canvas(g,e);
   const {x,y}=e;
   if(e.type==="bat"||e.type==="golem"){
@@ -421,24 +438,6 @@ function outlinePillars(n,offset){
   g.strokeStyle=C.pillarOutline;
   g.lineWidth=C.pillarLineWidth;
   for(const [x,y,w,h] of roomData(n).pillars)g.strokeRect(x+offset,y,w,h);
-}
-
-function drawPickup(item,alpha,label){
-  const {x,y,name}=item,r=C.pickup.radius;
-  g.save();
-  g.globalAlpha=alpha;
-  if(label){
-    g.textAlign="center";
-    g.font="bold "+C.pickup.font+"px Segoe UI";
-    g.fillStyle="#eaf6b4";
-    g.fillText(name,x,y-C.pickup.labelY);
-    ring(x,y,r,"#dbf798");
-  }else{
-    g.shadowColor="#dcf998";
-    g.shadowBlur=r;
-    stone(x-r,y-r/2,r*2,r);
-  }
-  g.restore();
 }
 
 function heroAtlasPose(walk,moving,clock,activity){
@@ -635,7 +634,122 @@ const keeperFireflies=(()=>{
     tint.addColorStop(0,"#22b498");tint.addColorStop(.76,"#78ffba");tint.addColorStop(1,"#ffe388");
     c.fillStyle=tint;c.fillRect(0,0,96,96);
   });
+  // Hai cánh quạt đồng quay ngược chiều quanh lõi điện xanh.
+  const turbines=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    c.translate(48,48);
+    const disk=(r,color)=>{c.fillStyle=color;c.beginPath();c.arc(0,0,r,0,2*Math.PI);c.fill()};
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);c.translate(24,-7);c.rotate(i*Math.PI/16);
+      disk(20,"#194764");disk(17,"#46c4e6");
+      for(let j=0;j<4;j++){
+        c.rotate(Math.PI/2);c.fillStyle="#c6ffff";
+        c.beginPath();c.moveTo(0,1);c.quadraticCurveTo(-13,-17,3,-16);c.lineTo(0,1);c.fill();
+      }
+      disk(7,"#ffac31");disk(4,"#fffbc2");c.restore();
+    }
+    disk(18,"#193050");disk(14,"#ffa832");
+    c.translate(0,8);c.shadowBlur=10;c.shadowColor="#4bf7ff";
+    disk(12,"#16bada");disk(8,"#f1ffff");
+  }));
+  const turbineTrail=canvas(96,c=>{
+    c.drawImage(trail,0,0);c.globalCompositeOperation="source-in";
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#2354ed");tint.addColorStop(.75,"#26eaff");tint.addColorStop(1,"#fff9bc");
+    c.fillStyle=tint;c.fillRect(0,0,96,96);
+  });
+  // Cánh phượng đập lệch pha. Phần giáp đỏ bao lấy túi sáng của đóm.
+  const emberFrames=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    c.translate(48,48);
+    for(const side of [-1,1]){
+      for(let j=0;j<2;j++){
+        const beat=Math.sin(i*Math.PI/4-j*.6);
+        c.save();c.scale(side,1);c.translate(6,j*7-3);
+        c.rotate(-.44+.72*j-.51*beat);c.scale(1-.3*j,1-.34*j);
+        const wing=c.createLinearGradient(0,0,36,0);
+        wing.addColorStop(0,"#ff5228");wing.addColorStop(.45,"#ffb72d");wing.addColorStop(1,"#fffbd4");
+        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(8,-12,37,-10);
+        c.quadraticCurveTo(20,9,0,0);c.fillStyle=wing;c.fill();
+        c.strokeStyle="#fff1a7";c.lineWidth=2;c.stroke();
+        c.restore();
+      }
+    }
+    c.beginPath();c.moveTo(-13,-6);c.lineTo(0,-17);c.lineTo(13,-6);
+    c.quadraticCurveTo(13,12,0,22);c.quadraticCurveTo(-13,12,-13,-6);
+    c.fillStyle="#a92026";c.fill();c.strokeStyle="#ffcf64";c.lineWidth=2.8;c.stroke();
+    c.fillStyle="#451730";c.fillRect(-8,-8,16,6);
+    c.fillStyle="#fffad5";c.fillRect(-6,-7,4,4);c.fillRect(2,-7,4,4);
+    c.shadowColor="#ffaf24";c.shadowBlur=9;
+    c.beginPath();c.moveTo(0,19);c.bezierCurveTo(-15,8,-4,5,-3,-1);
+    c.lineTo(3,6);c.lineTo(7,2);c.quadraticCurveTo(10,11,0,19);c.fill();
+  }));
+  const emberTrail=canvas(96,c=>{
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#ff391000");tint.addColorStop(.53,"#ff6916bd");tint.addColorStop(1,"#ffef91");
+    c.fillStyle=tint;
+    c.beginPath();c.moveTo(0,49);c.quadraticCurveTo(60,47,96,24);
+    c.lineTo(96,72);c.quadraticCurveTo(59,49,0,49);c.fill();
+    for(const [x,y,r] of [[32,37,3],[58,63,4],[73,26,2]])c.fillRect(x,y,r,r);
+  });
+  const guardHeight=(t,a)=>15+1.5*Math.sin(4*t+2*a);
+  // Đóm mầm xanh có lá non xòe trên lưng, hai cánh dưới bắt sáng.
+  const leaves=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    c.translate(48,48);
+    for(const s of [-1,1])for(let j=0;j<2;j++){
+      c.save();c.scale(s,1);c.translate(6,j*8-4);
+      c.rotate(-.78+.93*j+.44*Math.sin(i*Math.PI/4+.5*j));
+      const g=c.createLinearGradient(0,0,34,0);
+      g.addColorStop(0,j?"#52e2a8":"#208c48");g.addColorStop(1,j?"#fffed9":"#ecff68");
+      c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(6,-14,34,-6);
+      c.quadraticCurveTo(23,11,0,0);c.fillStyle=g;c.fill();
+      c.strokeStyle=j?"#a4fff3":"#e7ff8d";c.lineWidth=2;c.stroke();
+      c.beginPath();c.moveTo(0,0);c.lineTo(26,-4);c.stroke();c.restore();
+    }
+    c.fillStyle="#124039";c.beginPath();c.ellipse(0,0,12,16,0,0,tau);c.fill();
+    c.fillStyle="#fff9a9";c.fillRect(-7,-9,4,6);c.fillRect(3,-9,4,6);
+    c.shadowColor="#5bffd0";c.shadowBlur=10;
+    c.fillStyle="#b0ffdd";c.beginPath();c.moveTo(-10,4);c.lineTo(10,4);
+    c.lineTo(0,22);c.fill();
+    c.fillStyle="#fffed3";c.fillRect(-4,4,8,8);
+  }));
+  const leafTrail=canvas(96,c=>{
+    c.drawImage(trail,0,0);c.globalCompositeOperation="source-in";
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#22a960");tint.addColorStop(.7,"#84ff87");tint.addColorStop(1,"#ffffbc");
+    c.fillStyle=tint;c.fillRect(0,0,96,96);
+  });
+  const wisps=Array.from({length:8},(_,i)=>canvas(96,c=>{
+    const t=i*Math.PI/4,wind=9*Math.sin(t);
+    c.translate(48,54);
+    const tint=c.createLinearGradient(0,-44,0,18);
+    tint.addColorStop(0,"#65ffec");tint.addColorStop(.52,"#0ed6b7");tint.addColorStop(1,"#1260aa");
+    c.fillStyle=tint;c.beginPath();c.moveTo(-18,-3);
+    c.bezierCurveTo(-20,-22,wind+12,-27,wind+3,-47);
+    c.bezierCurveTo(wind+24,-29,3,-23,13,-12);
+    c.quadraticCurveTo(22,-17,22,-26);c.bezierCurveTo(32,-5,19,20,0,20);
+    c.quadraticCurveTo(-25,18,-25,-17);c.closePath();
+    c.strokeStyle="#114158";c.lineWidth=3;c.stroke();c.fill();
+    c.shadowBlur=8;c.shadowColor="#6affe3";c.fillStyle="#a7fff6";
+    c.beginPath();c.moveTo(-13,0);c.quadraticCurveTo(-16,-13,wind*.65+4,-27);
+    c.bezierCurveTo(-5,-13,18,-11,13,5);c.quadraticCurveTo(0,26,-13,4);c.fill();
+    c.fillStyle="#ffffdf";c.beginPath();c.arc(0,3,10,0,tau);c.fill();
+    c.shadowColor="#ffb148";c.fillStyle="#ffe69b";
+    for(const s of [-1,1]){
+      c.save();c.translate(s*(32+3*Math.cos(t)),-11+s*12*Math.sin(t));
+      c.beginPath();c.moveTo(0,-7);c.lineTo(3,0);c.lineTo(0,7);c.lineTo(-3,0);c.fill();c.restore();
+    }
+  }));
+  const spiritTrail=canvas(96,c=>{
+    const tint=c.createLinearGradient(0,0,96,0);
+    tint.addColorStop(0,"#1658c500");tint.addColorStop(.68,"#21dccc");tint.addColorStop(1,"#dfffff");
+    c.fillStyle=tint;c.beginPath();c.moveTo(0,30);
+    c.bezierCurveTo(41,75,62,9,96,37);c.lineTo(96,62);c.bezierCurveTo(61,31,39,83,0,30);c.fill();
+    c.fillStyle="#ffde8d";c.fillRect(32,32,4,7);c.fillRect(64,63,6,9);
+  });
   const wingSets={
+    hon:{frames:wisps,trail:spiritTrail,scale:1.22},
+    cung:{frames:leaves,trail:leafTrail,scale:1.37},
+    lua:{frames:emberFrames,trail:emberTrail,scale:1.42},
+    kysu:{frames:turbines,trail:turbineTrail,scale:1.32},
     kim:{frames:clockwork,trail:brassTrail,scale:1.26},
     nguyet:{frames:rubyFrames,trail:rubyTrail,scale:1.16},
     ninja:{frames:sakuraFrames,trail:sakuraTrail,scale:1.18},
@@ -643,7 +757,7 @@ const keeperFireflies=(()=>{
     suong:{frames:frostFrames,trail:frostTrail,scale:1.12},
     gio:{...windFireflies,scale:1.17}
   };
-  return {wingSets,frame,size,tilt,direction,reach};
+  return {wingSets,frame,size,tilt,direction,reach,guardHeight};
 })();
 function drawPlayerAndFlies(){
   window.drawSkillVfx2D?.(g,time,p,zones,skillFx,minions,clone);
@@ -665,7 +779,18 @@ function drawPlayerAndFlies(){
   }
   p.hitFrame=false;
   g.restore();
-  if(hubState.pet)circle(hubState.pet.x,hubState.pet.y,7,{cat:"#d8a568",fox:"#f27d54",owl:"#b0aeea"}[hubState.pet.kind]);
+  if(hubState.pet){
+    const pet=hubState.pet,key="pet_"+pet.kind+(Math.sin(pet.kind==="owl"?time*10:pet.stride||0)>0?"_a":"_b");
+    if(!fallbackAtlases.has(key)&&window.PIX?.[key]){
+      const img=new Image();img.src=window.PIX[key];fallbackAtlases.set(key,img);
+    }
+    const image=fallbackAtlases.get(key);
+    if(image?.naturalWidth){
+      g.save();g.translate(pet.x,pet.y);
+      if(Math.sin(pet.dir)<0)g.scale(-1,1);
+      g.drawImage(image,-16,-24-(pet.kind==="owl"?12+3*Math.sin(time*4):0),32,32);g.restore();
+    }
+  }
   for(const f of flies){
     if(f.state==="spent")continue;
     const back=f.state==="back",col=back?"#bfffe8":"#e3f68c";
@@ -678,6 +803,8 @@ function drawPlayerAndFlies(){
     }else g.translate(f.x,f.y);
     const wings=selectedHero==="den"&&keeperVariant?null:keeperFireflies.wingSets[selectedHero];
     if(wings){
+      if(selectedHero==="lua"&&p.shieldT>0&&f.state==="orbit")
+        g.translate(0,-.74*keeperFireflies.guardHeight(time,time*2+tau*f.i/p.shieldCount));
       const frame=keeperFireflies.frame(time,f.i,f.state);
       if(frame<0){g.restore();continue}
       const size=keeperFireflies.size(f.state)*wings.scale;
@@ -687,7 +814,7 @@ function drawPlayerAndFlies(){
         g.drawImage(wings.trail,-reach,-4,reach,8);g.restore();
       }
       g.rotate(-keeperFireflies.tilt(time,f.i,f.dx,f.state));
-      g.shadowColor=selectedHero==="gio"?"#62ffb7":selectedHero==="suong"?"#51dfff":back?"#fff3a5":"#ffbd43";g.shadowBlur=back?10:6;
+      g.shadowColor=selectedHero==="hon"?"#95ffff":selectedHero==="cung"?"#71ffa9":selectedHero==="gio"?"#62ffb7":selectedHero==="suong"?"#51dfff":back?"#fff3a5":"#ffbd43";g.shadowBlur=back?10:6;
       g.imageSmoothingEnabled=true;
       g.drawImage(wings.frames[frame],-size/2,-size/2,size,size);
       g.restore();continue;
@@ -709,7 +836,6 @@ function render(){
   const hint=el("hint");hint.hidden=mode!=="play"||time>=rain.hintSeconds+rain.hintFade;
   hint.style.opacity=clamp((rain.hintSeconds+rain.hintFade-time)/rain.hintFade,0,1);
   const stock=flies.filter(f=>f.state==="orbit").length;
-  el("hp").textContent="♥".repeat(p.hp)+"♡".repeat(C.hearts-p.hp);
   el("stock").textContent=stock+" / "+flies.length;
   el("coins").textContent=room?coins:save.coins;
   el("wave").textContent=dungeonHud();
@@ -732,7 +858,7 @@ function render(){
     for(const d of hubState.dummies)if(time-d.hitAt<.9)g.fillText(String(d.lastDmg),d.x,d.y-22-(time-d.hitAt)*35);
     drawPlayerAndFlies();g.restore();return;
   }
-  if(!arena.reduced&&flash>0)g.translate(Math.sin(time*135)*3,Math.cos(time*111)*2);
+  if(window.hddPrefs?.shake!==false&&!arena.reduced&&flash>0)g.translate(Math.sin(time*135)*3,Math.cos(time*111)*2);
   const [dx,dy]=mode==="slide"?directions[slideDir]:[0,0];
   const ox=dx*C.width,oy=dy*C.height,camera=ease(slide)*ox,cameraY=ease(slide)*oy;
   g.translate(-camera,-cameraY);
@@ -745,10 +871,6 @@ function render(){
   }
   const r=Math.max(C.minLight,C.light-(flies.length-stock)*C.lightCost);
   const age=reward?time-reward.at:Infinity;
-  function pedestals(label){
-    for(const item of pickups)drawPickup(item,1,label);
-    if(reward?.other&&age<C.pickup.fade)drawPickup(reward.other,1-age/C.pickup.fade,label);
-  }
   const scene=g;
   g=actorBrush;
   g.clearRect(0,0,C.width,C.height);
@@ -760,18 +882,15 @@ function render(){
     rect(x-13,y-(opened?14:9),26,6,"#b77840");
     if(!opened)rect(x-2,y-4,4,6,"#ffe08a");
   }
-  pedestals(false);
   darkness(camera,cameraY,ox,oy,r);
   if(!floor.indoor)outlinePillars(room,0);
   drawDungeonStation(C.width/2,midY);
+  drawResourceDrops(g);
   drawRelics(g);
   blessings.draw(g);
   coop.draw(g);
 
-  pedestals(true);
-  for(const drop of coinDrops)circle(drop.x,drop.y,4,"#f5cb62");
   for(const fx of skillFx)if(fx.kind==="petbolt"&&time-fx.at<.4){g.strokeStyle="#ffd999";g.beginPath();g.moveTo(fx.x,fx.y);g.lineTo(fx.x2,fx.y2);g.stroke()}
-  for(const orb of manaOrbs){circle(orb.x,orb.y,5,"#438bdf");circle(orb.x-1,orb.y-1,2,"#d7edff")}
   drawRoomDoors(room,doorLift,true);
   if(rainRoom(room))drawPlayerAndFlies();
   if(mode!=="intro")for(const e of enemies){
@@ -794,7 +913,7 @@ function render(){
     if(e.lit||charging||dist(p,e)<=C.dangerRadius)enemyBody(e);
     e.hitFrame=false;
     const eyeY=e.type==="slug"||e.type==="chaser"?y+Math.sin(time*8+x*.03)*2:y;
-    for(const side of [-1,1])circle(x+side*C.eyes.offset,eyeY,C.eyes.radius,"#ffe3af");
+    if(!floor.tet)for(const side of [-1,1])circle(x+side*C.eyes.offset,eyeY,C.eyes.radius,"#ffe3af");
     if(e.type==="beetle"&&e.state==="warn")ring(x,y,e.r+6*e.timer/C.beetle.warning,"#ffd083",2);
     if(e.hazard)ring(x,y,e.hazard.r,e.hazard.active?"#dfff87":"#94cf6c",e.hazard.active?4:2);
     if(e.state==="aim"||e.type==="wolf"&&e.state==="warn"){
@@ -813,6 +932,7 @@ function render(){
       const d=Math.min(e.left,flightLength(e,e.r));
       g.lineTo(x+e.dx*d,y+e.dy*d);g.stroke();
     }
+    if(charging&&floor.tet)tetFoes.sight(g,e);
     if(charging)ring(x,y,18+5*(1-e.timer/C.shooter.warning),"#ffeba7",2);
     if(e.type==="boss"){
       g.save();
@@ -903,9 +1023,13 @@ function render(){
 const renderDungeon2D=render;
 
 // Dùng chung dấu tương tác cho Canvas và lớp HUD của Three.js.
-function drawDungeonStation(x,y){
+function drawDungeonStation(x,y,webgl=false){
   const text=dungeonStation();
   if(!text||mode==="slide")return;
+  if(webgl){
+    dropBadge(g,x,y+49,text,nearStation()?"#ffe18e":"#71ecfa",14);
+    return;
+  }
   if(cellOf(room).special){specialRooms.draw(g,x,y);return}
   const type=cellOf(room).type,shop=type==="shop",event=type==="event";
   const color=shop?"#ffcc57":event?"#ec9eff":"#77ffea";

@@ -13,19 +13,34 @@ const HUB = {
 };
 const hubState={time01:.5,npcs:[],pet:null,herbs:[],fish:[],dummies:[]};
 let interactTarget=null,dialog=null;
-const walkRoute=[[760,1650],[760,1950],[1160,1950],[1160,1650]];
-const smithRoute=[
-  {x:388,y:262,face:-Math.PI/2,act:"hammer",dur:6},
-  {x:200,y:226,face:Math.PI,act:"tend",dur:5},
-  {x:446,y:206,face:Math.PI/2,act:"tend",dur:4.5},
-  {x:388,y:345,face:0,act:"idle",dur:4}
+// Mỗi chốt có dụng cụ và trình tự thao tác riêng. Xoay người khi nói rồi tiếp tục đúng nhịp.
+const posts=[
+  ["smith","Thợ rèn",389,240,-1.28,"hammer","Đập phôi","Đo lưỡi kiếm","Đợi thép nguội"],
+  ["librarian","Thủ thư",312,751,.13,"tend","Đọc mục lục","Lật trang","Đánh dấu sách"],
+  ["quest","Hiệp sĩ nhiệm vụ",808,183,.4,"seal","Soát danh sách","Đóng dấu","Cuộn quân lệnh"],
+  ["gardener","Người làm vườn",538,1321,-.79,"water","Tưới rau","Chờ nước ngấm","Xem mầm cây"],
+  ["walker","Họa sĩ ven hồ",1410,1897,.45,"paint","Phác hồ cá","Pha màu","Quan sát đàn cá"],
+  ["west","Trực",852,940,.36,"torch","Soi lối vào","Kiểm tra bấc","Canh cửa tây"],
+  ["east","Vân",1068,940,-.36,"spear","Hạ giáo","Đổi thế thủ","Canh cửa đông"],
+  ["royal","Hổ",690,184,.51,"shield","Thử đai khiên","Đỡ đòn","Canh ngai vàng"],
+  ["scribe","Yến",1210,181,-.58,"record","Kiểm kê rương","Ghi sổ","Soát chì niêm"],
+  ["armorer","Đồng",86,221,.92,"polish","Lau giáp","Kiểm tra mép khiên","Thử độ chắc"],
+  ["scout","Phong",115,416,.74,"scope","Quan sát sân","Chỉnh ống nhòm","Đọc tín hiệu"],
+  ["supply","Mộc",553,202,-.54,"supply","Đếm tên","Buộc ống tên","Soát đầu tên"]
 ];
-const librarianRoute=[
-  {x:310,y:774,face:0,act:"tend",dur:14},
-  {x:240,y:682,face:Math.PI,act:"tend",dur:5},
-  {x:420,y:682,face:Math.PI,act:"tend",dur:4.5},
-  {x:452,y:910,face:Math.PI,act:"idle",dur:5}
-];
+const guardColors={west:"#cb3541",east:"#397ec5",royal:"#942963",scribe:"#644ec1",armorer:"#bd6028",scout:"#258079",supply:"#50884a"};
+function tickPosts(dt){
+  for(const n of hubState.npcs){
+    if(n.talking)continue;
+    n.clock=(n.clock+dt)%12;
+    n.phase=Math.floor(n.clock/4);
+    n.act=n.tool;
+    n.task=n.actions[n.phase];
+    const turn=n.home+(n.phase===2?.36*Math.sin(n.clock*1.57):0);
+    n.dir+=Math.atan2(Math.sin(turn-n.dir),Math.cos(turn-n.dir))*Math.min(1,dt*6);
+    n.target.label=n.name+" · "+n.task;
+  }
+}
 function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y<z.y+z.h)?.name??(p.y<1100?"Lâu đài":"Vườn Hoàng Gia")}
 {
   const solid=(x,y,w,h,kind="wall")=>HUB.solids.push([x,y,w,h,kind]);
@@ -44,7 +59,21 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   solid(828,1488,264,264,"fountain");
   function station(kind,x,y,w,h,label){solid(x-w/2,y-h/2,w,h,kind);target(kind,x,y+h/2,label);prop(kind,x,y)}
   station("anvil",330,260,86,40,"Dùng đe rèn");
-  station("upgrade",1570,295,72,72,"Xem quả cầu nâng cấp");
+  station("upgrade",1570,295,72,72,"Cầu pha lê · Nâng cấp");
+  // Share the footprints with the renderer and NPC pathfinder.
+  HUB.ritual={stones:[],candles:[]};
+  for(const side of [-1,1]){
+    for(const y of [89,458]){
+      const x=1570+side*215;
+      HUB.ritual.stones.push([x,y]);
+      solid(x-25,y-25,50,50,"moonstone");
+    }
+    for(const [dx,y] of [[83,103],[163,209],[163,380]]){
+      const x=1570+side*dx;
+      HUB.ritual.candles.push([x,y]);
+      solid(x-11,y-11,22,22,"candle");
+    }
+  }
   station("book",320,800,70,50,"Đọc sách hướng dẫn");
   station("chest",1110,130,58,42,"Mở rương báu");
   // 6 expandable herb farm plots (2 rows x 3 columns) in Vườn thảo dược
@@ -58,7 +87,8 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   station("pet",1560,1300,136,92,"Thăm chuồng thú");
   station("pond",1550,1980,250,128,"Câu cá");
   station("bench",1210,1665,72,24,"Nghỉ trên ghế đá");
-  station("roster",960,620,68,68,"Chọn Anh Hùng");
+  station("roster",960,620,68,68,"Mở menu tướng");
+  Object.assign(HUB.interact.find(t=>t.id==="roster"),{y:620,r:182});
   solid(666,700,56,36,"table");prop("guild_table",694,718);
   solid(1198,700,56,36,"table");prop("guild_table",1226,718);
   solid(848,118,24,24,"brazier");prop("brazier",860,130);
@@ -68,19 +98,34 @@ function hubZone(){return HUB.zones.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y
   for(const x of [90,680,1235,1820])for(const y of [1190,1440,1840,2140]){
     prop("tree",x,y);solid(x-8,y-7,16,14,"trunk");
   }
+  // Low planting beds frame each approach without closing the garden crossings.
+  HUB.borders=[];
+  for(const x of [798,1122])for(const z of [1220,2148])HUB.borders.push([x,z,126,Math.PI/2]);
+  for(const x of [365,1555])for(const z of [1520,1722])HUB.borders.push([x,z,378,0]);
+  for(const x of [1440,1666])HUB.borders.push([x,1145,147,0]);
+  for(const [x,z,w,rot] of HUB.borders){
+    const a=rot?13:w/2,b=rot?w/2:13;
+    solid(x-a,z-b,2*a,2*b,"border");
+  }
+  for(const x of [153,594])for(const z of [1850,2078])solid(x-8,z-8,16,16,"pennant");
+  solid(1613,1896,74,40,"wheel");
+  HUB.wingPots=[];
+  for(const x of [692,1228])for(const z of [374,572,887,1018])HUB.wingPots.push([x,z,"hall"]);
+  for(const x of [69,567])for(const z of [729,896])HUB.wingPots.push([x,z,"library"]);
+  for(const [x,z] of HUB.wingPots)solid(x-14,z-14,28,28,"planter");
+  for(const x of [1404,1716])for(const z of [638,862])solid(x-15,z-15,30,30,"sentinel");
+  solid(1498,700,124,65,"portal-base");
+  solid(1382,977,36,36,"tea");
+  for(const x of [164,470])solid(x-42,945,84,46,"desk");
   prop("portal",1560,750);target("portal",1560,765,"Vào hầm ngẫu nhiên",110);
   for(const x of [250,385,520]){
     const id="dummy"+x;prop("dummy",x,1950,id);target("dummy",x,1950,"Xem hình nộm",55,id);
     hubState.dummies.push({id,x,y:1950,hitAt:-Infinity,lastDmg:0});
   }
-  for(const [kind,x,y,label,line] of [
-    ["smith",435,285,"Thợ rèn","Thép trong lò đã đỏ. Ta đang chuẩn bị những khuôn kiếm mới."],
-    ["librarian",310,774,"Thủ thư","Nhìn vòng sáng dưới bục nhé. Mỗi khi ta đọc tên một cuốn, nó sẽ bay qua đây để ta đối chiếu mục lục."],
-    ["quest",828,155,"Người giao nhiệm vụ","Một con trùm đang canh giữ tầng sâu."],
-    ["gardener",552,1318,"Người làm vườn","Hãy ngửi mùi bạc hà khi đi qua luống cây nhé."],
-    ["walker",760,1650,"Khách dạo vườn","Tôi thích nghe tiếng nước khi đi dạo quanh đài phun."]]){
-    const npc={id:kind,kind,x,y,dir:0,talking:false,line,waypoint:1};
-    hubState.npcs.push(npc);target(kind==="quest"?"quest":"npc",x,y,"Trò chuyện với "+label,68,kind);
+  for(const [id,name,x,y,home,tool,...actions] of posts){
+    target(id==="quest"?"quest":"npc",x,y,name+" · "+actions[0],68,id);
+    hubState.npcs.push({id,kind:id,name,x,y,home,dir:home,tool,act:tool,task:actions[0],actions,
+      clock:hubState.npcs.length*.34,phase:0,talking:false,target:HUB.interact.at(-1)});
   }
 }
 const BENCH_THEMES={
@@ -138,30 +183,7 @@ function tickHub(dt){
   }else if(hubState.bench.sitting){
     hubState.bench.sitting=false;hubState.bench.time=0;
   }
-  const n=hubState.npcs.find(n=>n.kind==="walker");
-  if(!n.talking){
-    const [x,y]=walkRoute[n.waypoint],dx=x-n.x,dy=y-n.y,d=Math.hypot(dx,dy),step=Math.min(d,38*dt);
-    if(d){n.x+=dx/d*step;n.y+=dy/d*step;n.dir=Math.atan2(dx,dy)}
-    if(step===d)n.waypoint=(n.waypoint+1)%walkRoute.length;
-    const t=HUB.interact.find(t=>t.id===n.id);t.x=n.x;t.y=n.y;
-  }
-  for(const [kind,route] of [["smith",smithRoute],["librarian",librarianRoute]]){
-    const npc=hubState.npcs.find(n=>n.kind===kind);
-    if(!npc)continue;
-    if(npc.talking){npc.act="idle";npc.dir=Math.atan2(p.x-npc.x,p.y-npc.y)}
-    else{
-      npc.stepIdx??=0;npc.wait??=0;
-      const goal=route[npc.stepIdx],dx=goal.x-npc.x,dy=goal.y-npc.y,d=Math.hypot(dx,dy);
-      if(d>4){
-        const step=Math.min(d,44*dt);
-        npc.x+=dx/d*step;npc.y+=dy/d*step;npc.dir=Math.atan2(dx,dy);npc.act="walk";
-      }else{
-        npc.dir=goal.face;npc.act=goal.act;npc.wait+=dt;
-        if(npc.wait>=goal.dur){npc.wait=0;npc.stepIdx=(npc.stepIdx+1)%route.length}
-      }
-      const t=HUB.interact.find(t=>t.id===npc.id);if(t){t.x=npc.x;t.y=npc.y}
-    }
-  }
+  tickPosts(dt);
   tickHeroLife(dt);
   updateHeroPrompt();
 }
@@ -186,13 +208,33 @@ function hitDummies(x,y,x2,y2,r,damage,hits){
     const t=d2?clamp(((dummy.x-x)*dx+(dummy.y-y)*dy)/d2,0,1):0;
     if(hits?.has(dummy)||Math.hypot(dummy.x-x-t*dx,dummy.y-y-t*dy)>r+14)continue;
     hits?.add(dummy);dummy.hitAt=time;dummy.lastDmg=damage;
+    castleJobs.note("dummy");
   }
 }
 function launchFly(){
   if(p.shieldT>0)return;
   const f=flies.find(f=>f.state==="orbit");
   if(!f)return;
-  if(selectedHero==="ninja"){
+  if(selectedHero==="hon"){
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8||last.at<p.dashAt){
+      const key=last?.key==="pulse"&&age<1?"sweep":"pulse";
+      p.swordCut={at:time,key,duration:C.interval*3};
+    }
+    f.launchedAt=time;
+  }else if(selectedHero==="cung"){
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8||last.at<p.dashAt)
+      p.swordCut={at:time,key:"shoot",duration:C.interval*3};
+    f.launchedAt=time;
+  }else if(selectedHero==="lua"){
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8||last.at<p.dashAt){
+      const key=last?.key==="bash"&&age<1?"sweep":"bash";
+      p.swordCut={at:time,key,duration:C.interval*3};
+    }
+    f.launchedAt=time;
+  }else if(selectedHero==="ninja"){
     // Ba đóm quét xuống, hai đóm hất lên. Giữ thời gian thu tay riêng
     // để nhả chuột giữa loạt cũng không làm cánh tay bật về tư thế nghỉ.
     const last=p.swordCut,age=time-last?.at;
@@ -203,6 +245,15 @@ function launchFly(){
       p.swordCut={at:time,key:link?"backhand":"throw",sweep,join,duration:sweep+(link?.075:.17)};
     }
     f.launchedAt=time;
+  }else if(selectedHero==="kysu"){
+    // Một nhịp điều khiển ba đóm, đổi tay ở nhịp kế tiếp.
+    const last=p.swordCut,age=time-last?.at;
+    if(!last||age<0||age>=C.interval*2.8||last.at<p.dashAt){
+      const key=last?.key==="lead"&&age<1.25?"echo":"lead";
+      p.swordCut={at:time,key,duration:C.interval*3};
+    }
+    f.launchedAt=time;
+    f.drive=p.swordCut.key==="lead"?"rotor.R":"rotor.L";
   }else if(selectedHero==="kim"){
     p.reloadAt=-Infinity;
     // Cả loạt dùng cùng đường ngắm qua tâm người chơi, không lấy góc của từng đóm đang bay vòng.
@@ -227,12 +278,15 @@ function launchFly(){
   }
   if(room)shoot(f);
   else{
-    const target=hubState.dummies.reduce((near,d)=>dist(p,d)<=C.range&&(!near||dist(p,d)<dist(p,near))?d:near,null);
+    const target=globalThis.hddPrefs?.aim===false?null:hubState.dummies.reduce((near,d)=>dist(p,d)<=C.range&&(!near||dist(p,d)<dist(p,near))?d:near,null);
     const d=target&&dist(f,target);
     Object.assign(f,{state:"out",dx:d?(target.x-f.x)/d:p.dx,dy:d?(target.y-f.y)/d:p.dy,left:C.range});
     f.hits.clear();
   }
-  if(selectedHero==="kim"){
+  if(selectedHero==="kysu"||selectedHero==="lua"||selectedHero==="cung"||selectedHero==="hon"){
+    p.swordCut.dx=f.dx;p.swordCut.dy=f.dy;
+    p.swordCut.signal=time;
+  }else if(selectedHero==="kim"){
     if(!f.dx&&!f.dy){f.dx=p.dx||0;f.dy=p.dy||(f.dx?0:1)}
     const key=p.swordCut?.key==="pump"?"flick":"pump";
     p.swordCut={at:time,key,dx:f.dx,dy:f.dy,duration:C.interval+.15};
@@ -291,6 +345,7 @@ function interactHub(){
     hubState.bench={sitting:true,hero:selectedHero,time:0,nextGift:8,gifts:0,lastGiftAt:-99,lastText:""};
     updateHeroPrompt();return;
   }
+  castleJobs.note(t.id);
   if(t.kind==="hero"){heroMenu(t.id);return}
   if(t.kind==="portal"){enterRandomDungeon();return}
   if(t.kind==="npc"||t.kind==="quest"){conversations.npc(t.id);return}

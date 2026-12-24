@@ -7,6 +7,7 @@ const cavern=(()=>{
     {rock:["#1b142a","#302041","#47315e","#654786","#946db8"],tint:"#d27aff",core:"#fff1ff"},
     {rock:["#121f27","#1a3439","#294749","#45695a","#71915e"],tint:"#72facc",core:"#fff8ad"}
   ];
+  const festival={rock:["#171325","#311d31","#593041","#874142","#c58151"],tint:"#ff963d",core:"#ffed9c"};
   // Gộp đá và quặng phát sáng thành hai lưới cho mỗi phòng.
   function blocks(T,g,selfLit){
     const solids=[],gems=[];
@@ -34,7 +35,7 @@ const cavern=(()=>{
 
   function enclose(n,r,{T,glowSprite,floorAura,selfLit}){
     const {g}=r,id=roomBiome(n),{width:W,height:H}=C;
-    const {rock,tint,core}=palette[id],{add,flush}=blocks(T,g,selfLit);
+    const {rock,tint,core}=floor.tet?festival:palette[id],{add,flush}=blocks(T,g,selfLit);
     const seed=(floor.seed+n*53+id*199)>>>0;
     const glows=[],half=C.door.width/2;
     const level=floor.indoor||id!==3?9.5:.46;
@@ -109,7 +110,7 @@ const cavern=(()=>{
         }
       }
       // Đuốc trên giá kim loại, ánh hắt xuống đất bằng quầng sáng.
-      for(const a of torches){
+      if(!floor.tet)for(const a of torches){
         const y=south?19:dx?41:51;
         box(a,20,y-22,9,8,23,"#302331");
         box(a,26,y-4,15,18,6,"#a27647");
@@ -143,6 +144,15 @@ const cavern=(()=>{
           box(mid,-9,high+17,89,30,6,rock[3]);
           box(mid,8,high+3,20,8,19,"#aa794d");
           box(mid,13,high+7,9,3,10,core,true);
+          // Tiled ridge and upswept eaves on the north gate.
+          for(let j=0;j<4;j++){
+            box(mid,-8,high+23+j*5,122-16*j,51-12*j,5.5,j%2?"#75313a":"#af4930");
+            box(mid,18-6*j,high+23+j*5,124-16*j,3,2,"#eda650");
+          }
+          for(const sign of [-1,1]){
+            for(let j=0;j<5;j++)box(mid+sign*(60+4*j),9,high+23+j*j,5,18-j*2,6,"#e9883c");
+            silkLantern(T,g,mid+sign*62,high+24,13,1.1,"#ff382b",glowSprite);
+          }
         }
         if(door===0){
           // Lối rời lượt chơi dẫn về lâu đài.
@@ -161,6 +171,30 @@ const cavern=(()=>{
         }
       }
     }
+    // Small side-wall niches stay outside the playable area even in boss rooms.
+    // Carved stone, paired oil lamps, bamboo, and faceted lotus blossoms.
+    if(!floor.tet)for(const side of [-1,1]){
+      const x=side<0?25:W-25,z=side<0?213:427;
+      add(x,z,7,28,71,12,rock[2]);add(x,z,19,30,73,4,rock[4]);
+      for(let j=-1;j<=1;j++){
+        const h=40+Math.round(14*Math.cos(j*4+id)),a=z+j*22;
+        if(id===4||id===1){
+          for(let q=0;q<3;q++){
+            add(x,a,23+q*h/3,6,6,h/3,"#59753a");
+            add(x,a,22+q*h/3,8,8,3,"#b5bb54");
+            add(x-side*5,a+4,24+q*h/3,10,4,4,"#8faa44");
+          }
+        }else{
+          add(x,a,23,12,12,10,rock[1]);
+          for(let k=0;k<6;k++){
+            const angle=k*tau/6;
+            add(x+Math.sin(angle)*6,a+Math.cos(angle)*6,32,5,5,k%2?7:12,tint,true);
+          }
+          add(x,a,33,6,6,14,core,true);
+        }
+      }
+      if(id!==1&&id!==4)floorAura(g,x-side*6,z,level,tint,100,.18);
+    }
     flush();
     const animate=r.update;
     r.update=t=>{
@@ -169,7 +203,7 @@ const cavern=(()=>{
     };
   }
   function tunnel(g,length,width,id,{T,glowSprite,selfLit}){
-    const {rock,tint,core}=palette[id],half=width/2,{add,flush}=blocks(T,g,selfLit);
+    const {rock,tint,core}=floor.tet?festival:palette[id],half=width/2,{add,flush}=blocks(T,g,selfLit);
     const count=Math.ceil(length/26),step=length/count;
     add(length/2,0,-14,length+12,width,14,rock[0]);
     for(let i=0;i<count;i++){

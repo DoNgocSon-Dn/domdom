@@ -47,7 +47,8 @@ function step(dt){
     }
     return;
   }
-  if(mode!=="play")return;
+  const chatting=!room&&mode==="dialog";
+  if(!chatting&&mode!=="play")return;
   if(freeze>0){
     freeze-=dt;
     return
@@ -59,7 +60,7 @@ function step(dt){
     fx.burst=true;
     fx.x=p.x;fx.y=p.y;
     applyRadialSkill();
-    if(mode!=="play")return;
+    if(!chatting&&mode!=="play")return;
   }
   sparks=sparks.filter(s=>s.until>time);
   flash=Math.max(0,flash-dt);
@@ -70,6 +71,14 @@ function step(dt){
   if(p.maxArmor&&p.armor<p.maxArmor){
     p.armorWait=Math.max(0,(p.armorWait||0)-dt);
     if(p.armorWait<=0){p.armor=Math.min(p.maxArmor,p.armor+1);p.armorWait=1.15;if(typeof syncSkBars==="function")syncSkBars()}
+  }
+  if(chatting){
+    // Chỉ khóa thao tác của người chơi. Người đối thoại đã được giữ tại chỗ trong tickPosts/tickHeroLife.
+    p.vx=p.vy=p.dashT=0;p.windHits=null;
+    p.shieldT=Math.max(0,(p.shieldT||0)-dt);
+    followPet(dt);tickHeroSkills(dt);tickHub(dt);orbit();
+    for(const f of flies)hubFlyStep(f,dt);
+    return;
   }
   const dashTime=Math.min(dt,p.dashT);
   if(dashTime){
@@ -124,6 +133,7 @@ function step(dt){
     reward={name:(heal?"+"+heal+" tim, ":"")+"+"+(C.chest.coins*(runNight?1.5:1))+" xu",at:time};
     beep(0,false,C.pickup.chime);
   }
+  if(room&&!doorOpen&&rescueParty.guest())updateHeroPrompt();
   if(room&&doorOpen){
     updateHeroPrompt();
     if(pickups.length)collectPickup();
@@ -165,14 +175,20 @@ function step(dt){
       if(e.spawnWarning)continue
     }
     e.lit=Math.max(0,e.lit-dt);
-    const oldX=e.x;
+    const oldX=e.x,oldY=e.y,prior=e.state||e.phase;
+    const festive=floor.tet&&e.type!=="boss";
+    if(festive)tetArts.tick(e,dt);
+    if(mode!=="play")return;
     if(stunned||time<e.holdUntil)continue;
-    const enemyDt=slowed?dt*e.slowFactor:dt;
+    const enemyDt=(slowed?dt*e.slowFactor:dt)*(festive&&e.beat>0&&!["warn","roll","dive","lunge","burst","slam"].includes(prior)?1.28:1);
     if(e.type==="boss")bossStep(e,enemyDt);
-    else if(!stepEnemyTactics(e,enemyDt))enemyStep(e,enemyDt);
+    else if(!stepEnemyTactics(e,enemyDt)){
+      enemyStep(e,enemyDt);
+      if(festive)tetArts.after(e,prior,oldX,oldY);
+    }
     if(mode!=="play")return;
     if(e.x!==oldX)e.facing=Math.sign(e.x-oldX);
-    const contact=!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge";
+    const contact=!e.fall&&(!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge");
     if(contact&&p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(e,p)<e.r+C.playerRadius+24){
       p.perfectDashAt=time;
       setMana(mana+18);
@@ -184,9 +200,13 @@ function step(dt){
     if(contact&&dist(e,p)<e.r+C.playerRadius)hurt(enemyPower(e));
     if(mode!=="play")return;
   }
+  if(room)rescueParty.tick(dt);
   shots=shots.filter(s=>{
     if(mode!=="play"||!advance(s,(s.speed??C.shooter.shotSpeed)*dt,C.shooter.shotRadius))return false;
-    if(p.shieldT>0&&dist(s,p)<=40+C.shooter.shotRadius)return false;
+    if(p.shieldT>0&&dist(s,p)<=40+C.shooter.shotRadius){
+      skillFx.push({kind:"block",x:s.x,y:s.y,at:time,visualLife:.3});
+      return false;
+    }
     if(p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(s,p)<=34+C.shooter.shotRadius){
       p.perfectDashAt=time;
       setMana(mana+18);
@@ -200,7 +220,7 @@ function step(dt){
       const guard=flies.find(f=>f.state==="orbit");
       if(guard){guard.state="spent";guard.restoreAt=time+6;guard.x=p.x;guard.y=p.y;return false}
     }
-    if(dist(s,p)>C.playerRadius+C.shooter.shotRadius)return true;
+    if(dist(s,p)>C.playerRadius+C.shooter.shotRadius)return !rescueParty.shot(s);
     if(s.slowOnHit&&!p.safe)p.webUntil=time+C.spider.slowTime;
     hurt(s.damage);
     return false;
@@ -213,9 +233,13 @@ function step(dt){
   enemies=enemies.filter(e=>e.hp>0);
   if(!doorOpen&&!enemies.length)nextWave();
 }
-let previous;
+let previous,nextFrame=0;
 
 function frame(now){
+  const fps=window.hddPrefs?.fps;
+  if(fps&&now+.5<nextFrame){requestAnimationFrame(frame);return}
+  nextFrame=fps?Math.max(now,nextFrame+1000/fps):now;
+  if(fps&&nextFrame===now)nextFrame+=1000/fps;
   if(coop.guest()){previous=now;requestAnimationFrame(frame);return}
   let elapsed=previous===undefined?0:Math.min(.06,(now-previous)/1000);
   previous=now;

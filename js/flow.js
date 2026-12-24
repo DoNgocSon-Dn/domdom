@@ -26,6 +26,8 @@ function updateHeroPrompt(){
     if(prompt.textContent!==text)prompt.textContent=text;
     return;
   }
+  const help=room&&mode==="play"&&typeof rescueParty!=="undefined"&&rescueParty.prompt();
+  if(help){prompt.hidden=false;prompt.textContent="E · "+help;return}
   if(room&&mode==="play"&&dungeonStation()){
     prompt.hidden=false;
     const text=(nearStation()?"E · ":"Đến giữa phòng · ")+dungeonStation();
@@ -34,6 +36,7 @@ function updateHeroPrompt(){
   }
   prompt.hidden=!nearest;
   let label=nearest?"E: "+nearest.label:"";
+  if(nearest?.id==="roster")label=(globalThis.hddPrefs?.keys.KeyE||"KeyE").replace(/^Key/,"")+" · Mở menu tướng";
   if(nearest?.kind==="portal")label="E · "+nearest.label+"  —  "+expedition.modes[gateMode][0]+"\n1–4 · Đổi chế độ";
   if(nearest?.id==="pond"){
     if(hubState.fishing.state==="bite")label="E: Phao rung! Giật cần";
@@ -47,7 +50,8 @@ function skillCost(){return skill.kind==="shield"?skill.cost:skill.cost*(C.seaso
 
 let runBuffs=[],spentCoins=0;
 function stageName(){return expedition.label(floor)}
-function areaName(){return floor.indoor?dungeonNames[floor.biome]:C.view3d.biomes[floor.biome].name}
+function areaName(){return floor.tet?"Động Hội Xuân":floor.indoor?dungeonNames[floor.biome]:C.view3d.biomes[floor.biome].name}
+const tetRoomNames={bridge:"Chùa Cầu Hội An",khue:"Khuê Văn Các",gong:"Cồng chiêng Tây Nguyên",pottery:"Gốm Chăm",drum:"Trống đồng Ngọc Lũ",hat:"Nón lá",cake:"Bánh chưng",lotus:"Đầm sen",peach:"Đào ngày Tết",apricot:"Mai vàng"};
 const roomTitles={entry:"Lối vào",fight:"Giao chiến",chest:"Kho báu",shop:"Cửa hàng",event:"Kỳ ngộ",exit:"Cổng chuyển màn",boss:"Phòng trùm"};
 function dungeonHud(){
   const c=cellOf(room);
@@ -92,6 +96,7 @@ function advanceDungeon(){
 function useDungeonStation(){
   const loot=relicBag.nearby();
   if(loot){relicBag.inspectLoot(loot);return}
+  if(typeof rescueParty!=="undefined"&&rescueParty.recruit())return;
   if(!dungeonStation()||!nearStation())return;
   const c=cellOf(room);
   if(c.special){specialRooms.open(c);return}
@@ -151,8 +156,6 @@ function syncSkBars(){
 }
 function setMana(value){
   mana=clamp(value,0,C.mana.max);
-  el("mana").max=C.mana.max;
-  el("mana").value=mana;
   syncSkBars();
   updateSkillHud();
   relicBag.updateStatus();
@@ -175,10 +178,14 @@ function attractMana(dt){
 }
 
 function updateSkillHud(){
-  el("hero-skill").textContent=skill.name+" · "+(skillCd?Math.ceil(skillCd)+"s":mana<skillCost()?"Thiếu mana":"Sẵn sàng");
+  const status=skillCd?Math.ceil(skillCd)+"s":mana<skillCost()?"Thiếu mana":"Sẵn sàng";
+  const display=el("hero-skill");
+  display.title=skill.name;
+  display.textContent=room?skill.name+" · "+status:status;
 }
 
 function selectHero(id){
+  if(typeof accountRank!=="undefined"&&!accountRank.owns(id))return;
   const hero=C.heroes.find(h=>h.id===id);
   if(selectedHero!==id)skillFx=skillFx.filter(f=>f.kind!=="ice");
   selectedHero=id;
@@ -200,13 +207,15 @@ function selectHero(id){
   p.dashT=p.dashCd=0;
   syncSkBars();
   el("hero-name").textContent=hero.name;
+  if(typeof accountRank!=="undefined")accountRank.draw();
+  if(typeof sanctuary!=="undefined")sanctuary.face();
   flies=[];
   addFlies(C.count);
   orbit();
 }
 
-function start(n=0,atEntry=false,seed,biome,indoorStart=false,kind="story"){
-  floor=expedition.create(seed,biome,indoorStart,kind);
+function start(n=0,atEntry=false,seed,biome,indoorStart=false,kind="story",tet=false){
+  floor=expedition.create(seed,biome,indoorStart,kind,1,tet);
   caveDecor=floor.cells.map(decorateCell);
   terrains.clear();
   room=0;
@@ -244,7 +253,6 @@ function enterRoom(n,atEntry=true,x=entryX,y=midY){
   setMana(resetRun?C.mana.max:mana);
   const cell=cellOf(n);
   if(cell)cell.visited=true;
-  drawMinimap();
   const season=C.seasons[roomBiome(n)],label=season?(floor.kind==="rush"?"Boss Rush · ":"Màn ")+stageName()+" · "+areaName()+" · "+season.text:"";
   el("season").textContent=label;
   if(season&&cell.type==="entry")showAreaBanner(season);
@@ -261,11 +269,13 @@ function enterRoom(n,atEntry=true,x=entryX,y=midY){
   sparks=[];
   Object.assign(p,{x:atEntry?x:C.start[0],y:atEntry?y:C.start[1],vx:0,vy:0,dx:1,dy:0,webUntil:0,safe:0,dashT:0,dashCd:0});
   if(!n){[p.x,p.y]=atEntry?HUB.portalSpawn:HUB.spawn;for(const d of hubState.dummies)d.hitAt=-Infinity}
-  resetPet();p.shieldT=0;
+  p.shieldT=0;
   cooldown=freeze=flash=combo=comboTime=0;
   el("cover").hidden=true;
-  updateHeroPrompt();
+  if(typeof rescueParty!=="undefined")rescueParty.enter(resetRun);
+  drawMinimap();updateHeroPrompt();
   if(n)buildPaths();
+  resetPet();
   enemies=[];warning=0;reward=null;
   doorOpen=!cell||cell.cleared;
   if(!doorOpen)nextWave();
@@ -285,6 +295,7 @@ function nextWave(){
   if(!formation){
     if(!cell.cleared){
       earnCoins(5);
+      if(typeof questLog!=="undefined"&&(cell.type==="fight"||cell.type==="boss"))questLog.note("clear");
       if(cell.bossDown){
         recordBossWin();
         relicBag.drop(cell,relics[19+floor.biome]);
@@ -342,10 +353,15 @@ function drawMinimap(){
   el("map-panel").hidden=!current;
   if(!current)return;
   const map=el("minimap"),ctx=map.getContext("2d");
-  el("map-name").textContent=stageName()+" · "+areaName();
+  el("map-name").textContent=areaName()+(floor.tet?"\n"+tetRoomNames[current.motif]:"");
   map.setAttribute("aria-label","Bản đồ "+areaName()+", phòng "+room);
-  ctx.clearRect(0,0,128,128);
   const visible=floor.cells.filter(c=>c.visited||Object.values(c.doors).some(id=>floor.cells[id]?.visited));
+  // Keep one tile of space per visible room, including the unexplored frontier.
+  const xs=visible.map(c=>c.gx),ys=visible.map(c=>c.gy);
+  const left=Math.min(...xs),top=Math.min(...ys);
+  map.width=32*(Math.max(...xs)-left+1);
+  map.height=32*(Math.max(...ys)-top+1);
+  ctx.translate(-32*left,-32*top);
   for(const c of visible)for(const id of Object.values(c.doors)){
     const other=floor.cells[id];
     if(!other||id<c.id||!visible.includes(other)||!(c.visited||other.visited))continue;
@@ -359,7 +375,9 @@ function drawMinimap(){
     const x=16+32*c.gx,y=16+32*c.gy;
     ctx.fillStyle=c.visited?"#ccd4dc":"#404852";ctx.fillRect(x-10,y-10,20,20);
     ctx.fillStyle=c.visited?"#121820":"#eee";ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=2;
-    if(c.special&&specialRooms.mark(ctx,c,x,y)){
+    if(typeof rescueParty!=="undefined"&&rescueParty.encounter?.cell===c){
+      ctx.fillStyle="#78ecd2";ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle="#14203c";ctx.textAlign="center";ctx.font="bold 16px sans-serif";ctx.fillText("!",x,y+6);
+    }else if(c.special&&specialRooms.mark(ctx,c,x,y)){
       // Ký hiệu riêng của phòng đặc biệt.
     }else if(["shop","event","exit","boss"].includes(c.type)){
       ctx.fillStyle=c.id===floor.exit?"#ffe383":"#9ef7e1";ctx.fillRect(x-10,y-10,20,20);

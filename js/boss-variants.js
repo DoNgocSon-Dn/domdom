@@ -9,17 +9,20 @@ const bossVariants=(()=>{
     ["toad","sporeLord","thornOrchid"]
   ];
   const titles={
+    tetRider:"Tổ Lái Jét Jét",
     scarecrow:"Bù Nhìn Rơm",fireFox:"Hồ Ly Lửa",harvestKing:"Vua Bí Ngô",
     walrus:"Hải Mã Băng",snowOwl:"Cú Chúa Tuyết",crystalCrab:"Cua Pha Lê",
     mothqueen:"Nữ Hoàng Bướm",nebulaEye:"Mắt Tinh Vân",eclipseBat:"Dơi Nhật Thực",
     toad:"Cóc Khổng Lồ",sporeLord:"Nấm Chúa",thornOrchid:"Lan Gai"
   };
   const accents={
+    tetRider:"#ffce58",
     fireFox:"#ff9349",harvestKing:"#ffcb4c",snowOwl:"#a9edff",crystalCrab:"#59e5ff",
     nebulaEye:"#f6a1ff",eclipseBat:"#a18aff",sporeLord:"#9aff85",thornOrchid:"#ff7398"
   };
   const names=biome=>families[biome].map(k=>titles[k]);
   function pick(f){
+    if(f.tet)return "tetRider";
     const roll=(f.seed+Math.imul(f.stage,17)+f.biome*5)>>>0;
     const selected=families[f.biome][f.bossIndex??roll%3];
     return selected===C.bossKinds[f.biome]?null:selected;
@@ -35,6 +38,16 @@ const bossVariants=(()=>{
     const cone=(a,r,w,delay=0)=>warn("cone",e.x,e.y,a,r,w,0,delay);
     const dx=Math.cos(angle),dy=Math.sin(angle);
     switch(e.variant){
+      case "tetRider":{
+        const d=e.drift=tetFoes.drift(angle,angry);
+        for(let i=0;i<d.count;i++){
+          const a=angle+(i-(d.count-1)/2)*.67;
+          hazards.push({variant:e.variant,kind:"cone",exhaust:true,x:e.x,y:e.y,a,
+            r:angry?222:192,w:.76,warn:d.delay+i*d.gap,active:false,burst:3});
+        }
+        if(typeof riderRev==="function")riderRev(d.delay);
+        break;
+      }
       case "fireFox":
         // Vệt lửa chạy dọc hướng nhìn, nổ thành chùm ở cuối đường.
         for(let i=1;i<=(angry?6:4);i++){
@@ -98,6 +111,7 @@ const bossVariants=(()=>{
     }
   }
   function step(e,dt){
+    if(e.drift)e.drift.elapsed+=dt;
     for(let i=hazards.length-1;i>=0;i--){
       const h=hazards[i];
       if(h.variant!==e.variant)continue;
@@ -108,20 +122,30 @@ const bossVariants=(()=>{
       h.warn=Math.max(0,h.warn-dt);
       if(h.warn>0)continue;
       h.active=true;h.life=.18;
+      if(h.exhaust&&typeof exhaustPop==="function")exhaustPop();
       if(inHazard(h,p))hurt(enemyPower(e));
       if(mode!=="play")return;
       for(let k=0;k<h.burst;k++){
-        const a=h.a+tau*k/h.burst;
+        const a=h.a+(h.exhaust?(k-1)*.23:tau*k/h.burst);
         shots.push({x:h.x,y:h.y,dx:Math.cos(a),dy:Math.sin(a),damage:enemyPower(e),speed:bossEnraged(e)?212:185});
       }
     }
     if(!hazards.some(h=>h.variant===e.variant)){
+      if(e.drift){
+        delete e.drift;
+        aim(e);e.phase="warn";e.timer=C.boss.warning;
+        e.dashChain=bossEnraged(e)?(floor.stage>=15?2:1):0;
+        e.nextSpecial=true;
+        if(typeof riderRev==="function")riderRev(e.timer);
+        return;
+      }
       e.phase="orbit";e.timer=C.boss.period*(bossEnraged(e)?.49:.75)*e.periodScale;
     }
   }
   function telegraph(ctx){
     for(const h of hazards){
       if(!h.variant)continue;
+      if(h.exhaust){tetFoes.mark(ctx,h);continue}
       ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);ctx.beginPath();
       if(h.kind==="line")ctx.rect(0,-h.w/2,h.len,h.w);
       else if(h.kind==="cone"){ctx.moveTo(0,0);ctx.arc(0,0,h.r,-h.w/2,h.w/2);ctx.closePath()}
@@ -134,6 +158,7 @@ const bossVariants=(()=>{
   // Khối tâm (x,y,z), khớp xoay tương thích với buildModel và animModel.
   const cache=new Map();
   function model(id){
+    if(id==="tetRider")return tetFoes.model("boss");
     if(!Object.hasOwn(accents,id))return null;
     if(cache.has(id))return cache.get(id);
     const parts=[];
@@ -304,6 +329,7 @@ const bossVariants=(()=>{
   }
   // Canvas tái sử dụng đúng các khối của WebGL, chiếu từ trên xuống.
   function canvas(ctx,e){
+    if(e.variant==="tetRider")return tetFoes.canvas(ctx,e);
     const object=model(e.variant);
     if(!object.image){
       const cv=document.createElement("canvas");cv.width=128;cv.height=106;

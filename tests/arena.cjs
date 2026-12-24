@@ -10,8 +10,8 @@ let groundPaths,golemPaths,rooms=0,enemies=[],bossHit=false,hazards=[],coinDrops
 let p={x:480,y:320,safe:0,armor:5,hp:3};
 function syncSkBars(){}
 function moonDamage(d){return d}
-for(let seed=0;seed<160;seed++){
-  floor=makeFloor(seed,1+seed%4,1+Math.floor(seed/4)%20,seed>=80);
+for(let seed=0;seed<200;seed++){
+  floor=seed>=160?makeFloor(seed,1,1+seed%20,true,true):makeFloor(seed,1+seed%4,1+Math.floor(seed/4)%20,seed>=80);
   for(const c of floor.cells){
     room=c.id+1;arena.enter(room);
     if(c.type!=="fight"&&c.type!=="exit"){

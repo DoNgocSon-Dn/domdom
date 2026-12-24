@@ -29,6 +29,9 @@ const PORTRAIT_CAST={
   walker:{skin:"#efc1a0",shade:"#d19c7a",hair:"#3f2b4d",hairM:"#2c1c38",hairD:"#1b1024",eye:"#6e4b8a",eyeL:"#ffd275",outfit:"#583470",outfitL:"#72468f",trim:"#ffd275",bg1:"#2c1c3d",bg2:"#120e20",style:"cap",acc:"#583470"}
 };
 
+for(const [id,accent] of Object.entries(guardColors)){
+  PORTRAIT_CAST[id]={...PORTRAIT_CAST.quest,style:"helm",acc:accent,outfit:accent,trim:"#ffcd72"};
+}
 const PORTRAIT_MATCH=[
   [/Người Gác Đèn/i,"den"],[/Phù Thủy Sương/i,"suong"],[/Kiếm Khách Gió/i,"gio"],
   [/Hiệp Sĩ Ánh Lửa/i,"lua"],[/Kỹ Sư Cơ Giáp/i,"kysu"],[/Ninja Bóng Đêm/i,"ninja"],
@@ -256,14 +259,36 @@ const PORTRAIT_IMAGES={
   suong:"assets/pixel/chibi/suong.jpg?v=20261213f",
   gio:"assets/pixel/chibi/gio.jpg?v=20261213f",
   lua:"assets/pixel/chibi/lua.jpg?v=20261213f",
-  kysu:"assets/pixel/chibi/kysu.jpg?v=20261213f",
-  hon:"assets/pixel/chibi/hon.jpg?v=20261213f",
+  kysu:"assets/pixel/chibi/kysu-faces.webp?v=20261223c",
+  hon:"assets/pixel/chibi/hon-faces.webp?v=20261223zr",
   ninja:"assets/pixel/chibi/ninja.jpg?v=20261213f",
-  cung:"assets/pixel/chibi/cung.jpg?v=20261213f",
-  kim:"assets/pixel/chibi/kim.jpg?v=20261213f",
+  cung:"assets/pixel/chibi/cung-faces.webp?v=20261223f",
+  kim:"assets/pixel/chibi/kim-faces.webp?v=20261223zt",
   nguyet:"assets/pixel/chibi/nguyet.jpg?v=20261213f"
 };
 const portraitImgOk={};
+// Atlas 4 × 4 từ cùng bộ biểu cảm của mô hình trong tools/engineer_portraits.py.
+const engineerFaces=["wonder","grin","happy","curious","excited","focused","wink","smirk",
+  "shy","sad","oops","glee","talk","blink","left","right"];
+const elfFaces=["wink","calm","happy","excited","talk","blink","focused","smirk",
+  "shy","sad","listen","aim","whistle","sleep","volley","hurt"];
+const dragonFaces=["calm","happy","shy","excited","focused","smirk","sad","hurt",
+  "talk","blink","dream","aura","sleep","guard","chant","observe"];
+const foxFaces=["calm","happy","shy","excited","focused","smirk","sad","hurt",
+  "talk","blink","idea","study","oops","sneeze","sleep","mix"];
+const rigFaces={kysu:engineerFaces,cung:elfFaces,hon:dragonFaces,kim:foxFaces};
+function drawRigPortrait(ctx,img,mood,talking,t,id){
+  const beat=t%3.2;
+  let face=id==="kysu"&&mood==="calm"?"curious":mood;
+  if(beat>3.06)face="blink";
+  else if(talking&&Math.sin(t*25)>.48)face="talk";
+  else if(id==="kim"&&beat>.52&&beat<1.22)face=({calm:"study",excited:"idea",shy:"oops",focused:"mix"})[mood]||face;
+  else if(id==="hon"&&beat>.64&&beat<1.37)face=({calm:"observe",shy:"dream",excited:"focused",focused:"guard"})[mood]||face;
+  else if(id==="cung"&&beat>.47&&beat<1.22)face=({happy:"wink",calm:"listen",smirk:"wink",excited:"whistle",focused:"aim"})[mood]||face;
+  else if(id==="kysu"&&beat>.64&&beat<1.28)face=({happy:"glee",calm:"right",smirk:"wink",excited:"wonder",shy:"oops"})[mood]||face;
+  const i=Math.max(0,rigFaces[id].indexOf(face)),w=img.naturalWidth/4;
+  ctx.drawImage(img,i%4*w,Math.floor(i/4)*w,w,w,0,0,512,512);
+}
 for(const [k,src] of Object.entries(PORTRAIT_IMAGES)){
   const im=new Image();
   im.onload=()=>{portraitImgOk[k]=im};
@@ -271,10 +296,10 @@ for(const [k,src] of Object.entries(PORTRAIT_IMAGES)){
   im.src=src;
 }
 
-// Ảnh NPC nằm trong một atlas 3 × 2. Ô cuối dành cho đom đóm ở menu.
-const townFaces=["smith","librarian","quest","gardener","walker"];
+// Blender exports four poses per resident in the same order as the hub posts.
+const townFaces=hubState.npcs.map(n=>n.id);
 const townArt=new Image();
-townArt.src="assets/pixel/chibi/townsfolk.png";
+townArt.src="assets/pixel/chibi/town-viet.webp?v=1";
 const portraitCtrl={id:null,mood:"calm",fullText:"",talking:false,raf:0};
 const quietFaces=matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -332,16 +357,18 @@ function startPortraitAnim(id,mood,fullText,typewrite=true){
       ctx.save();
       if(img?.naturalWidth){
         if(index>=0){
-          const w=img.naturalWidth/3,h=img.naturalHeight/2;
-          ctx.drawImage(img,index%3*w,Math.floor(index/3)*h,w,h,0,0,512,512);
-        }else ctx.drawImage(img,0,0,512,512);
-        if(typeof drawSpeakingFace==="function")drawSpeakingFace(ctx,id,mood,portraitCtrl.talking,reduced?0:t);
+          const frame=!reduced&&t%3.4>3.23?2:portraitCtrl.talking&&Math.sin(t*26)>.12?1:["smirk","happy","excited"].includes(mood)?3:0;
+          const w=img.naturalWidth/4;
+          ctx.drawImage(img,frame*w,index*w,w,w,0,0,512,512);
+        }else if(rigFaces[id])drawRigPortrait(ctx,img,mood,portraitCtrl.talking,reduced?0:t,id);
+        else ctx.drawImage(img,0,0,512,512);
+        if(index<0&&!rigFaces[id]&&typeof drawSpeakingFace==="function")drawSpeakingFace(ctx,id,mood,portraitCtrl.talking,reduced?0:t);
       }else{
         ctx.scale(8,8);drawHeroPortrait(ctx,id,mood,portraitCtrl.talking,reduced?0:t);
       }
       ctx.restore();
     }
-    if(!reduced||(index>=0?!img.complete:img===undefined))portraitCtrl.raf=requestAnimationFrame(loop);
+    if(!reduced||(index>=0?!img.complete:!!PORTRAIT_IMAGES[id]&&img===undefined))portraitCtrl.raf=requestAnimationFrame(loop);
   }
   loop(start);
 }

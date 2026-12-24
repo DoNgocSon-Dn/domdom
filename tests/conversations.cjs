@@ -49,7 +49,8 @@ for(const {id} of actors){
     assert.equal(actor.state,"Interact");
     assert.equal(actor.face.x,1);
   }else assert.equal(actor.dir,Math.PI/2);
-  const welcome=verify(id,3);
+  const size=actor.face?3:4;
+  const welcome=verify(id,size);
   const original=JSON.stringify(game.save);
   choose(0);
   for(let pass=0;pass<4;pass++){
@@ -58,16 +59,16 @@ for(const {id} of actors){
     answers.add(verify(id,3));
     choose(pass===3?1:0);
   }
-  assert.equal(verify(id,3),welcome);
+  assert.equal(verify(id,size),welcome);
   choose(2);
   const info=verify(id,2);
   if(id==="suong"){
     assert(info.includes("Vòng Băng ★"));
     assert(info.includes("5 tim")&&info.includes("9 đom đóm"));
   }
-  choose(0);verify(id,3);
+  choose(0);verify(id,size);
   game.closePanel();game.meet(id);
-  assert.notEqual(verify(id,3),welcome);
+  assert.notEqual(verify(id,size),welcome);
   assert.equal(JSON.stringify(game.save),original);
   assert.equal(game.writes,0);
   if(services[id]){
@@ -80,11 +81,11 @@ for(const {id} of actors){
   }
   game.closePanel();
 }
-assert.equal(actors.length,15);
-assert.equal(questions.size,30);
-assert.equal(answers.size,60);
+assert.equal(actors.length,22);
+assert.equal(questions.size,44);
+assert.equal(answers.size,88);
 assert.equal(game.writes,0);
 game.meet("suong");choose(1);
 assert.equal(game.writes,1);assert.equal(game.save.hero,"suong");
 assert.equal(game.screen,null);
-console.log("10 heroes, 5 NPCs, 30 stories, 60 replies, 4 services and hero selection OK");
+console.log("10 heroes, 12 NPCs, 44 stories, 88 replies, 4 services and hero selection OK");

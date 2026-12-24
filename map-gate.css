@@ -1,3 +1,4 @@
+#map-panel #map-name{white-space:pre-line;text-wrap:balance}
 /* Thẻ tên vùng chỉ xuất hiện khi đã vào phòng đầu, không chặn điều khiển. */
 main #season-banner:not([hidden]){
   display:flex;align-items:stretch;top:auto;bottom:6%;transform:translateX(-50%);

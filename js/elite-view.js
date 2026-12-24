@@ -78,11 +78,14 @@ function drawEliteMarkers(ctx,project=(x,y)=>[x,y]){
     }
     ctx.restore();
     if(!e.elite)continue;
-    const name=eliteTypes[e.elite].name;
+    const prefix=floor.tet&&C.tetNames[e.type]?C.tetNames[e.type]+" · ":"";
+    const name=prefix+eliteTypes[e.elite].name;
     const w=Math.max(61,Math.ceil(ctx.measureText(name).width)+14);
     const left=Math.round(x-w/2);
     const h=e.maxArmor?27:23;
     let top=Math.round(y-r*1.3-h-(e.type==="bat"?14:1));
+    // Tránh để HUD ở góc trái che nhãn dài của rối tinh anh.
+    if(floor.tet&&left<335&&top<110&&top+h>0)top=Math.round(y+r+6);
     // Khi hai quái áp sát, xếp nhãn theo tầng để cả hai thanh máu vẫn đọc được.
     for(let i=0;i<labels.length;){
       const other=labels[i++];
@@ -116,6 +119,12 @@ function drawBossGauge(ctx,boss,width){
   const w=Math.min(280,Math.max(140,width-352)),x=Math.round((width-w)/2);
   ctx.save();
   if(width<720)ctx.translate(0,110);
+  if(width>1260){
+    const scale=Math.min(2,width/1260);
+    ctx.translate(width/2,0);
+    ctx.scale(scale,scale);
+    ctx.translate(-width/2,0);
+  }
   ctx.font='bold 15px "Segoe UI",sans-serif';ctx.textAlign="center";
   ctx.strokeStyle="#121624";ctx.lineWidth=4;ctx.lineJoin="round";
   ctx.strokeText(text,width/2,29,w+10);ctx.fillStyle=enraged?"#ffd6a8":"#fff3db";

@@ -112,11 +112,12 @@ for(const [kind,limit] of Object.entries(endings)){
       assert.equal(game.dungeonStation(),null);
       const army=state.read().enemies;
       const boss=army.find(e=>e.type==="boss");
-      assert.equal(!!boss,rush||stage%5===0);
+      assert.equal(!!boss,f.tet||rush||stage%5===0);
+      if(f.tet)assert.equal(boss.variant,"tetRider");
       if(rush){
         assert.equal(army.length,1);
         const name=v.titles[boss.variant||boss.bossKind];
-        assert.equal(name,v.names(f.biome)[(n-1)%3]);seen.add(name);
+        assert.equal(name,f.tet?"Tổ Lái Jét Jét":v.names(f.biome)[(n-1)%3]);seen.add(name);
       }
       state.clear();state.center();
       assert(game.dungeonStation());
@@ -155,14 +156,14 @@ game.enterRoom=(n,...rest)=>{
   return enter(n,...rest);
 };
 for(const [index,kind] of Object.keys(x.modes).entries()){
-  for(let roll=0;roll<8;roll++){
+  for(let roll=0;roll<9;roll++){
     game.start(0,true);
     assert.equal(game.interactTarget,portal);
     game.setGateMode(index);
     assert.equal(state.read().gateMode,kind);
     assert(getElementById("hero-prompt").textContent.includes(x.modes[kind][0]));
     const before=entries;
-    state.rollOnce((roll+.5)/8);
+    state.rollOnce((roll+.5)/9);
     game.enterRandomDungeon();
     const floor=game.floor;
     assert.equal(entries,before+1);
@@ -172,9 +173,25 @@ for(const [index,kind] of Object.keys(x.modes).entries()){
     assert.equal(floor.kind,kind);
     assert.equal(floor.biome,roll%4+1);
     assert.equal(floor.indoor,roll>=4);
+    assert.equal(floor.tet,roll===8);
+    if(floor.tet){
+      assert.equal(game.areaName(),"Động Hội Xuân");
+      assert.equal(floor.cells[0].motif,"bridge");
+      assert.equal(floor.cells[floor.exit].motif,"drum");
+      assert.equal(new Set(floor.cells.map(c=>c.motif)).size,floor.cells.length);
+    }
+    let count=0;
+    for(let i=0,f=floor;i<(kind==="rush"?12:20);i++,f=x.next(f)){
+      if(f.tet){
+        assert.equal(f.biome,1);
+        assert(f.indoor);
+        count++;
+      }
+    }
+    assert.equal(count,1);
     const banner=getElementById("season-banner");
     assert.equal(banner.hidden,false);
-    assert.equal(banner.children[0].index,roll);
+    assert.equal(banner.children[0].index,roll===8?9:roll);
     assert.equal(banner.children[1].children[1].textContent,game.areaName());
     game.enterRandomDungeon();
     assert.equal(game.floor,floor);

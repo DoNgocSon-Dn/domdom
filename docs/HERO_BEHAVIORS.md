@@ -2,26 +2,20 @@
 
 Code nằm ở `js/hero-life.js`. Hàm `tickHeroLife` được gọi từ `tickHub`, còn hình ảnh do `lifeFigure` trong `js/three-view.js` vẽ.
 
-## Các trạng thái
-| Trạng thái | Diễn biến |
-|---|---|
-| Idle | Đứng chờ 1,5–3 giây, rồi chọn việc tiếp theo |
-| Walk | Đi theo đường tìm được trên lưới 40px, đường được nắn thẳng chỗ không vướng |
-| Work, Practice, Rest | Làm hoạt động tại chỗ trong 7–14 giây, mỗi loại có động tác riêng: gõ nhịp, lao tới, ngồi thở |
-| Socialize | Hai anh hùng cùng khu hẹn gặp ở Sảnh chính hoặc đài phun nước, quay mặt vào nhau, hiện bong bóng ♪ hoặc … |
-| React | Khi người chơi tới gần dưới 70px: dừng lại, quay mặt về phía người chơi, hiện "!" |
-| Interact | Khi người chơi bấm E: mở bảng chọn Chọn / Trò chuyện / Thông tin |
-| ReturnToActivity | Khi người chơi đi xa trên 110px: quay về việc đang làm dở, còn bao nhiêu thời gian thì làm tiếp bấy nhiêu |
+## Công việc trong sảnh
 
-## Luật
-- **Chọn việc:** mỗi anh hùng có 4 hoạt động (`HERO_LIFE`), chọn theo trọng số. Ban đêm nghỉ nhiều gấp 3. Việc vừa làm xong ít được chọn lại.
-- **Không kẹt:** nếu đứng yên quá 0,8 giây khi đang đi, anh hùng đi thẳng tới điểm kế tiếp.
-- **Không cản người chơi:** anh hùng không phải vật cản.
-- **Không trùng:** anh hùng người chơi đang dùng sẽ ẩn khỏi lâu đài. Khi đổi sang anh hùng khác, người cũ quay về phòng của mình.
+Mười anh hùng có bốn hoạt động mỗi người trong `HERO_LIFE`. Người đang điều khiển ẩn khỏi nhóm tự sinh hoạt. Chín người còn lại bắt đầu làm việc ngay tại điểm đầu tiên.
+
+- `Work` và `Practice` kéo dài 26–33 giây. `Rest` kéo dài 14 giây.
+- `Walk` nối các điểm làm việc bằng lưới 40 px. Nhân vật nhìn về phía dụng cụ, đồng đội hoặc mục tiêu trong `workFocus`.
+- Đến gần sẽ thấy tên và hoạt động hiện tại. Nhấn E chuyển sang `Interact`. Đóng bảng sẽ khôi phục hướng nhìn, thời gian còn lại và đường đi.
+- `workTalk` ghép hai người ở gần nhau khi có đường nhìn thông thoáng. Hai người lần lượt nói trong khoảng 6 giây. Cùng một cặp chờ ít nhất 32 giây trước lần đối đáp tiếp theo.
+
+## Cư dân và lính gác
+
+`posts` trong `js/hub.js` khai báo 5 cư dân và 7 lính gác. Mỗi vị trí có 3 thao tác trong một chu kỳ 12 giây. `js/town-figures.js` dựng mô hình theo khớp. Chạy `blender -b --factory-startup -P tools/town-preview.py -- <thư_mục>` với Node và ffmpeg để xuất cảnh và 48 khung chân dung cho 12 nhân vật vào `assets/pixel/chibi/town-viet.webp`. Các hàng theo thứ tự `posts`, với bốn cột lần lượt là nghỉ, nói, chớp mắt và nghiêng đầu. Thêm `--preview-only` sau thư mục để chỉ xuất cảnh và ảnh tổng. Khi thay đổi thứ tự chốt hoặc trang phục, xuất lại ảnh và tăng phiên bản ảnh trong `js/portraits.js`.
+
+`castleJobs` trong `js/conversations.js` quản lý việc phụ. Mỗi việc nhận một lần. Khóa `jobs` trong `hdd_save` lưu tiến độ theo ID người giao. Vắng ID nghĩa là chưa nhận, số nguyên không âm là số lần đã thực hiện và -1 là đã nhận thưởng. Người chơi mở sổ bằng phím I. Chuỗi chính vẫn dùng `quest`.
 
 ## Kiểm tra
-Cho chạy 900 giây mô phỏng và yêu cầu:
-- 9 anh hùng, mỗi người làm ít nhất 3 hoạt động;
-- có ít nhất một lần trò chuyện;
-- dưới 1% số lần lấy mẫu rơi vào vật cản;
-- phản ứng và quay về đúng khi người chơi tới gần rồi đi xa.
+Chạy `node tests/castle-life.cjs` để kiểm tra tiến độ, nhận thưởng, tiếp tục công việc và 900 giây mô phỏng. `node tests/conversations.cjs` kiểm tra các nhánh trò chuyện, lựa chọn anh hùng và dịch vụ.

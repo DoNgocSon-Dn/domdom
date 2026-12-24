@@ -4,72 +4,105 @@
 // Mỗi hoạt động: [trạng thái, tên, x, y, câu nói, biểu cảm].
 const HERO_LIFE={
   den:{zone:"Hành lang đèn",area:"castle",acts:[
-    ["Work","Thắp đèn hành lang",790,600,"Mỗi tối mình thắp lại từng ngọn đèn, để không ai lạc trong lâu đài.","happy"],
-    ["Work","Lau chao đèn",1110,600,"Chao đèn sạch thì đom đóm mới chịu đậu lâu.","calm"],
-    ["Practice","Tập xoay đèn",1100,930,"Xoay đèn thật nhanh là quái chói mắt ngay!","excited"],
-    ["Rest","Ngồi nghỉ bên cột",700,1030,"Ngồi đây nghe tiếng gió lùa qua hành lang dễ chịu lắm.","happy"]]},
+    ["Work","Thắp đèn hành lang",817,574,"Còn một ngọn ở cuối hành lang. Mình để dành cho ai về muộn.","happy"],
+    ["Work","Lau chao đèn",1102,694,"Ơ kìa, mình vừa lau chỗ ấy mà. Bấc, nhấc chân lên!","calm"],
+    ["Practice","Dẫn đóm về chốt",960,888,"Nào, từng bé một… Ủa, sao thừa một đứa?","excited"],
+    ["Rest","Hong bấc đèn",812,879,"Cho mình xin một góc tay áo hong nhờ cái bấc với.","happy"]]},
   lua:{zone:"Đại điện",area:"castle",acts:[
-    ["Work","Canh ngai vàng",1050,210,"Ngai vàng này chưa bao giờ bị bỏ trống, ta lo việc đó.","focused"],
-    ["Practice","Tập kiếm khiên",860,390,"Khiên vững thì đàn đóm mới yên tâm bay ra.","focused"],
-    ["Work","Đánh bóng khiên",1060,400,"Một vết xước trên khiên là một bài học.","calm"],
-    ["Rest","Ngồi bậc thềm",700,130,"Nghỉ một chút rồi ta lại canh tiếp.","happy"]]},
+    ["Work","Canh ngai vàng",1050,210,"Cứ vào đi. Để ta trông cửa cho.","focused"],
+    ["Practice","Tập đẩy khiên",860,390,"Thử đẩy đi. Cả hai tay. Ta đỡ được.","focused"],
+    ["Work","Đánh bóng khiên",1210,325,"Vết này à? Hôm ấy ta đỡ kịp. Vậy là được rồi.","calm"],
+    ["Rest","Kiểm tra khóa khiên",791,256,"Hồi mới vào đội, ta cài ngược cái khóa này suốt một mùa đông.","happy"]]},
   suong:{zone:"Thư viện",area:"castle",acts:[
-    ["Work","Đọc sách cổ",150,700,"Cuốn này viết về băng ngàn năm dưới hang sâu.","focused"],
-    ["Practice","Luyện phép băng",480,960,"Chậm thôi… băng mà vội là nứt ngay.","calm"],
-    ["Work","Chép bùa chú",220,880,"Mỗi nét bùa phải lạnh và thẳng như mũi tên.","focused"],
-    ["Rest","Ngủ gật bên kệ",100,1020,"Ưm… mình chỉ chợp mắt một chút thôi.","shy"]]},
+    ["Work","Đọc sách cổ",150,700,"Chờ tớ đọc nốt dòng này. Ừm… Hay cậu ngồi xuống đọc cùng đi?","focused"],
+    ["Practice","Luyện phép băng",464,920,"Coi chừng tay áo. Bông tuyết này… tớ vẫn chưa biết cách làm nó tan.","calm"],
+    ["Work","Chép bùa chú",220,880,"Sai một nét thôi mà nghiên mực đóng băng luôn rồi…","focused"],
+    ["Rest","Ngủ gật bên kệ",100,1020,"Tớ thức mà… Mình đang đọc đến trang nào ấy nhỉ?","shy"]]},
   kysu:{zone:"Xưởng cơ khí",area:"castle",acts:[
-    ["Work","Sửa robot",330,320,"Bánh răng số bảy lại kẹt rồi! Đưa mình cái cờ lê nào.","excited"],
-    ["Work","Hàn ống hơi",200,240,"Đừng nhìn thẳng vào mối hàn nha, chói lắm đó.","focused"],
-    ["Practice","Chạy thử robot",480,420,"Lần này robot sẽ không đâm vào tường nữa… chắc vậy.","shy"],
-    ["Rest","Uống nước nghỉ tay",100,440,"Kỹ sư cũng cần nạp năng lượng chứ!","happy"]]},
+    ["Work","Cân cánh đóm",428,350,"Ô, bẻ cong tí xíu thôi mà nó lượn được cả vòng! Cho thử hai vòng nha?","excited"],
+    ["Work","Thử cần điều khiển",200,240,"Ủa, gạt trái ra hình trái tim. Thế gạt phải ra hình gì ta?","happy"],
+    ["Practice","Tập bay theo nhịp",480,420,"Gõ lên đe đi, nhanh chậm tùy cậu. Xem cả đàn bắt nhịp nè!","excited"],
+    ["Rest","Nghe tiếng máy",100,440,"Tách tách… Giống mưa gõ mái đồng ở quê ghê.","happy"]]},
   hon:{zone:"Phòng nghi lễ",area:"castle",acts:[
-    ["Work","Làm lễ bên pha lê",1570,380,"Các linh hồn đang lắng nghe. Đừng làm ồn.","focused"],
-    ["Work","Cầu nguyện",1420,140,"Ta cầu cho những ai đã ngã xuống trong hầm.","sad"],
-    ["Practice","Gọi hồn luyện tập",1760,200,"Ba chiến binh này theo ta từ lâu lắm rồi.","smirk"],
-    ["Rest","Thiền định",1800,440,"Tĩnh lặng… là sức mạnh của người gọi hồn.","calm"]]},
+    ["Work","Làm lễ bên pha lê",1660,342,"Khẽ thôi. Vẫn còn người bên kia.","focused"],
+    ["Work","Cầu nguyện",1340,347,"Ta nhớ tên họ. Từng người một.","sad"],
+    ["Practice","Luyện thủ ấn",1790,200,"Chưa. Đợi ta hạ tay.","focused"],
+    ["Rest","Thiền định",1824,386,"Ngồi đi. Không cần nói gì cả.","calm"]]},
   nguyet:{zone:"Ban công",area:"castle",acts:[
-    ["Work","Ngắm trăng",1840,620,"Trăng đỏ sắp lên. Ta thích những đêm như thế.","smirk"],
-    ["Rest","Uống trà",1400,1000,"Trà hoa hồng, nhưng ta thích màu của nó hơn vị.","calm"],
-    ["Practice","Múa lưỡi hái",1760,960,"Lưỡi hái này nhẹ như một cánh dơi.","smirk"],
-    ["Work","Dạo ban công",1840,860,"Từ đây nhìn được cả khu vườn hoàng gia.","happy"]]},
+    ["Work","Ngắm trăng",1840,620,"Trăng của ta đẹp hơn hẳn, phải không?","smirk"],
+    ["Rest","Uống trà",1444,1003,"Tách kia là của ngươi. Ta đâu có thói quen rót thừa.","calm"],
+    ["Practice","Múa lưỡi hái",1760,960,"Lùi nửa bước đi. Ta quý lưỡi hái này lắm.","smirk"],
+    ["Work","Đo bóng trăng",1720,828,"Trăng lệch ư? Hẳn là ban công xây chưa thẳng.","happy"]]},
   gio:{zone:"Sân luyện kiếm",area:"garden",acts:[
-    ["Practice","Chém hình nộm",250,2000,"Mười nhát trúng cả mười! Này, đến lượt bạn phá kỷ lục đấy!","excited"],
-    ["Practice","Tập bộ pháp",450,2100,"Đố bạn chạm được vào tà áo mình trước khi mình đếm đến ba!","smirk"],
-    ["Work","Lau kiếm",100,1880,"Sáng bóng rồi! Khoan, để mình soi thử xem buộc tóc lệch bên nào ngầu hơn.","happy"],
-    ["Rest","Nằm nghỉ trên cỏ",580,2180,"Ai bảo mình mệt? Mình đang… canh xem đám mây kia đi đường tắt nào thôi!","shy"]]},
+    ["Practice","Chém hình nộm",250,1892,"Mười trên mười! Cậu đếm hộ tớ loạt sau, chứ múa kiếm mà cứ phải đếm thì mất hứng quá.","excited"],
+    ["Practice","Tập bộ pháp",486,1870,"Chạm được tà áo tớ thì bữa nay tớ bao trà. Dám không?","smirk"],
+    ["Work","Lau kiếm",380,1880,"Khoan đấu đã. Tớ đang soi thử xem búi tóc có lệch không.","happy"],
+    ["Work","Đọc hướng gió",990,1908,"Gió ngang đấy. Cược một chén trà tớ vẫn chém trúng lá nhé?","focused"]]},
   ninja:{zone:"Vườn anh đào",area:"garden",acts:[
-    ["Rest","Thiền dưới hoa",1400,1180,"Suỵt… Có con đóm ngủ trên tai mình.","calm"],
-    ["Practice","Phóng phi tiêu",1740,1300,"Trúng hồng tâm. Lần thứ một trăm.","smirk"],
-    ["Work","Mài ám khí",1700,1420,"Đuôi ơi, đừng đuổi theo đóm nữa.","focused"],
-    ["Work","Ngắm hoa anh đào",1820,1230,"Đừng nói với ai là mình thích hoa nhé.","shy"]]},
+    ["Rest","Thiền dưới hoa",1066,1166,"Suỵt. Con đóm trên tai ta vừa ngủ. Đừng… hắt xì!","calm"],
+    ["Practice","Phóng phi tiêu",1740,1300,"Trúng giữa bia. Giờ đến chiếc lá sau lưng ngươi.","smirk"],
+    ["Work","Mài ám khí",1700,1420,"Đừng vẫy sợi dây ấy nữa. Ta đang… đưa đây!","focused"],
+    ["Work","Nhặt cánh hoa làm dấu",1738,1203,"Hoa dính trên khăn đấy. Ai bảo ta hái?","shy"]]},
   cung:{zone:"Bãi bắn cung",area:"garden",acts:[
-    ["Practice","Bắn bia",1100,1880,"Gió thổi từ trái, phải nhắm lệch một chút.","focused"],
-    ["Work","Chuốt tên",1120,2060,"Tên thẳng thì mới bay xa được.","calm"],
-    ["Work","Kiểm tra bia",1260,1960,"Ba mũi chụm vào giữa. Không tệ.","smirk"],
-    ["Rest","Nghỉ trên ghế đá",1150,1720,"Ngồi đây nghe chim hót cũng là một kiểu luyện tai.","happy"]]},
+    ["Practice","Bắn bia",1100,1880,"Nghe lá bên trái xào xạc chứ? Đợi nó im rồi buông dây.","focused"],
+    ["Work","Chuốt tên",1120,2060,"Lông này chim giẻ cùi thay mùa trước. Màu xanh vẫn đẹp nhỉ.","calm"],
+    ["Work","Kiểm tra bia",1260,1960,"Ba mũi chụm một chỗ. May quá, khỏi phải vá cả tấm bia.","smirk"],
+    ["Rest","Nghỉ trên ghế đá",1150,1720,"Cậu ngồi đầu kia nhé. Chỗ giữa để chú sóc xuống ăn.","happy"]]},
   kim:{zone:"Nhà kính",area:"garden",acts:[
-    ["Work","Nghiên cứu lõi đóm",350,1400,"À, lắp cánh nghiêng một chút là đóm bay được rồi!","excited"],
-    ["Practice","Thử máy phun",520,1200,"Khoan, sao nó lại phun về phía mình thế này?","shy"],
-    ["Work","Lắp đóm máy",160,1300,"Con ốc đâu rồi… Ơ, mắc trên đuôi mình!","calm"],
-    ["Rest","Nghỉ bên chậu cây",580,1440,"Mùi đất ẩm làm mình thấy bình yên.","happy"]]}
+    ["Work","Nghiên cứu lõi đóm",419,1438,"Sách bảo nghiêng cánh ba độ. Tớ thử bốn độ… Ừ thì, giờ nó bay vòng vòng.","excited"],
+    ["Practice","Thử máy phun",520,1200,"Cúi xuống! Tớ lắp ngược vòi phun rồi!","shy"],
+    ["Work","Lắp đóm máy",160,1300,"Con ốc thứ sáu đâu rồi nhỉ? Á, đừng kéo đuôi! Để tớ tự gỡ.","calm"],
+    ["Rest","Nghỉ bên chậu cây",580,1440,"Tớ ghi hết vào sổ rồi. Kể cả cái lần máy tưới tự tưới chính nó.","happy"]]}
 };
-const MEET={castle:[[[890,480],[1030,480]],[[890,860],[1030,860]]],garden:[[[830,1760],[930,1760]],[[700,1600],[790,1600]]]};
-const SOCIAL_LINES=["Hầm có gì lạ?","Đóm bạn sáng ghê!","Tối đi tuần nhé?","Trùm đổi chiêu đó!","Ha ha!","Thật hả?"];
-const GREET={den:"Chào bạn!",suong:"Ơ… chào.",gio:"Đấu thử không?",lua:"Kính chào!",kysu:"Hế lô!",ninja:"…!",cung:"Chào nhé!",hon:"Hm.",kim:"Thử thuốc không?",nguyet:"Ngươi đến rồi."};
-const WORK_EMOTE={Work:["♪","…","Hừm"],Practice:["Hây!","Ha!","Hự!"],Rest:["z","zz","~"]};
-const HERO_EMOTE={
-  den:{Work:["🏮","✨","♪"],Practice:["✨","Bừng!","🏮"],Rest:["♪","~","✨"]},
-  lua:{Work:["🛡️","🔥","Hừm"],Practice:["Hây!","🔥","Choang!"],Rest:["🔥","…","~"]},
-  suong:{Work:["📖","❄️","…"],Practice:["❄️","Lạnh…","✦"],Rest:["z","❄️","zz"]},
-  kysu:{Work:["🔧","⚙️","Keng!"],Practice:["⚡","Vù!","⚙️"],Rest:["☕","⚙️","Phù~"]},
-  hon:{Work:["🔮","…","👻"],Practice:["👻","Hồn…","🔮"],Rest:["…","🔮","~"]},
-  nguyet:{Work:["🌙","Hừm","✦"],Practice:["🌙","Xoẹt!","🩸"],Rest:["🍷","🌙","~"]},
-  gio:{Work:["✦","Đẹp!","♪"],Practice:["Vút!","Trúng!","Nữa!"],Rest:["Phù…","☁️","♪"]},
-  ninja:{Work:["…","🌸","✦"],Practice:["Phập!","✦","…"],Rest:["🌸","…","~"]},
-  cung:{Work:["🏹","Hừm","🌿"],Practice:["Vút!","🎯","🏹"],Rest:["🐦","🌿","♪"]},
-  kim:{Work:["🌿","🧪","♪"],Practice:["Sủi!","🧪","Ồ!"],Rest:["🌿","~","🧪"]}
+// Người cùng ca đối đáp ngay tại chỗ làm. Không kéo ai ra khỏi vị trí để trò chuyện.
+const workTalk=[
+  ["west","east","Vân, sáng rồi!","Thấy rồi. Cho qua!","Gió đổi chiều rồi, Vân.","Để tớ khép bớt cánh cửa."],
+  ["smith","kysu","Đưa ta con ốc nhỏ nhất.","Ốc này à? Nó vừa mọc cánh!","Cánh trái còn rung đấy.","Để cháu nắn lại trục!"],
+  ["librarian","suong","Trang bảy bị dính rồi.","Để mình rã băng từ mép.","Sách lại trốn rồi à?","Nó núp sau quyển bùa chú."],
+  ["gardener","kim","Đuôi con ướt hết rồi kìa!","Cháu quên xoay vòi, cô ạ.","Có gì kêu dưới luống kìa.","Con đóm tìm ốc vít ấy mà."],
+  ["royal","quest","Đội canh còn thiếu ai?","Còn Trực ở cửa tây.","Đổi ca được chưa?","Chờ tôi đóng dấu đã."],
+  ["quest","lua","Đội tuần về đủ chưa?","Còn một người. Ta chờ.","Khiên đã sửa xong rồi.","Tốt. Đổi ca được rồi đấy."],
+  ["supply","smith","Còn ba mũi chưa mài.","Để cạnh đe cho ta.","Bó tên gửi ai thế?","Chuyển qua sân bắn nhé."],
+  ["armorer","scout","Soi hộ chỗ nứt này.","Nghiêng sang trái một chút.","Áo giáp đã đủ sáng chưa?","Lóa cả ống nhòm rồi!"],
+  ["scribe","lua","Khóa rương ở đâu rồi?","Ngay dưới cuốn sổ.","Thiếu một khiên. Lại đếm lại…","Tính cả cái ta cầm chưa?"],
+  ["den","west","Bấc đèn còn ướt à?","Ừ. Nhờ cậu hong giúp!","Cho đóm đậu một lát nhé.","Tớ giữ đèn thật vững."],
+  ["den","lua","Giữ khiên cao một chút!","Thế này đủ chắn gió chưa?","Đèn hành lang sáng rồi!","Ta nhìn rõ cả cổng đông."],
+  ["walker","cung","Anh đừng động, chim tới!","Tôi nghe tiếng cánh rồi.","Cho tôi mượn một lông tên.","Để vẽ sóng nước à?"],
+  ["hon","lua","Ấn đã khép.","Ta gác phía ngoài.","Có động tĩnh ở hành lang.","Ta sẽ kiểm tra." ],
+  ["ninja","nguyet","Có kẻ dưới gốc đào.","Là cái đuôi của ngươi đấy.","Cánh hoa rơi ngược rồi.","Gió từ trong hầm thổi ra."],
+  ["kysu","scout","Thấy con đóm trên mái chứ?","Nó đang tháo ngói đấy!","Bên trái hay bên phải?","Trái! Ngay trên đầu tôi!"],
+  ["gio","cung","Gió đổi rồi!","Ừ, tớ nghe lá rồi.","Tớ bảo mà, trúng ngay!","Ừ. Cả rừng nghe thấy."]
+];
+const workFocus={
+  den:[[865,540],[1055,700],[1068,940],[852,940]],lua:[[960,315],[960,421],[1120,447],[808,183]],
+  suong:[[312,751],[423,1020],[320,800],[135,1050]],kysu:[[389,240],[201,174],[389,240],[115,416]],
+  hon:[[1570,295],[1260,301],[1690,247],[1760,480]],nguyet:[[1770,703],[1400,995],[1660,998],[1560,750]],
+  gio:[[250,1950],[520,1950],[385,1950],[1100,1880]],ninja:[[1180,1200],[1820,1440],[1560,1300],[1820,1190]],
+  cung:[[1265,1905],[1220,2100],[1265,2020],[1210,1665]],kim:[[538,1321],[455,1230],[195,1365],[538,1321]]
 };
+let exchange=null,nextTalk=1,round=0;
+function tickWorkTalk(){
+  if(exchange){
+    const {a,b,line,at}=exchange;
+    if(a.hidden||b.hidden||hubClock-at>=6.3||dist(a,b)>375){
+      a.emote=b.emote="";exchange=null;nextTalk=hubClock+2.4;
+    }else if(hubClock-at>=3.1&&a.emote){
+      a.emote="";say(b,line,3.2);
+    }
+    return;
+  }
+  if(hubClock<nextTalk)return;
+  const active=[...hubState.npcs,...hubState.heroes.filter(h=>!h.hidden&&["Practice","Work","Rest"].includes(h.state)&&h.timer>6.5)];
+  for(let i=0;i<workTalk.length;i++){
+    const row=workTalk[(round+i)%workTalk.length];
+    const a=active.find(h=>h.id===row[0]),b=active.find(h=>h.id===row[1]);
+    if(!a||!b||row.after>hubClock||dist(a,b)>375||Math.min(dist(a,p),dist(b,p))>340)continue;
+    if(!clearLine(a,b,1))continue;
+    const k=row.alt?4:2;row.alt=!row.alt;row.after=hubClock+32;round=(round+i+1)%workTalk.length;
+    say(a,row[k],3.15);exchange={a,b,line:row[k+1],at:hubClock};return;
+  }
+  nextTalk=hubClock+1;
+}
 
 // Lưới tìm đường thô trên bản đồ hub, ô 40px.
 const NAV=40,navW=Math.ceil(HUB.w/NAV),navH=Math.ceil(HUB.h/NAV);
@@ -77,13 +110,23 @@ let navOpen=null;
 function navCell(x,y){return clamp(Math.floor(x/NAV),0,navW-1)+clamp(Math.floor(y/NAV),0,navH-1)*navW}
 function navPoint(c){return {x:(c%navW+.5)*NAV,y:(Math.floor(c/navW)+.5)*NAV}}
 function clearLine(a,b,r){
-  const n=Math.ceil(dist(a,b)/8);
+  const n=Math.ceil(dist(a,b)/5);
   for(let i=1;i<=n;i++)if(hubBlocked(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,r))return false;
   return true;
 }
 function findPath(from,to){
   navOpen??=Array.from({length:navW*navH},(_,c)=>{const q=navPoint(c);return !hubBlocked(q.x,q.y,12)});
-  const start=navCell(from.x,from.y),goal=navCell(to.x,to.y),prev=new Int32Array(navW*navH).fill(-1);
+  function endpoint(pt){
+    let best=-1,d=Infinity;
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+      const c=navCell(pt.x+i*NAV,pt.y+j*NAV),q=navPoint(c),r=dist(pt,q);
+      if(navOpen[c]&&r<d&&clearLine(pt,q,11)){best=c;d=r}
+    }
+    return best;
+  }
+  if(clearLine(from,to,11))return [{x:to.x,y:to.y}];
+  const start=endpoint(from),goal=endpoint(to),prev=new Int32Array(navW*navH).fill(-1);
+  if(start<0||goal<0)return [];
   prev[start]=start;
   const queue=[start];
   for(let i=0;i<queue.length&&prev[goal]<0;i++){
@@ -96,11 +139,13 @@ function findPath(from,to){
     }
   }
   const pts=[];
-  if(prev[goal]>=0)for(let c=prev[goal];c!==start;c=prev[c])pts.unshift(navPoint(c));
+  if(prev[goal]<0)return [];
+  for(let c=goal;c!==start;c=prev[c])pts.unshift(navPoint(c));
+  pts.unshift(navPoint(start));
   pts.push({x:to.x,y:to.y});
   const out=[];let a=from;
   for(let i=0;i<pts.length;i++){
-    if(i+1<pts.length&&clearLine(a,pts[i+1],10))continue;
+    if(i+1<pts.length&&clearLine(a,pts[i+1],11))continue;
     out.push(pts[i]);a=pts[i];
   }
   return out;
@@ -108,7 +153,7 @@ function findPath(from,to){
 
 hubState.heroes=C.heroes.map(def=>{
   const life=HERO_LIFE[def.id],[,,x,y]=life.acts[0];
-  return {id:def.id,x,y,state:"Idle",timer:1+Math.random()*2,act:life.acts[0],path:[],then:null,face:{x:0,y:1},
+  return {id:def.id,x,y,state:"Idle",timer:0,act:life.acts[0],path:[],then:null,face:{x:0,y:1},
     emote:"",emoteUntil:0,partner:null,stuck:0,acts:new Set(),states:new Set(),saved:null,hidden:false};
 });
 for(const h of hubState.heroes)HUB.interact.push({id:h.id,kind:"hero",x:h.x,y:h.y,r:56,label:"Gặp "+C.heroes.find(d=>d.id===h.id).name});
@@ -116,57 +161,37 @@ for(const h of hubState.heroes)HUB.interact.push({id:h.id,kind:"hero",x:h.x,y:h.
 function say(h,text,time=2.5){h.emote=text;h.emoteUntil=hubClock+time}
 function walkTo(h,x,y,then,state="Walk"){h.path=findPath(h,{x,y});h.then=then;h.state=state;h.stuck=0}
 function beginActivity(h,act){
-  h.act=act;h.state=act[0];h.duration=h.timer=7+Math.random()*7;h.acts.add(act[1]);
-  const pool=HERO_EMOTE[h.id]?.[act[0]]||WORK_EMOTE[act[0]];
-  say(h,pool[0],2);
+  h.act=act;h.state=act[0];h.duration=h.timer=act[0]==="Rest"?14:26+Math.random()*7;
+  h.acts.add(act[1]);
+  const [x,y]=workFocus[h.id][HERO_LIFE[h.id].acts.indexOf(act)];
+  faceToward(h,{x,y});
 }
-function freeHero(h){return !h.hidden&&["Idle","Work","Practice","Rest"].includes(h.state)}
 function pickNext(h){
-  const life=HERO_LIFE[h.id],night=hubState.time01<.25||hubState.time01>=.75;
-  const options=life.acts.map(a=>[a,(a[0]==="Rest"&&night?3:1)*(a===h.act?.3:1)]);
-  const mates=hubState.heroes.filter(o=>o!==h&&freeHero(o)&&HERO_LIFE[o.id].area===life.area);
-  if(mates.length)options.push(["social",.7]);
-  let roll=Math.random()*options.reduce((s,[,w])=>s+w,0),pick=options[0][0];
-  for(const [a,w] of options)if((roll-=w)<=0){pick=a;break}
-  if(pick!=="social"){walkTo(h,pick[2],pick[3],{act:pick});return}
-  const mate=mates[Math.floor(Math.random()*mates.length)],[a,b]=MEET[life.area][Math.floor(Math.random()*2)];
-  h.partner=mate;mate.partner=h;
-  walkTo(h,a[0],a[1],{social:true});walkTo(mate,b[0],b[1],{social:true});
-  h.socialUntil=mate.socialUntil=hubClock+22;
+  const acts=HERO_LIFE[h.id].acts;
+  const next=acts[(acts.indexOf(h.act)+1)%acts.length];
+  walkTo(h,next[2],next[3],{act:next});
 }
 function arrive(h){
   const then=h.then;h.then=null;
-  if(then?.resume){Object.assign(h,then.resume);return}
-  if(then?.social){h.state="Socialize";h.timer=7;return}
   if(then?.act){beginActivity(h,then.act);return}
   h.state="Idle";h.timer=1.5+Math.random()*1.5;
 }
 function stepPath(h,dt){
   const target=h.path[0];
-  if(!target){arrive(h);return}
-  const d=dist(h,target),speed=h.state==="ReturnToActivity"?70:55,stepLen=Math.min(d,speed*dt);
+  if(!target){beginActivity(h,h.act);h.then=null;return}
+  const d=dist(h,target),speed=76,stepLen=Math.min(d,speed*dt);
   if(d){
     const x=h.x,y=h.y,dx=(target.x-h.x)/d*stepLen,dy=(target.y-h.y)/d*stepLen;
     h.face={x:dx/stepLen,y:dy/stepLen};
     moveHub(h,dx,dy,10);
-    // Không bao giờ kẹt: nếu đứng yên quá 0,8 giây thì đi thẳng tới điểm kế tiếp.
     if(Math.hypot(h.x-x,h.y-y)<stepLen*.3)h.stuck+=dt;else h.stuck=0;
-    if(h.stuck>.8){h.x=x+dx;h.y=y+dy}
+    if(h.stuck>.8){h.path=findPath(h,h.path.at(-1));h.stuck=0}
   }
   if(dist(h,target)<2){h.x=target.x;h.y=target.y;h.path.shift();if(!h.path.length)arrive(h)}
 }
 function interrupt(h,state){
-  if(h.state!=="React"&&h.state!=="Interact"){
-    const back=h.path.at(-1)??(h.act?{x:h.act[2],y:h.act[3]}:{x:h.x,y:h.y});
-    h.saved={state:h.state,timer:h.timer,path:h.path,then:h.then,back};
-  }
-  h.state=state;h.path=[];
-}
-function resumeHero(h){
-  const s=h.saved;h.saved=null;
-  if(!s){h.state="Idle";h.timer=1;return}
-  if(["Walk","ReturnToActivity"].includes(s.state)){walkTo(h,s.back.x,s.back.y,s.then,"ReturnToActivity");return}
-  walkTo(h,s.back.x,s.back.y,{resume:{state:s.state,timer:s.timer}},"ReturnToActivity");
+  if(h.state!=="Interact")h.saved={state:h.state,face:h.face};
+  h.state=state;
 }
 function faceToward(h,t){const d=dist(h,t)||1;h.face={x:(t.x-h.x)/d,y:(t.y-h.y)/d}}
 let hubClock=0;
@@ -177,38 +202,22 @@ function tickHeroLife(dt){
     const hide=h.id===selectedHero;
     if(hide!==h.hidden){
       h.hidden=hide;
-      if(!hide){const a=HERO_LIFE[h.id].acts[0];h.x=a[2];h.y=a[3];h.state="Idle";h.timer=1;h.path=[];h.saved=null}
-      if(h.partner){h.partner.partner=null;if(h.partner.state==="Socialize")h.partner.timer=0;h.partner=null}
+      if(!hide){const a=HERO_LIFE[h.id].acts[0];h.x=a[2];h.y=a[3];h.state="Idle";h.act=a;h.timer=0;h.path=[];h.then=null;h.saved=null}
     }
     target.x=h.x;target.y=h.y;target.r=hide?0:56;
     if(hide)continue;
+    if(h.state==="Interact"){
+      if(mode==="dialog")continue;
+      Object.assign(h,h.saved);h.saved=null;
+    }
+    if(h.state==="Idle")beginActivity(h,h.act);
     h.states.add(h.state);
-    if(h.emoteUntil<hubClock)h.emote="";
-    const near=dist(h,p)<70&&mode==="play",far=dist(h,p)>110;
-    if(h.state==="Interact"){faceToward(h,p);if(mode!=="dialog")h.state="React";continue}
-    if(h.state==="React"){faceToward(h,p);if(far)resumeHero(h);continue}
-    if(near){
-      if(h.partner){h.partner.partner=null;h.partner.timer=Math.min(h.partner.timer,1);h.partner=null}
-      interrupt(h,"React");faceToward(h,p);say(h,GREET[h.id]??"!",2.2);continue;
-    }
-    if(h.state==="Walk"||h.state==="ReturnToActivity"){
-      if(h.then?.social&&(!h.partner||hubClock>h.socialUntil)){h.then=null;h.partner=null}
-      stepPath(h,dt);continue;
-    }
-    if(h.state==="Socialize"){
-      const m=h.partner;
-      if(!m||hubClock>h.socialUntil){h.partner=null;h.state="Idle";h.timer=1;continue}
-      faceToward(h,m);
-      if(m.state!=="Socialize")continue;
-      h.timer-=dt;
-      if(h.emoteUntil<hubClock&&Math.random()<dt*.5)say(h,SOCIAL_LINES[Math.floor(Math.random()*SOCIAL_LINES.length)],2.2);
-      if(h.timer<=0){h.partner=null;m.partner=null;h.state=m.state="Idle";h.timer=m.timer=1+Math.random()}
-      continue;
-    }
-    h.timer-=dt;
-    if(h.act&&h.state!=="Idle"){h.face={x:0,y:1};const e=HERO_EMOTE[h.id]?.[h.state]||WORK_EMOTE[h.state];if(e&&h.emoteUntil<hubClock&&Math.random()<dt*.15)say(h,e[Math.floor(Math.random()*e.length)],1.8)}
-    if(h.timer<=0){if(h.state==="Idle")pickNext(h);else{h.state="Idle";h.timer=1.5+Math.random()*1.5}}
+    if(h.state==="Walk")stepPath(h,dt);
+    else if((h.timer-=dt)<=0)pickNext(h);
+    const task=h.then?.act||h.act;
+    target.label=C.heroes.find(d=>d.id===h.id).name+" · "+(h.state==="Walk"?"Sắp làm · ":"")+task[1];
   }
+  tickWorkTalk();
 }
 function heroMenu(id){
   const h=hubState.heroes.find(h=>h.id===id);

@@ -31,7 +31,7 @@ assert.deepEqual(sanitized.dyes,["base","sun"]);
 assert.deepEqual(sanitized.worn,{lua:"sun"});
 persist();
 const round=loadSave();delete round.legacy;delete round.title;
-assert.deepEqual(round,JSON.parse(JSON.stringify(old)));
+assert.deepEqual(round,{...JSON.parse(JSON.stringify(old)),accountXP:0,purchased:[],veterans:["cung"]});
 stationMenu("throne");select(0);
 for(const [i,levels] of [3,2,1].entries()){
   for(let j=0;j<levels;j++){

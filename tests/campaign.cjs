@@ -68,4 +68,10 @@ for(const indoorStart of [false,true])for(let seed=0;seed<10;seed++)for(let biom
 }
 assert(loops>0);
 assert.equal(checked.size,16);
+for(let stage=1;stage<=20;stage++){
+  const f=makeFloor(77+stage,1,stage,true,true);
+  assert.equal(f.tet,f.indoor);
+  if(f.tet)for(const cell of f.cells)if(!cell.cleared)checkLayout(cell);
+}
+assert.equal(checked.size,20);
 console.log({levels,waves,loops,indoorLayouts:checked.size});

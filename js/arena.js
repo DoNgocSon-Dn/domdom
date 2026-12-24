@@ -95,6 +95,7 @@ const arena=(()=>{
     }
   }
   function scorch(o){
+    if(typeof rescueParty!=="undefined")rescueParty.scorch(o);
     const barrel=o.kind==="barrel";
     for(const e of enemies.slice()){
       if(e.hp<=0||e.spawnWarning||o.hits.has(e)||dist(e,o)>e.r+o.r)continue;
@@ -129,7 +130,7 @@ const arena=(()=>{
   }
 
   // Cùng hình học với va chạm, chiếu lên sàn trong cả hai bộ hiển thị.
-  function draw(g){
+  function draw(g,webgl=false){
     if(!room)return;
     const still=reduced();
     function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
@@ -211,7 +212,8 @@ const arena=(()=>{
     for(const o of objects){
       if(!o.hp)continue;
       g.save();g.translate(o.x,o.y);
-      if(o.kind==="barrel"){if(o.phase==="warn")warningRing(o);barrel(o)}
+      if(webgl){if(o.phase==="warn")warningRing(o)}
+      else if(o.kind==="barrel"){if(o.phase==="warn")warningRing(o);barrel(o)}
       else if(o.kind==="wall")wall(o);
       else floorTrap(o);
       g.restore();
@@ -240,5 +242,5 @@ const arena=(()=>{
     }
     g.restore();
   }
-  return {enter,fly,tick,draw,hit,solids:()=>boxes,get reduced(){return reduced()}};
+  return {enter,fly,tick,draw,hit,objects:()=>objects,solids:()=>boxes,get reduced(){return reduced()}};
 })();

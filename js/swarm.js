@@ -2,6 +2,7 @@
 "use strict";
 
 function orbit(){
+  if(p.shieldT>0)p.shieldCount=flies.length;
   for(const f of flies){
     if(f.state==="spent"&&time>=f.restoreAt)f.state="orbit";
     if(f.state!=="orbit")continue;
@@ -17,7 +18,7 @@ function shoot(f=flies.find(v=>v.state==="orbit")){
   const edge=C.wall+C.flyRadius;
   f.x=clamp(f.x,edge,C.width-edge);
   f.y=clamp(f.y,edge,C.height-edge);
-  const target=warning<=0?enemies.reduce((a,b)=>!b.spawnWarning&&(!a||dist(p,b)<dist(p,a))?b:a,null):null;
+  const target=globalThis.hddPrefs?.aim!==false&&warning<=0?enemies.reduce((a,b)=>!b.spawnWarning&&(!a||dist(p,b)<dist(p,a))?b:a,null):null;
   let dx=target?target.x-f.x:p.dx,dy=target?target.y-f.y:p.dy;
   const d=Math.hypot(dx,dy)||1;
   Object.assign(f,{state:"out",dx:dx/d,dy:dy/d,left:C.range});

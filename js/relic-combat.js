@@ -11,7 +11,9 @@ const relicCombat=(()=>{
   }
   function fx(item,kind,source,r,life=.4,end=null){
     if(effects.length>=56)effects.shift();
-    effects.push({item,kind,source,r,life,end,start:time});
+    const effect={item,kind,source,r,life,end,start:time};
+    effects.push(effect);
+    return effect;
   }
   function hit(item,e,d){
     if(e.hp<=0||e.spawnWarning||warning)return;
@@ -32,8 +34,8 @@ const relicCombat=(()=>{
     const k=amount/(dist(e,o)||1);
     move(e,(e.x-o.x)*k,(e.y-o.y)*k,e.r);
   }
-  function pulse(item,kind,o,r,d,extra){
-    fx(item,kind,point(o),r,.5);
+  function pulse(item,kind,o,r,d,extra,life=.5){
+    if(kind)fx(item,kind,point(o),r,life);
     for(const e of near(o,r)){if(extra)extra(e);hit(item,e,d)}
   }
   function zap(item,from,e,d,kind="ray"){
@@ -112,27 +114,42 @@ const relicCombat=(()=>{
     twin(i){
       for(const side of [-1,1]){
         const o={x:clamp(p.x+side*60,30,C.width-30),y:p.y};
-        fx(i,"mirror",o,32,1.35);
-        repeat(3,.44,()=>zap(i,o,near(o,C.range+60)[0],1));
+        const mirror=fx(i,"mirror",o,32,1.35);
+        mirror.side=side;
+        repeat(3,.44,()=>{
+          const e=near(o,C.range+60)[0];
+          if(!e)return;
+          mirror.yaw=Math.atan2(e.x-o.x,e.y-o.y);
+          mirror.shot=time;
+          zap(i,o,e,1);
+        });
       }
     },
     heal(i){
       p.armor=Math.min(p.maxArmor,p.armor+1);
-      pulse(i,"heal",p,128,3,e=>displace(e,p,48));
+      pulse(i,"heal",p,128,3,e=>displace(e,p,48),.95);
     },
     wind(i,t){
       const a=point(p),b=aimed(a,t,0,C.range+30);
-      repeat(6,.16,k=>{
-        const o={x:a.x+(b.x-a.x)*(k+1)/6,y:a.y+(b.y-a.y)*(k+1)/6};
-        pulse(i,"wind",o,64,1,e=>{
+      // One continuous funnel passes all six impact points at the damage ticks.
+      const wind=fx(i,"wind",a,64,1.12,b);
+      wind.interval=.16;wind.count=6;
+      repeat(wind.count,wind.interval,k=>{
+        const o={x:a.x+(b.x-a.x)*(k+1)/wind.count,y:a.y+(b.y-a.y)*(k+1)/wind.count};
+        pulse(i,null,o,wind.r,1,e=>{
           if(e.type!=="boss")move(e,(o.y-e.y)*.38,(e.x-o.x)*.38,e.r);
         });
       });
     },
     curse(i,t){
-      fx(i,"curse",t,34,1.6);
+      const mark=fx(i,"curse",t,34,1.6);
       repeat(17,.1,k=>{
-        if(t.hp<=0||k===16){pulse(i,"nova",t,92,5);return false}
+        if(t.hp<=0||k===16){
+          const index=effects.indexOf(mark);
+          if(index>=0)effects.splice(index,1);
+          pulse(i,"nova",t,92,5,null,.72);
+          return false;
+        }
       });
     },
     bot(i,t){
@@ -202,7 +219,7 @@ const relicCombat=(()=>{
     item.link=link;
     item.ready=time+cooldown(item,link);
     setMana(mana-item.manaCost);
-    fx(item,"cast",p,28,.44);
+    fx(item,"cast",p,28,item.group==="Sách phép"?.72:.44);
     casts[item.id](item,target);
     item.casts=(item.casts||0)+1;
     if(item.casts%3===0){

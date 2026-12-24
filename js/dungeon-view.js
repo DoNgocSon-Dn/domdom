@@ -95,6 +95,7 @@ const dungeonView=(()=>{
     for(const [i,[x,z,w,d]] of cell.pillars.entries()){
       const rocks=rockCluster(g,x,z,w,d,look.rock,n*1000+i*40,.94,id===2);
       const anchor=rocks[Math.floor(hash(i,2)*rocks.length)];
+      anchor.userData.crowned=id===1||id===4||i%3!==1;
       if(!anchor.geometry.boundingBox)anchor.geometry.computeBoundingBox();
       const {x:qx,z:qz}=anchor.position;
       const y=anchor.position.y+anchor.scale.y*anchor.geometry.boundingBox.max.y;

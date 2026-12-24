@@ -43,7 +43,9 @@ function createFoe([x,y,type="chaser"],index,spawnWarning,profile={},isClone=fal
   const {elite=null,traits=[]}=profile;
   const {stage,biome}=floor,zone=Math.floor((stage-1)/5),boss=type==="boss";
   const level=cellOf(room)?.level??0;
-  const hp=boss?C.boss.healthByZone[zone]:(C[type]?.hp??C.enemyHp)*[1,1.4,1.8,2.3][zone];
+  // Trận sân hội giữa vùng ngắn hơn trận trùm kết vùng. Boss Rush luôn đủ máu.
+  const bossHp=C.boss.healthByZone[zone]*(floor.tet?(stage%5?.76:1.08):1);
+  const hp=boss?bossHp:(C[type]?.hp??C.enemyHp)*[1,1.4,1.8,2.3][zone];
   const maxHp=Math.round(hp*(runNight?1.1:1)*(isClone?.42:elite==="mutant"?1.85:elite?1.5:1)*100)/100;
   const maxArmor=traits.includes("armor")?Math.ceil(maxHp*.55):0;
   const rage=traits.includes("rage");
@@ -60,10 +62,16 @@ function createFoe([x,y,type="chaser"],index,spawnWarning,profile={},isClone=fal
     maxHp,hp:maxHp,maxArmor,armor:maxArmor,damage,baseSpeed,speedScale:baseSpeed,periodScale,
     r:(C[type]?.radius??C.enemyRadius)*(isClone?.8:elite?1.22:1),
     ...(["slug","beetle","wolf","spider","frog"].includes(type)?{state:"walk",a:0}:{}),
-    ...(boss?{bossKind:C.bossKinds[biome],variant:typeof bossVariants==="undefined"?null:bossVariants.pick(floor)}:{}),
+    ...(boss?{bossKind:floor.tet?"tetRider":C.bossKinds[biome],variant:typeof bossVariants==="undefined"?null:bossVariants.pick(floor)}:{}),
     phase:type==="bat"?"fly":type==="golem"?"walk":"orbit",
     timer,lit:0,stun:0,slow:0,slamR:0
   };
+  if(floor.tet){
+    // Áp lực đến từ nhịp ra đòn và bao vây, giữ nguyên sát thương mỗi đòn.
+    foe.speedScale=foe.baseSpeed*=boss?1.06:1.08;
+    foe.timer*=.92;foe.periodScale*=.92;
+    if(boss)foe.nextSpecial=true;
+  }
   return typeof expedition==="undefined"?foe:expedition.adjust(foe,floor);
 }
 

@@ -40,6 +40,7 @@
       vertex(a,rgb,alpha);vertex(b,rgb,glow?0:bAlpha);vertex(c,rgb,glow?0:cAlpha);
     }
     function finish(ox,oz,h){
+      mat.opacity=(window.hddPrefs?.fx??100)/100;
       mesh.visible=count>0;
       if(!count)return;
       mesh.position.set(ox,h,oz);geometry.setDrawRange(0,count);
@@ -60,7 +61,7 @@
         light.triangle(o,prev,next,color,alpha);prev=next;
       }
     }
-    const paint=brush(body.triangle,glow);
+    const paint=brush(body.triangle,glow,!!window.honMesh?.drake);
     return {update(ox,oz,hx,hz,now,p,zones,events,minions=[],clone=null,blade){
       paint(now,[hx-ox,hz-oz,0],p,zones,events,minions,clone,blade);
       // Đất gồ ghề cao tối đa 9, lớp báo đòn của quái ở độ cao 11.
@@ -74,14 +75,14 @@
     function triangle(a,b,c,color,alpha,bAlpha=alpha,cAlpha=alpha){
       alpha=(alpha+bAlpha+cAlpha)/3;
       if(alpha<=.002)return;
-      g.globalAlpha=alpha;g.fillStyle=color;
+      g.globalAlpha=Math.min(1,alpha*(window.hddPrefs?.fx??100)/100);g.fillStyle=color;
       g.beginPath();g.moveTo(a[0],sy(a));g.lineTo(b[0],sy(b));g.lineTo(c[0],sy(c));g.fill();
     }
     function glow(o,r,color,alpha){
       if(r<1||alpha<=.002)return;
       const x=o[0],y=sy(o),f=g.createRadialGradient(x,y,0,x,y,r);
       f.addColorStop(0,color);f.addColorStop(1,color+"00");
-      g.globalAlpha=alpha;g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2);
+      g.globalAlpha=Math.min(1,alpha*(window.hddPrefs?.fx??100)/100);g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2);
     }
     g.save();brush(triangle,glow)(now,[p.x,p.y,0],p,zones,events,minions,clone);g.restore();
   };
@@ -90,7 +91,7 @@
   const polar=(o,a,r,h=0)=>add(o,r*cos(a),r*sin(a),h);
   const face=(o,x,y)=>add(o,x,-y*.6,y*.8);
   const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-  function brush(tri,glow){
+  function brush(tri,glow,hasDrakes=false){
     function quad(a,b,c,d,color,opacity){
       tri(a,b,c,color,opacity);tri(a,c,d,color,opacity);
     }
@@ -409,43 +410,96 @@
         }
       }
     }
-    function shield(o,now,remaining){
-      const pal=colors.shield,k=sat(remaining*4);
-      seal(o,40,8,now,pal,k*.93);
-      for(let i=0;i<8;i++){
-        const a=i*PI/4+now*1.45,pt=polar(o,a,40,24+sin(now*6+i)*2);
-        const left=polar(pt,a-PI/2,14),right=polar(pt,a+PI/2,14);
-        const outline=[add(pt,0,0,19),add(right,0,0,11),add(right,0,0,-8),
-          add(pt,0,0,-19),add(left,0,0,-8),add(left,0,0,11)];
-        for(let j=0;j<6;j++){
-          const from=outline[j],to=outline[(j+1)%6];
-          tri(pt,from,to,pal[j%2],k*.23);
-          beam(from,to,2,pal[j===0||j===5?2:1],k*.95);
+    const rim=[[0,1],[.46,.81],[1,.73],[.93,.05],[.76,-.38],[.46,-.73],
+      [0,-1],[-.46,-.73],[-.76,-.38],[-.93,.05],[-1,.73],[-.46,.81]];
+    function shield(o,now,p,origin){
+      const pal=colors.shield,k=sat(p.shieldT/.28),age=p.shieldDuration-p.shieldT;
+      const count=p.shieldCount,span=TAU/count,r=40;
+      const launch=sat(age/.44);
+      circle(o,r,1.1,pal[2],k*.64);
+      if(launch<1)circle(o,r*out(launch),3-2*launch,white,1-launch);
+      for(let i=0;i<count;i++){
+        const a=now*2+span*i,beat=sat((age-.064*(i%3))/.4);
+        const u=out(beat)*out(k),h=keeperFireflies.guardHeight(now,a);
+        const pt=polar(o,a,r,h);
+        const w=Math.min(14,17*span)*u,height=(16+3*sin(beat*PI))*u;
+        // Uốn mỗi mặt khiên theo cung tròn chắn đạn.
+        const edge=(x,y)=>polar(o,a+x*w/r,r,h+y*height);
+        const outline=rim.map(([x,y])=>edge(x,y));
+        // Tia lửa từ huy hiệu trên khiên thật truyền đến từng cặp đóm.
+        if(origin&&beat>0&&beat<.8){
+          const t=beat/.8;
+          const spark=v=>add(mix(origin,pt,v),0,0,12*sin(v*PI));
+          const head=spark(t),tail=spark(sat(t-.25));
+          beam(head,tail,2.7,pal[2],1-t,0);
+          star(head,3.5*sin(t*PI),white,1-t);
         }
-        beam(add(pt,0,0,8),add(pt,0,0,-7),3,pal[2],k);
-        if(i%2===0)glow(pt,24,pal[1],k*.33);
+        for(let j=0;j<outline.length;j++){
+          const from=outline[j],to=outline[(j+1)%outline.length];
+          tri(pt,from,to,j<6?"#ff8825":"#d83824",.09*k,.28*k,.28*k);
+          beam(from,to,j===0||j===11?2:1.25,pal[2],k);
+        }
+        for(const s of [-1,1]){
+          beam(edge(s*.56,.43),edge(s*1.28,1.14),2.8*u,white,k,0);
+          beam(edge(0,-.8),edge(s*.78,.03),2.2*u,pal[1],k,0);
+        }
+        star(outline[0],2.45*u,white,k);
+        star(pt,3.5*u,pal[2],.85*k);
+        glow(pt,16+9*sin(beat*PI),pal[1],k*(.27+.46*sin(beat*PI)));
+        arc(o,r-2,2.8,a,span*-.92,pal[1],.87*k,true,4);
+        arc(o,r+2,1.25,a,span*-.8,pal[2],.88*k,true,2);
+        for(let j=0;j<3;j++){
+          const t=(now*1.42+.13*i+j/3)%1;
+          const ember=polar(o,a-t*span*.85,r+3*sin(i+t*5),2+26*t);
+          const size=1.7*sin(t*PI)*k;
+          beam(ember,add(ember,1,0,3),size,pal[2],k,0);
+        }
       }
     }
-    function mech(o,now,remaining){
-      const pal=colors.mech,k=sat(remaining*4);
-      circle(o,44,3,pal[1],k);
-      for(let i=0;i<12;i++)arc(o,49,9,now*2+i*TAU/12,.29,i%3?pal[2]:"#ffcf5c",k);
+    function ignite(pt,t,impact){
+      const k=1-t,reach=impact?21:11;
+      glow(pt,reach*(1+k),"#ff6615",k*.78);
+      star(pt,reach*.72*k,"#ffc441",k);
+      for(let i=0;i<(impact?9:5);i++){
+        const a=i*2.4,r=reach*(.68+.16*(i%3));
+        const ember=u=>face(pt,r*cos(a)*u,r*sin(a)*u+6*t);
+        beam(ember(out(t)),ember(out(t)*t),2.6*k,i%2?white:"#ffb12b",k,0);
+      }
+    }
+    function mech(o,age,remaining){
+      const pal=colors.mech,gold="#ffda77",rise=out(age/.46),k=rise*sat(remaining*4);
+      const r=36+30*rise,burst=sat((age-.38)/.58);
+      if(burst>0&&burst<1){
+        circle(o,r+26*out(burst),2.8*(1-burst),pal[2],1-burst);
+        sparks(o,94,14,burst*.58,pal,1-burst);
+      }
+      // Bảy nhánh mạch theo nhịp cánh, chừa trống phần giữa cho người lái.
+      for(let i=0;i<7;i++){
+        const a=TAU*i/7+age*1.2;
+        arc(o,r,1.5,a,.77,pal[2],.77*k,true);
+        arc(o,r-4,2.3,a,.23,gold,k,true);
+        const pt=polar(o,a,r,1);
+        glow(pt,10,pal[1],.5*k);
+        star(pt,2.7,gold,k);
+      }
       for(const side of [-1,1]){
-        const pt=add(o,side*41,2,38+4*sin(now*8));
-        const foot=add(pt,-side*5,0,-32);
-        glow(pt,42,pal[1],k*.45);
-        beam(pt,foot,14,pal[1],k*.64,1);beam(pt,foot,6,white,k,0);
+        const pt=add(o,side*(32+35*rise),-13,31+4*sin(age*7));
+        glow(pt,25,pal[1],k*.48);
+        for(let i=0;i<3;i++){
+          const a=i*TAU/3+age*side*5;
+          let from=pt;
+          for(let j=1;j<=7;j++){
+            const t=j/7,b=a+side*t*1.63;
+            const to=face(pt,cos(b)*18*t,sin(b)*18*t);
+            beam(from,to,2.8*(1-t)+.5,i===0?gold:pal[2],k,2.8*(1-t));from=to;
+          }
+        }
+        star(pt,4.4,pal[2],k);
         let from=pt;
         for(let i=1;i<=6;i++){
-          const to=add(pt,-side*4*i,0,5*i+sin(i*7+Math.floor(now*20))*7);
-          beam(from,to,5,pal[1],k);beam(from,to,2,white,k);from=to;
+          const to=add(pt,-side*(i*3+3*sin(i*7+age*28)),0,-i*4);
+          beam(from,to,2,pal[1],.83*k);beam(from,to,.86,white,k);from=to;
         }
-        for(let i=0;i<8;i++){
-          const a=i*PI/4+now*side*3,pt2=face(pt,cos(a)*16,sin(a)*16);
-          beam(pt,pt2,3,pal[0],k,7);beam(mix(pt,pt2,.6),pt2,5,"#fbd265",k);
-        }
-        facet(add(pt,0,0,-7),7,15,pal,k);
-        star(pt,5,pal[2],k);
       }
     }
     function moon(o,now,remaining,radius=60,duration=4){
@@ -498,27 +552,73 @@
         star(tip,5,gold,k*release);glow(tip,21,pal[1],.65*k*release);
       }
     }
-    function rain(o,r,phase,now,wave){
+    function leafArrow(tail,tip,k,size=1){
+      const base=mix(tip,tail,.32),mid=mix(tip,tail,.23);
+      const a=Math.atan2(.8*(tip[1]-tail[1])-.6*(tip[2]-tail[2]),tip[0]-tail[0]);
+      const wing=(p,x)=>face(p,sin(a)*x*size,cos(a)*x*size);
+      beam(tail,mid,3.4*size,"#296a46",k);
+      beam(tail,mid,1.8*size,"#ffe892",k);
+      for(const s of [-1,1]){
+        tri(tip,wing(base,s*5),mid,s<0?"#57ed98":"#c1ffb1",k);
+        beam(wing(base,s*5),tip,1.1*size,white,k,0);
+        tri(wing(tail,s*3),tail,mix(tail,tip,.22),"#aaf065",k);
+      }
+      beam(mid,tip,1.3*size,white,k,0);
+    }
+    function drawBow({bow:{from,at},u,volley}){
+      if(u<.22||u>.82)return;
+      const k=sat((u-.22)*8)*sat((.82-u)*6);
+      const length=Math.hypot(...at.map((v,i)=>v-from[i]))||1;
+      const [x,z,h]=at.map((v,i)=>(v-from[i])/length);
+      const t=sat((u-.445)/.375);
+      const dist=(volley?156:80)*t;
+      for(let j=volley&&t>0?-1:0;j<=(volley&&t>0?1:0);j++){
+        const a=.46*j*out(t*3),dx=x*cos(a)-z*sin(a),dz=x*sin(a)+z*cos(a);
+        // Vút lên sau khi rời giá đỡ để cả ba mũi tên hiện rõ ở góc máy từ trên xuống.
+        const point=d=>add(from,dx*d,dz*d,h*d+(volley?t*d*1.12:0));
+        const tip=point(dist+61);
+        if(volley&&t>0)beam(point(dist),at,3.2,"#77ffbd",k*.72,0);
+        leafArrow(point(dist),tip,k,volley?1.2:1);
+        glow(tip,11,"#85ff73",.44*k);
+      }
+      glow(at,volley?33:18,"#77ff97",k*.55);
+      star(at,7*k,"#ffdb64",k);
+    }
+    function rain(o,r,phase,now,wave,age){
       const pal=colors.rain;
-      seal(o,r,8,-now*.27,pal,.89);
-      circle(o,r*phase,2,pal[2],.6*(1-phase));
-      for(let i=0;i<12;i++){
-        const cycle=(wave+phase)*.5+i/12,t=cycle%1;
-        const a=i*2.4+Math.floor(cycle)*1.7,d=r*(.18+.66*(i*13%19)/19);
-        const spot=polar(o,a,d),travel=sat(t*1.32);
-        const tip=add(spot,-49*(1-travel),0,147*(1-travel)),tail=add(tip,-14,0,42);
+      const grow=out(age/.32),a=now*.68;
+      circle(o,r,1.8,pal[2],.72);
+      circle(o,r*grow,2.4,"#64ffb4",.72*(1-grow));
+      for(let i=0;i<10;i++){
+        const b=a+TAU*i/10,stem=polar(o,b,r);
+        arc(o,r-4,2.3,b+.03,.51,pal[1],.91,true,3);
+        for(const s of [-1,1]){
+          const mid=polar(o,b+s*.066,r-6*grow,3);
+          const end=polar(o,b+s*.14,r-13*grow,4);
+          tri(stem,mid,end,"#9cff71",.93);
+          tri(stem,polar(o,b+s*.072,r-11*grow),end,"#2ab875",.82);
+        }
+        star(stem,3.6,"#ffdf76",.94);
+      }
+      if(age<.53)return;
+      for(let i=0;i<14;i++){
+        const cycle=(wave+phase)*.5+i/14,t=cycle-Math.floor(cycle);
+        const b=i*2.4+Math.floor(cycle)*1.7,d=r*(.16+.69*(i*13%19)/19);
+        const spot=polar(o,b,d),travel=sat(t*1.43);
+        const tip=add(spot,-36*(1-travel),0,147*(1-travel)),tail=add(tip,-10,0,41);
         if(travel<1){
-          beam(tip,add(tail,-10,0,31),9,pal[1],.55,.1);
-          beam(tip,tail,4,pal[0],1);beam(tip,tail,2,white,1);
-          for(const side of [-1,1]){
-            const edge=add(tip,side*7-5,0,15);
-            tri(tip,edge,add(tip,-4,0,10),pal[side>0?1:2],1);
-            beam(add(tail,side*4,0,2),mix(tail,tip,.27),5,pal[1],1,0);
-          }
+          const k=sat((age-.53)*10)*sat(t*10);
+          beam(tip,add(tail,-9,0,36),6,"#60ffae",.42*k,0);
+          leafArrow(tail,tip,k,.94);
         }else{
-          const k=fade(t,1,.24);
-          star(spot,10*k,pal[2],k);circle(spot,2+16*(1-k),2,pal[1],k);
-          glow(spot,27,pal[1],k*.42);
+          const k=fade(t,1,.3);
+          circle(spot,2+13*(1-k),1.5,pal[2],k);
+          glow(spot,22,pal[1],k*.56);
+          for(const s of [-1,1]){
+            const top=face(spot,s*11*(1-k),14*(1-k));
+            tri(spot,face(top,-s*5,0),top,"#82ff98",k);
+          }
+          star(spot,7*k,white,k);
         }
       }
     }
@@ -573,9 +673,20 @@
         }
       }
     }
-    function spirit(owner,now){
+    const soulColors=["#48ffd7","#88aaff","#df9bff"];
+    function spirit(owner,now,i){
       const o=[owner.x,owner.y,0],pal=colors.summon;
       const k=sat((owner.until-now)*3),s=sat((now-(owner.swingAt??-1))/.24);
+      if(hasDrakes){
+        if(s<1){
+          const pt=add(o,0,0,14),a=PI/2-(owner.yaw??0);
+          arc(pt,15+13*s,5*(1-s),a-1.2+s,1.9,soulColors[i%3],k,true,7);
+          const hit=polar(pt,a,19,3);
+          star(hit,8*(1-s),white,k);
+          glow(hit,21,soulColors[i%3],k*(1-s)*.66);
+        }
+        return;
+      }
       const pt=add(o,0,0,29+sin(now*5+o[0]*.05)*3);
       circle(o,13,2,pal[1],k*.74);glow(pt,38,pal[1],k*.43);
       for(let i=-1;i<=1;i++){
@@ -593,7 +704,27 @@
     }
 
     return function paint(now,hero,p,zones,events,minions,clone,blade){
-      if(blade?.length&&blade[0].kim){
+      if(blade?.pearl){
+        const {pearl,shot,cast}=blade;
+        const pulse=cast<0?0:sin(PI*sat(cast/1.16));
+        glow(pearl,13+21*pulse+12*shot,"#3affea",.23+.4*pulse+.37*shot);
+        if(shot>0)star(pearl,8*shot,white,shot);
+        if(pulse>0)for(let i=0;i<3;i++){
+          const a=now*6+TAU*i/3;
+          const orb=face(pearl,14*pulse*cos(a),11*pulse*sin(a));
+          star(orb,4*pulse,soulColors[i],pulse);
+        }
+      }else if(blade?.bow)drawBow(blade);
+      else if(blade?.ember)ignite(blade.ember,blade.age/.155,false);
+      else if(blade?.radio){
+        const k=1-blade.age/.22;
+        glow(blade.radio,16,colors.mech[1],k*.47);
+        for(const side of [-1,1]){
+          const angle=side<0?PI:0;
+          arc(blade.radio,8+27*(1-k),1.7,angle-.65,1.3,"#93ffff",k,true);
+          arc(blade.radio,4+18*(1-k),1,angle-.5,1,"#ffda77",k);
+        }
+      }else if(blade?.length&&blade[0].kim){
         const {pos,shot}=blade.at(-1),k=sat(1-(now-shot.at)/.073);
         if(k>0){
           const at=(forward,side=0,up=0)=>add(pos,forward*shot.dx-side*shot.dy,forward*shot.dy+side*shot.dx,up);
@@ -644,27 +775,45 @@
             sparks(o,r,12,age,colors.poison,k);break;
           }
           case "summon":{
+            // Ba luồng sáng tỏa ra khi long hồn phân tách.
+            const u=sat((age-.1)/1.32),split=sat((age-1.03)/.59);
+            const alpha=fade(age,1.62,.43)*out(age*4);
             for(let i=0;i<3;i++){
-              const a=TAU*i/3;
-              seal(polar(o,a,30),24*out(age*5),3,a-age*2,colors.summon,k);
+              const c=soulColors[i],a=TAU*i/3;
+              arc(o,52+12*u,1.6,a+u*2.8,1.58,c,alpha*.66,true,4);
+              for(let j=0;j<6;j++){
+                const b=a+u*6.71+j*.24;
+                const spark=polar(o,b,(41+4*j)*out(age*4),16+27*(1-sin(b))+8*sin(j+age*6));
+                const k=alpha*(.55+.45*cos(age*12+j*3));
+                glow(spark,8,c,k*.46);
+                star(spark,(j%3===0?3.8:1.8)*k,white,k);
+              }
+              if(!split)continue;
+              const end=polar(o,a,62,22),k=sin(PI*split);
+              const start=add(o,-51,19,21);
+              let prev=start;
+              for(let j=1;j<=18;j++){
+                const t=out(split)*j/18;
+                const q=polar(mix(start,end,t),a+1.44,24*sin(PI*t),(25+8*i)*sin(PI*t));
+                beam(prev,q,3*j/18,c,k*j/18);prev=q;
+              }
+              star(prev,6*k,white,k);glow(prev,19,c,k*.69);
             }
             break;
           }
-          case "shield":case "mech":
-            sparks(o,70,14,age,colors[fx.kind],k);
-            circle(o,72*out(age*3),3,colors[fx.kind][2],k*.8);
+          case "block":ignite(add(o,0,0,15),age/fx.visualLife,true);break;
         }
       }
       for(const z of zones){
         const o=[z.x,z.y,0],phase=sat(1-(z.next-now)/z.every);
-        if(z.kind==="rain")rain(o,z.r,phase,now,-z.left);
+        if(z.kind==="rain")rain(o,z.r,phase,now,-z.left,now-z.born);
         if(z.kind==="poison"){
           poison(o,z.r,phase,now);
           if(z.born!=null)atomizer(o,z,now,phase);
         }
       }
-      if(p.shieldT>0)shield(hero,now,p.shieldT);
-      if(p.mechT>0)mech(hero,now,p.mechT);
+      if(p.shieldT>0)shield(hero,now,p,blade?.guard);
+      if(p.mechT>0)mech(hero,(p.mechDuration??4)-p.mechT,p.mechT);
       if(p.moonT>0)moon(hero,now,p.moonT,p.moonRadius,p.moonDuration);
       if(clone){
         const o=[clone.x,clone.y,0],left=Math.max(0,clone.until-now);
@@ -678,7 +827,7 @@
           arc(o,clone.r-9,2.4,a-.65,.62,"#ff6bad",.8*k,true,4);
         }
       }
-      for(const m of minions)spirit(m,now);
+      for(let i=0;i<minions.length;i++)spirit(minions[i],now,i);
     };
   }
 })();

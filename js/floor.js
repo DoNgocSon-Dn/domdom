@@ -49,7 +49,15 @@ const indoorLayouts=[null,
   ]
 ];
 
-function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indoorStart=false){
+// Các sân hội giữ lối giữa rộng, trống và mâm bánh nằm trên bệ.
+const tetLayouts=[
+  pairedPillars([124,130,64,56],[254,230,48,48],[620,124,96,56]),
+  pairedPillars([192,264,80,80],[296,124,96,56],[678,134,64,64]),
+  pairedPillars([164,204,56,64],[304,112,64,64],[604,212,64,48]),
+  pairedPillars([212,132,88,64],[664,144,72,64])
+];
+
+function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indoorStart=false,tet=false){
   if(!Number.isInteger(seed)||biome!==undefined&&(!Number.isInteger(biome)||biome<1||biome>4))
     throw new RangeError("Seed phải là số nguyên và hệ phải từ 1 đến 4");
   let state=seed>>>0;
@@ -60,7 +68,8 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indo
   const rolled=pick([1,2,3,4]);
   biome??=rolled;
   // Cả hai nhóm đều ở trong hầm. Cờ indoor chọn bộ phòng phế tích thay cho hang tự nhiên.
-  const indoor=indoorStart?stage%5!==3:stage%5===2||stage%5===4;
+  tet=!!tet&&biome===1;
+  const indoor=tet||(indoorStart?stage%5!==3:stage%5===2||stage%5===4);
   const cells=[];
   function add(gx,gy,distance){
     const id=cells.length;
@@ -88,7 +97,7 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indo
   }
   cells[0].type="entry";
   const exit=pick(cells.filter(c=>c.distance===Math.max(...cells.map(v=>v.distance))));
-  const isBoss=stage%5===0;
+  const isBoss=tet||stage%5===0;
   exit.type=isBoss?"boss":"exit";
   // Ưu tiên phòng phụ ở nhánh cụt, giữ phòng đầu tiên sau lối vào để chiến đấu.
   for(const type of ["chest","shop","event"]){
@@ -119,7 +128,7 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indo
     c.cleared=["entry","chest","shop","event"].includes(c.type);
     if(indoor){
       const openArena=c.cleared||c.type==="boss";
-      c.pillars=indoorLayouts[biome][openArena?3:pattern++%3];
+      c.pillars=(tet?tetLayouts:indoorLayouts[biome])[openArena?3:pattern++%3];
     }else c.pillars=layouts[biome];
     c.waves=[];
     c.level=Math.min(6,c.distance+Math.floor((stage-1)/5));
@@ -127,9 +136,14 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indo
     const boss=c.type==="boss";
     const waves=boss?1:2+Number(c.type==="exit"||stage>=11&&c.distance>=3);
     for(let wave=0;wave<waves;wave++){
-      const count=boss?4+2*stage/5:Math.min(22,10+Math.floor((stage-1)*.6)+wave+Number(c.distance>=3));
-      const types=C.biomeFoes[biome];
-      const pack=Array.from({length:count},(_,i)=>i%4===0?types[0]:pick(types));
+      const count=boss?4+2*Math.floor(stage/5):Math.min(22,10+Math.floor((stage-1)*.6)+wave+Number(c.distance>=3));
+      // Một trống giữ tuyến sau mỗi đợt. Hạn chế số đèn bắn xa giữa đám đông.
+      const types=tet?C.tetFoes:C.biomeFoes[biome];
+      const pack=Array.from({length:count},(_,i)=>{
+        if(!tet)return i%4===0?types[0]:pick(types);
+        if(i<types.length)return types[i];
+        return i%7===0?"shooter":pick(["beetle","slug","bat"]);
+      });
       if(boss)pack.unshift("boss");
       c.waves.push(pack);
     }
@@ -154,7 +168,15 @@ function makeFloor(seed=Math.floor(Math.random()*0x100000000),biome,stage=1,indo
   // Một vòng mười màn sẽ có đủ mười loại, thứ tự tùy điểm khởi hành.
   const origin=(biome-1-Math.floor((stage-1)/5)+4)%4;
   chamber.special=kinds[(stage-1+origin*3+(indoorStart?5:0))%kinds.length];
-  return {biome,stage,indoorStart,indoor,seed:seed>>>0,cells,entry:0,exit:exit.id,boss:isBoss?exit.id:null,traversed:new Set()};
+  if(tet){
+    // Cửa đầu mở vào phố hội, những phòng sau không lặp lại chủ đề.
+    const motifs=["khue","gong","pottery","peach","hat","cake","lotus","apricot"];
+    for(const c of cells){
+      c.motif=c.id===0?"bridge":c===exit?"drum":pick(motifs);
+      if(c.id!==0&&c!==exit)motifs.splice(motifs.indexOf(c.motif),1);
+    }
+  }
+  return {biome,stage,indoorStart,indoor,tet,seed:seed>>>0,cells,entry:0,exit:exit.id,boss:isBoss?exit.id:null,traversed:new Set()};
 }
 
 function wavePositions(cell,pack,index,player,occupied=[]){

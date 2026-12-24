@@ -3,15 +3,17 @@
   --ink: #10192f;
   --gold: #f6cd81;
   --tint: color-mix(in srgb, var(--dlg-accent) 56%, #fff3cb);
-  --portrait: clamp(158px, 21vw, 204px);
+  --portrait: clamp(146px, 18vw, 182px);
+  --talk-size:clamp(1,calc(var(--hud-size,1)*1.06),1.65);
+  zoom:var(--talk-size);
   bottom: max(3.6%, env(safe-area-inset-bottom), 12px);
-  width: min(94vw, 880px);
-  max-height: 92dvh;
+  width: min(calc(94vw / var(--talk-size)), 850px);
+  max-height: calc(92dvh / var(--talk-size));
   border: 2px solid #d6af70;
-  border-radius: 14px;
+  border-radius: 6px;
   background:
     radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--dlg-accent) 18%, transparent), transparent 53%),
-    linear-gradient(128deg, #222f49fa, #111b31fa 55%, #0d1427fa);
+    linear-gradient(125deg, #18374afa, #121e36fa 45%, #0a1428fa);
   box-shadow: 0 0 0 3px #0b1020, 0 18px 50px #03071abc, inset 0 2px 0 #fff0bf26;
 }
 #hub-dialog.is-speaker::before, #hub-dialog.is-speaker::after {
@@ -23,8 +25,8 @@
   gap: 24px;
   grid-template-columns: var(--portrait) minmax(0, 1fr);
   align-items: center;
-  padding: 20px 24px;
-  max-height: calc(92dvh - 46px);
+  padding: 17px 22px;
+  max-height: calc(92dvh / var(--talk-size) - 46px);
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #bb9b65 transparent;
@@ -92,7 +94,7 @@
   80% { transform: translateY(-1px) rotate(.45deg) }
 }
 
-.is-speaker #hub-col { gap: 12px }
+.is-speaker #hub-col { gap: 10px }
 .is-speaker #hub-head {
   padding-bottom: 9px;
   border-color: #f9d48140;
@@ -123,9 +125,13 @@
   display: flow-root;
   padding: 0;
   border: none;
-  min-height: 2lh;
+  min-height: calc(1lh + 20px);
+  background:#070e1f80;
+  padding:10px 14px;
+  border-left:3px solid var(--tint);
+  border-radius:3px;
   color: #fff8ea;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -146,7 +152,7 @@
 }
 .is-speaker #hub-actions button {
   min-width: 0;
-  min-height: 42px;
+  min-height: 40px;
   padding: 8px 12px;
   border-color: #465575;
   background: linear-gradient(#293a59, #1f2d48);
@@ -179,6 +185,19 @@
 }
 .is-speaker #dialog-advance { min-width: 6.5em }
 
+.is-speaker #hub-actions button.dlg-close-opt{
+  justify-content:center;min-height:32px;padding:5px 8px;color:#d5e1ee;background:#0d172a;border-color:#3e5270
+}
+.is-speaker #hub-actions button:not(.dlg-close-opt)::before{
+  content:"";width:18px;height:16px;flex:none;
+  background:url("assets/pixel/dialog-fly.svg") center / contain no-repeat;
+  filter:drop-shadow(0 1px #172138)
+}
+.is-speaker #hub-title::after{
+  content:"";display:inline-block;width:25px;height:20px;margin-left:10px;
+  background:url("assets/pixel/dialog-fly.svg") center / contain no-repeat
+}
+@media (max-height: 500px){#hub-dialog.is-speaker{--talk-size:1}}
 @media (max-width: 660px) {
   #hub-dialog.is-speaker { --portrait: clamp(82px, 24vw, 122px) }
   .is-speaker #hub-inner { gap: 14px 18px; padding: 17px 16px }

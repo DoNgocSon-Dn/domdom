@@ -12,7 +12,8 @@ const gateLandscape=(()=>{
     ["#091336","#182560","#364798","#678def","#92deff","#efffff"],
     ["#120c32","#301856","#572b8e","#9e63d6","#ed80fb","#ffdfa2"],
     ["#071c29","#0d363a","#1a6355","#74b95c","#c6ed48","#ffffa6"],
-    ["#130d35","#2a155c","#422f87","#7847e4","#c7a0ff","#fff8bb"]
+    ["#130d35","#2a155c","#422f87","#7847e4","#c7a0ff","#fff8bb"],
+    ["#240f28","#571a2b","#a3293a","#ff9058","#ffc747","#ffefab"]
   ];
   const both=[-1,1],round=Math.round,abs=Math.abs,PI=Math.PI;
 
@@ -148,7 +149,28 @@ const gateLandscape=(()=>{
     ridge(80,7,rock+"bf");ridge(97,5,wall);
     for(let k=0;k<90;k++)box(dice(W),dice(H),1+dice(2),1,light+"88");
 
-    if(i===0){
+    if(i===9){
+      // Gác hai tầng mái, cửa tròn, ánh đèn lụa và hoa đầu năm.
+      glow(mid,65,74,"#ffce6999");stairs(103,40,fire);
+      for(const s of both){
+        pillar(mid+s*26,71,6,33,light);
+        for(let k=0;k<21;k++){
+          const x=mid+s*(65+dice(50)),y=28+dice(56);
+          line(mid+s*88,112,x,y,wall,3);leaves(x,y,8,s<0?["#cc3457","#ff7392","#ffcbbe"]:["#fa7631","#ffb432",light]);
+        }
+      }
+      box(90,37,60,33,wall);box(83,68,74,4,fire);
+      for(const y of [26,36])for(let x=-42;x<=42;x++){
+        const dy=y-abs(x)**3/10300;
+        box(mid+x,dy,1,7,ink);box(mid+x,dy+5,1,2,fire);
+      }
+      oval(mid,54,12,12,light);oval(mid,54,9,9,rock);star(mid,54,6);
+      for(const s of both)for(let j=0;j<3;j++){
+        const x=mid+s*(43+23*j),y=50-j*9;
+        line(x,7,x,y+14,light);glow(x,y,20,"#ff8414ca");oval(x,y,7,8,"#ff2325");
+        oval(x,y,4,8,fire,true);box(x-3,y-9,7,2,light);box(x-3,y+8,7,2,fire);
+      }
+    }else if(i===0){
       // Hang Lá Thu, lá phong lơ lửng giữa hai hàng cây.
       glow(120,68,56,"#ffbd45");
       for(const sign of both)for(const [d,y,r] of [[43,61,14],[71,46,23],[100,32,28]]){
