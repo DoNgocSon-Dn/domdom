@@ -499,7 +499,7 @@ const tetArts=(()=>{
         if(!p.safe&&!p.dashT)p.webUntil=Math.max(p.webUntil||0,time+1.05);
         f.used=true;
       }else if(f.kind!=="crack"){
-        hurt(enemyPower(e));f.used=true;
+        hurt(enemyPower(e),f);f.used=true;
       }
     }
     e.fuses=e.fuses.filter(f=>f.t<f.delay+f.life);
@@ -516,6 +516,7 @@ const tetArts=(()=>{
       }
       if(before==="lunge"&&!p.safe&&dist(e,p)<e.r+C.playerRadius){
         hurt(enemyPower(e));
+        beginLean(e.dx*50,e.dy*50);
         for(let i=0;i<10;i++)move(p,e.dx*5,e.dy*5,C.playerRadius);
       }
       if(before!==now){

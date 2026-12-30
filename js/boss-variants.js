@@ -123,7 +123,7 @@ const bossVariants=(()=>{
       if(h.warn>0)continue;
       h.active=true;h.life=.18;
       if(h.exhaust&&typeof exhaustPop==="function")exhaustPop();
-      if(inHazard(h,p))hurt(enemyPower(e));
+      if(inHazard(h,p))hurt(enemyPower(e),h);
       if(mode!=="play")return;
       for(let k=0;k<h.burst;k++){
         const a=h.a+(h.exhaust?(k-1)*.23:tau*k/h.burst);

@@ -16,23 +16,24 @@ function elitePlan(formation,reinforcing){
   const {stage,seed}=floor;
   const cell=cellOf(room),result=new Map();
   const indices=[];
-  formation.forEach((v,i)=>{if(v[2]&&v[2]!=="boss")indices.push(i)});
+  formation.forEach((v,i)=>{if(v[2]&&v[2]!=="boss"&&v[2]!=="mini")indices.push(i)});
   if(!indices.length||cell?.cleared)return result;
-  const count=reinforcing?Math.floor(stage/8):1+Math.floor((stage-1)/5);
+  const count=reinforcing?Math.floor(stage/8):cell?.challenge?.elites[wave]??(1+Math.floor((stage-1)/5));
   const unlocked=stage>=8?6:stage>=5?5:stage>=3?4:3;
   let state=(seed+Math.imul(room,31337)+stage*97+(wave+1)*173+(reinforcing?601:0))>>>0;
   function draw(n){
     state=(Math.imul(1664525,state)+1013904223)>>>0;
     return Math.floor(state/4294967296*n);
   }
+  const regional={hanoi:["armor","leader","rage"],hoian:["regen","armor"],saigon:["split","rage","armor"]}[floor.street];
   const offset=(seed+room+wave+stage+(reinforcing?3:0))%unlocked;
   for(let i=0;i<count&&indices.length;i++){
     const index=indices.splice(draw(indices.length),1)[0];
-    const elite=eliteOrder[(offset+i)%unlocked];
+    const elite=regional?(stage>=6&&!reinforcing&&i===0&&offset%2===0?"mutant":regional[(offset+i)%regional.length]):eliteOrder[(offset+i)%unlocked];
     let traits=[elite];
     if(elite==="mutant"){
       const a=draw(5),b=(a+1+draw(4))%5;
-      traits=[eliteOrder[a],eliteOrder[b]];
+      traits=regional?regional.slice(0,2):[eliteOrder[a],eliteOrder[b]];
     }
     result.set(index,{elite,traits});
   }
@@ -45,7 +46,7 @@ function createFoe([x,y,type="chaser"],index,spawnWarning,profile={},isClone=fal
   const level=cellOf(room)?.level??0;
   // Trận sân hội giữa vùng ngắn hơn trận trùm kết vùng. Boss Rush luôn đủ máu.
   const bossHp=C.boss.healthByZone[zone]*(floor.tet?(stage%5?.76:1.08):1);
-  const hp=boss?bossHp:(C[type]?.hp??C.enemyHp)*[1,1.4,1.8,2.3][zone];
+  const hp=type==="mini"?bossHp*.34:boss?bossHp:(C[type]?.hp??C.enemyHp)*[1,1.4,1.8,2.3][zone];
   const maxHp=Math.round(hp*(runNight?1.1:1)*(isClone?.42:elite==="mutant"?1.85:elite?1.5:1)*100)/100;
   const maxArmor=traits.includes("armor")?Math.ceil(maxHp*.55):0;
   const rage=traits.includes("rage");
@@ -66,6 +67,13 @@ function createFoe([x,y,type="chaser"],index,spawnWarning,profile={},isClone=fal
     phase:type==="bat"?"fly":type==="golem"?"walk":"orbit",
     timer,lit:0,stun:0,slow:0,slamR:0
   };
+  if(floor.street){
+    const role=Math.max(0,streetRoles.indexOf(type));
+    Object.assign(foe,{street:floor.street,role,title:streetRoster[floor.street][role],variant:null,
+      timer:.55+index*.16,turn:0,phase:"walk",state:"walk"});
+    if(boss)foe.bossKind=floor.street;
+    if(type==="mini")foe.r=24;
+  }
   if(floor.tet){
     // Áp lực đến từ nhịp ra đòn và bao vây, giữ nguyên sát thương mỗi đòn.
     foe.speedScale=foe.baseSpeed*=boss?1.06:1.08;

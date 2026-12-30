@@ -51,6 +51,7 @@ const cavern=(()=>{
       const box=(a,b,y,w,d,h,c,lit)=>add(X(a,b),Z(a,b),y,dz?w:d,dz?d:w,h,c,lit);
       const segments=door===null?[[0,length]]:[[0,mid-half],[mid+half,length]];
       for(const [lo,hi] of segments){
+        if(floor.street)continue;
         // Chân vách trong khớp với vùng va chạm. Đá mờ dần ở các lớp ngoài.
         const left=lo===0?-22:lo,right=hi===length?length+22:hi;
         box((left+right)/2,-7,-14,right-left,48,high*.72+14,rock[1]);
@@ -110,7 +111,7 @@ const cavern=(()=>{
         }
       }
       // Đuốc trên giá kim loại, ánh hắt xuống đất bằng quầng sáng.
-      if(!floor.tet)for(const a of torches){
+      if(!floor.tet&&!floor.street)for(const a of torches){
         const y=south?19:dx?41:51;
         box(a,20,y-22,9,8,23,"#302331");
         box(a,26,y-4,15,18,6,"#a27647");
@@ -136,7 +137,7 @@ const cavern=(()=>{
           box(a,0,h,23,36,5,rock[4]);
           box(a,20,h*.43,6,6,10,tint,true);
         }
-        if(dz<0){
+        if(dz<0&&!floor.street){
           // Vòm cửa lùi ra sau để thấy chấn song đang mở hay đóng.
           for(let i=0;i<3;i++)for(const sign of [-1,1])
             box(mid+sign*(half-i*7),-9,high-20+i*9,17,28,11,rock[3]);
@@ -173,7 +174,7 @@ const cavern=(()=>{
     }
     // Small side-wall niches stay outside the playable area even in boss rooms.
     // Carved stone, paired oil lamps, bamboo, and faceted lotus blossoms.
-    if(!floor.tet)for(const side of [-1,1]){
+    if(!floor.tet&&!floor.street)for(const side of [-1,1]){
       const x=side<0?25:W-25,z=side<0?213:427;
       add(x,z,7,28,71,12,rock[2]);add(x,z,19,30,73,4,rock[4]);
       for(let j=-1;j<=1;j++){
@@ -205,6 +206,25 @@ const cavern=(()=>{
   function tunnel(g,length,width,id,{T,glowSprite,selfLit}){
     const {rock,tint,core}=floor.tet?festival:palette[id],half=width/2,{add,flush}=blocks(T,g,selfLit);
     const count=Math.ceil(length/26),step=length/count;
+    if(floor.street){
+      const bridge=floor.street==="hoian";
+      const surface=bridge?"#83432b":floor.street==="hanoi"?"#686463":"#414452";
+      add(length/2,0,-10,length,width,13,surface);
+      for(let i=0;i<count;i++){
+        const x=(i+.5)*step;
+        if(bridge)add(x,0,3,step-1,width,1,"#aa6547");
+        else if(i%2===0)add(x,0,3,step,4,1,"#ddb354");
+        for(const side of [-1,1]){
+          add(x,side*(half+3),3,step,6,bridge?15:6,bridge?"#a65f38":"#aaa291");
+          if(i%4===2){
+            add(x,side*(half+3),5,6,6,26,"#433338");
+            add(x,side*(half+3),31,10,10,13,"#ffd582",true);
+          }
+        }
+      }
+      flush();
+      return;
+    }
     add(length/2,0,-14,length+12,width,14,rock[0]);
     for(let i=0;i<count;i++){
       const x=(i+.5)*step;
@@ -230,5 +250,5 @@ const cavern=(()=>{
     flush();
   }
 
-  return {enclose,tunnel};
+  return {enclose,tunnel,blocks};
 })();

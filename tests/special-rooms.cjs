@@ -8,8 +8,8 @@ const ctx=vm.createContext({
   addFlies(n){ctx.flies+=n},orbit(){},updateSkillHud(){},
   setMana(n){ctx.mana=Math.max(0,Math.min(n,100))},
   earnCoins(n){ctx.coins+=n},enterRoom(n){ctx.room=n},nextWave(){ctx.wave++},
-  blessings:{grantRandom(){return "buff"}},
-  relicBag:{randomItem:()=>({name:"Sét",manaCost:8}),drop(c,item){c.loot=item}},
+  runBuffs:[],blessings:{items:[{}],owned:()=>[],grantRandom(){return "buff"}},
+  shopPrice:()=>35,relicBag:{shopItem:()=>({item:{name:"Sét",manaCost:8},price:135}),randomItem:()=>({name:"Sét",manaCost:8}),drop(c,item){c.loot=item}},
   panel(name,text,rows){ctx.mode="dialog";ctx.menu={name,text,rows}},
   closePanel(){ctx.mode="play"}
 });
@@ -30,10 +30,11 @@ for(let start=1;start<=4;start++)for(const indoor of [false,true]){
     assert.equal(s.label(c),null);
     c.cleared=true;
     Object.assign(ctx,{p:{hp:2,armor:3,maxArmor:5,dashCd:1},room:c.id+1,mode:"play",
-      time:7,spentCoins:0,coins:20,mana:42,skillMax:10,skillCd:6,flies:6});
+      time:7,spentCoins:0,coins:200,mana:42,skillMax:10,skillCd:6,flies:6});
     assert(s.label(c));
     s.draw(draw,120,150);
     assert.equal(s.mark(draw,c,10,10),id!=="secret");
+    C.hearts=3;
     s.open(c);
     assert.equal(ctx.mode,"dialog");
     if(id==="secret"){
@@ -52,11 +53,22 @@ for(let start=1;start<=4;start++)for(const indoor of [false,true]){
         assert(c.trial&&!c.cleared&&!ctx.doorOpen);
         assert.equal(c.waves.length,ctx.wave+1);
         c.cleared=true;s.cleared(c);s.cleared(c);
-        assert(c.loot&&!c.trial);assert.equal(ctx.coins,40);
+        assert(c.loot&&!c.trial);assert.equal(ctx.coins,220);
       }
       if(id==="gate")assert.equal(ctx.room,f.exit+1);
-      if(id==="vendor")assert.equal(ctx.spentCoins,10);
-      if(id==="altar")assert.equal(ctx.p.hp,1);
+      if(id==="vendor")assert.equal(ctx.spentCoins,135);
+      if(id==="altar"){
+        assert.equal(C.hearts,2);assert.equal(ctx.p.hp,2);
+        for(const [hp,max,bonus,allowed] of [[3,3,false,true],[1,2,false,true],[1,1,false,false],[2,2,true,false]]){
+          const altar={...c,claimed:false};f.cells[c.id]=altar;
+          C.hearts=max;ctx.p.hp=hp;ctx.runBuffs=bonus?[{extraHeart:true}]:[];ctx.mode="play";
+          s.open(altar);const action=ctx.menu.rows[0][1];
+          assert.equal(!!action,allowed);
+          if(allowed){action();assert.equal(C.hearts,max-1);assert.equal(ctx.p.hp,Math.min(hp,max-1))}
+          else{assert.equal(C.hearts,max);assert(!altar.claimed)}
+        }
+        f.cells[c.id]=c;ctx.runBuffs=[];ctx.mode="play";
+      }
       if(id==="clock")assert(Math.abs(ctx.skillMax-8.8)<.001);
       if(id==="forge")assert.equal(ctx.p.maxArmor,6);
       if(id==="nest")assert.equal(ctx.flies,7);

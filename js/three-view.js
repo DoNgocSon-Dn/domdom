@@ -8,6 +8,7 @@ const T=THREE,W=C.width,H=C.height,V=C.view3d,S=3;
 let renderer;
 try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"})}catch{return}
 window.view3d=true;
+bossIntro.setStage(createBossStage(T,buildModel));
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.0;
@@ -622,7 +623,7 @@ function roomPos(n){
   const c=n?cellOf(n):floor.cells[floor.entry];
   return [(c.gx-(n?0:1))*(W+GAP),c.gy*(H+GAPZ)];
 }
-const environment=n=>n&&floor.tet?tetCourt.light:n&&floor.indoor?dungeonView.themes[roomBiome(n)].light:V.biomes[roomBiome(n)];
+const environment=n=>n&&floor.street?streetView.lights[floor.street]:n&&floor.tet?tetCourt.light:n&&floor.indoor?dungeonView.themes[roomBiome(n)].light:V.biomes[roomBiome(n)];
 const terrainLook=n=>n&&floor.tet?tetCourt:(floor.indoor?dungeonView.themes:TERRAIN_LOOK)[roomBiome(n)];
 let terrainRoom=0;
 function groundRadius(x,z){
@@ -632,6 +633,7 @@ function groundRadius(x,z){
 }
 function heightAt(x,z){
   if(!hasRelief(terrainRoom))return 0;
+  if(floor.street)return 4;
   const edge=Math.min(x,W-x,z,H-z);
   const bump=5+(fbm(x/170,z/170,21+terrainRoom*5)-.5)*8;
   return 1.2+(bump-1.2)*ease(clamp((edge-10)/40,0,1));
@@ -661,7 +663,7 @@ function chamberGround(group,n){
     if(biome===2)return ["snow",clamp(.5+(n1-.5)*1.1+(n2-.5)*.15,0,1)];
     return [n1>.62?L.alt:L.ground,clamp(n1*.85+n2*.2-.1,0,1)];
   };
-  const c=floor.tet?tetCourt.tiles(GW,GH,n):paint(GW,GH,(q,y)=>{const o=pick(q,y);if(o&&biome===2)o[2]=1;return o});
+  const c=floor.street?streetView.tiles(n):floor.tet?tetCourt.tiles(GW,GH,n):paint(GW,GH,(q,y)=>{const o=pick(q,y);if(o&&biome===2)o[2]=1;return o});
   const geo=new T.PlaneGeometry(W,H,120,96);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position,shades=[];
   for(let i=0;i<pos.count;i++){
@@ -755,6 +757,7 @@ function buildCave(n){
 function buildGrotto(n){
   const g=new T.Group(),biome=roomBiome(n),L=terrainLook(n),pil=roomData(n).pillars;
   chamberGround(g,n);
+  if(floor.street)return streetView.build(n,{T,g,glowSprite,floorAura,selfLit});
   if(floor.tet)return tetCourt.build(n,{T,g,heightAt,glowSprite,floorAura});
   if(L.meadow)buildMeadow(g,{...L.meadow,box:[-40,-40,W,H+40],seed:40+n*9});
   // Cỏ thấp phủ khắp hang (một lưới instancing duy nhất).
@@ -1259,6 +1262,7 @@ function drawOverlay(){
   const saved=g;g=ov;
   g.clearRect(0,0,W,H);g.drawImage(resC,0,0);
   arena.draw(g,true);
+  swarmGifts.draw(g);
   if(doorOpen)for(const [dir,[dx,dy]] of Object.entries(directions)){
     const next=doorTarget(room,dir);
     if(next===null)continue;
@@ -1293,7 +1297,9 @@ function drawOverlay(){
   }
   // Vòng hồi tốc biến dưới chân: đầy là dùng được.
   if(C.dash&&p.dashCd>0){g.save();g.strokeStyle="rgba(200,240,255,.7)";g.lineWidth=2;g.beginPath();g.arc(p.x,p.y+V.feet,16,-Math.PI/2,-Math.PI/2+tau*(1-p.dashCd/(C.dash.cooldown??.9)));g.stroke();g.restore()}
+  if(floor.street)streetFoes.draw(g);
   for(const h of hazards){
+    if(h.owner)continue;
     if(h.exhaust){tetFoes.mark(g,h);continue}
     g.save();g.translate(h.x,h.y);g.rotate(h.a);g.beginPath();
     if(h.kind==="line")g.rect(0,-h.w/2,h.len,h.w);
@@ -3042,7 +3048,7 @@ function ensureRoom(n){
   terrainRoom=n;paths=roomTrails(n);
   const r=!n?buildHub():hasRelief(n)?buildGrotto(n):buildCave(n);
   if(n){
-    if(!floor.tet){
+    if(!floor.tet&&!floor.street){
       const update=decorateOldCavern(n,{T,g:r.g,heightAt,glowSprite,floorAura});
       if(update){
         const original=r.update;
@@ -3055,6 +3061,7 @@ function ensureRoom(n){
   r.paths=paths;
   return rooms[n]=r;
 }
+const syncLoot=createLootView(T,scene,glowSprite,heightAt);
 function syncChests(n){
   const r=rooms[n];
   if(r.hasChests||!chests.length)return;
@@ -3189,7 +3196,7 @@ function syncFoe(e,ox,oz){
     const fallback=boss?"moth":e.type==="shooter"||e.type==="golem"?"spitter":"slug";
     const unit=e.variant?2.7:boss||e.type==="bat"?2:e.type==="golem"?2.6:e.type==="shooter"?3:2.3;
     const festival=floor.tet&&tetFoes.model(e.type);
-    m=festival?buildModel(kind,tetFoes.units[e.type],false,festival):buildModel(kind,unit)||buildModel(fallback,unit);
+    m=e.street?streetModels.build(T,e):festival?buildModel(kind,tetFoes.units[e.type],false,festival):buildModel(kind,unit)||buildModel(fallback,unit);
     if(boss||e.elite)selfLit(m.mat,boss?.56:.32);
     scene.add(m);foes.set(e,m);
   }
@@ -3198,7 +3205,7 @@ function syncFoe(e,ox,oz){
   const vx=dt?(e.x-(u.x??e.x))/dt:0,vz=dt?(e.y-(u.y??e.y))/dt:0;u.x=e.x;u.y=e.y;
   u.spd=(u.spd||0)+(Math.hypot(vx,vz)-(u.spd||0))*Math.min(1,dt*8);
   u.ph=(u.ph||e.x*.05)+dt*(boss?(e.phase==="warn"?16:e.phase==="dash"?22:7):e.type==="bat"?(e.phase==="dive"?10:24):6+u.spd*.08);
-  animModel(m,u.ph,e.type==="golem"?Math.min(1,u.spd/20):0,charging?1-e.timer/C.shooter.warning:0);
+  if(!e.street)animModel(m,u.ph,e.type==="golem"?Math.min(1,u.spd/20):0,charging?1-e.timer/C.shooter.warning:0);
   // Ngẩng mặt về camera. Chân, càng và lá xoay nhẹ hơn cánh dơi, cánh cú.
   if(e.variant&&!floor.tet){
     m.rotation.x=-.4;
@@ -3247,11 +3254,16 @@ function syncFoe(e,ox,oz){
   m.scale.set((1+bump)*(1+crawl),(1-bump)*(1-crawl*.6),(1+bump)/(1+crawl*.5)).multiplyScalar(foeScale(e));
   // Hướng quay xoay mượt theo đường ngắn nhất: sên theo hướng bò, quái phun nhìn người chơi, trùm quay mặt ra.
   const faceZ=e.type==="bat"||e.type==="golem";
-  const want=boss?Math.max(-.35,Math.min(.35,-vx*.002)):e.type==="shooter"||(faceZ&&u.spd<5)?Math.atan2(p.x-e.x,p.y-e.y):faceZ?Math.atan2(vx,vz):u.spd>5?Math.atan2(-vz,vx):(u.yaw??-.5);
+  const want=e.street?(e.run?Math.PI/2-e.run.a:e.guardUntil>time?Math.PI/2-e.guardAngle:Math.atan2(p.x-e.x,p.y-e.y)):boss?Math.max(-.35,Math.min(.35,-vx*.002)):e.type==="shooter"||(faceZ&&u.spd<5)?Math.atan2(p.x-e.x,p.y-e.y):faceZ?Math.atan2(vx,vz):u.spd>5?Math.atan2(-vz,vx):(u.yaw??-.5);
   if(u.yaw===undefined)u.yaw=want;
   // Giới hạn tốc độ quay ~5 rad/s để không quay ngoắt khi khung hình chậm.
   {let d=want-u.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));u.yaw+=Math.max(-5*dt,Math.min(5*dt,d*Math.min(1,dt*(boss?4:7))))}
   m.rotation.y=boss?0:u.yaw;m.rotation.z=boss?u.yaw:0;
+  if(e.street){
+    m.position.y=Math.max(0,heightAt(e.x,e.y));
+    m.rotation.set(0,u.yaw,0);
+    streetModels.pose(m,e,dt);
+  }
   if(floor.tet)tetFoes.animate(m,e,dt);
   m.userData.at=[ox+u.rx,oz+u.rz+V.feet,boss];
   // Đèn tím mờ bám theo trùm: thấy màu cánh và khối 3D trong hang tối.
@@ -3427,7 +3439,6 @@ function renderHud(ox,oz){
   g.clearRect(0,0,hudW,hudH);g.textAlign="center";
   const age=reward?time-reward.at:Infinity;
   if(room)drawEliteMarkers(g,(x,y)=>screen(ox,oz,x,y,8));
-  if(room)drawResourceDrops(g,(x,y,h)=>screen(ox,oz,x,y,h));
   if(room)drawRelics(g,(x,y,h)=>screen(ox,oz,x,y,h),true);
   if(room)blessings.draw(g,(x,y,h)=>screen(ox,oz,x,y,h));
   if(room&&mode!=="slide")drawHelpers(ox,oz);
@@ -3435,12 +3446,13 @@ function renderHud(ox,oz){
   if(dungeonStation()){const [x,y,z]=screen(ox,oz,W/2,midY,6);if(z<1)drawDungeonStation(x,y,true)}
   if(age<C.pickup.labelTime){const [x,y,z]=screen(ox,oz,p.x,p.y,80+40*age);if(z<1){g.globalAlpha=1-age/C.pickup.labelTime;label(reward.name,x,y,'700 15px "Segoe UI",sans-serif',"#f1ffc0");g.globalAlpha=1}}
   if(comboTime>0){const [x,y,z]=screen(ox,oz,p.x,p.y,86);if(z<1)label("x"+combo+"!",x,y,'800 28px "Segoe UI",sans-serif',"#f1ffc0")}
-  const boss=enemies.find(e=>e.type==="boss");
+  const boss=enemies.find(e=>e.type==="boss"||e.type==="mini");
   if(boss&&mode!=="slide"){
     drawBossGauge(g,boss,hudW);
     if(boss.phase==="stun"){const [sx,sy,sz]=screen(ox,oz,boss.x,boss.y,0);if(sz<1)label(boss.fall?"Té xe!":"Choáng",sx,boss.fall?sy-48:sy+26,'700 15px "Segoe UI",sans-serif',"#fff6ca")}
   }
   if(!room){
+    if(typeof induction!=="undefined")induction.draw(g,(x,y,h)=>screen(ox,oz,x,y,h));
     for(const d of hubState.dummies){
       const age2=time-d.hitAt;if(age2>=0&&age2<.9){const [x,y,z]=screen(ox,oz,d.x,d.y,65+age2*42);if(z<1)label(String(d.lastDmg),x,y,'800 19px "Segoe UI",sans-serif',"#ffdfa2")}
     }
@@ -3480,9 +3492,7 @@ function renderHud(ox,oz){
       const [sx,sy,sz]=screen(ox,oz,d.x,d.y,44+age*46);
       if(sz>=1)continue;
       g.globalAlpha=Math.max(0,1-age/.72);
-      if(d.shield){
-        label(d.val,sx,sy,'800 13px ui-monospace,Consolas,monospace',"#b8d4ff");
-      }else if(d.crit){
+      if(d.crit){
         label(String(d.val),sx,sy-8,'900 18px ui-monospace,Consolas,monospace',"#ff5247");
         label("CRIT!",sx,sy+8,'900 11px ui-monospace,Consolas,monospace',"#ffe478");
       }else{
@@ -3491,6 +3501,15 @@ function renderHud(ox,oz){
       g.globalAlpha=1;
     }
   }
+  if(room){
+    drawPlayerHit(g,hudW,hudH);
+    if(time<p.stunnedUntil||time<p.barkUntil){
+      const [x,y]=screen(ox,oz,p.x,p.y,selectedHero==="suong"?95:80);
+      const scale=clamp(Math.abs(screen(ox,oz,p.x+24,p.y,0)[0]-x)/24,.8,1.65);
+      drawStunStars(g,x,Math.max(22*scale,y-52*scale),scale);
+    }
+  }
+  bossIntro.draw(g,hudW,hudH);
   g.restore();
 }
 const lightTarget={sky:new T.Color(),ground:new T.Color(),sun:new T.Color(),bg:new T.Color()};
@@ -3617,6 +3636,7 @@ render=function(){
   if(!from||!to)rooms[0].update(time,hubNight,camX-rooms[0].g.position.x,camZ-rooms[0].g.position.z);
   if(room)syncChamberProps(T,rooms[room],cellOf(room),heightAt,glowSprite);
   syncChests(room);
+  syncLoot(ox,oz,sliding);
   windU.uTime.value=time;windU.uOrigin.value.set(ox,oz);windU.uPlayer.value.set(hasRelief(room)?ox+p.x+shiftX:-999,0,oz+p.y+shiftZ);
   {let k=0;for(const f of flies)if(f.state!=="orbit"&&k<6)windU.uFlies.value[k++].set(ox+f.x,f.state==="back"?1.4:1,oz+f.y);for(;k<6;k++)windU.uFlies.value[k].set(-999,0,-999)}
   stepWake(dt,ox,oz);
@@ -3677,6 +3697,7 @@ render=function(){
       if(act===2&&a==="head")r.x-=.3*w;
       if(a==="tail")r.y+=Math.sin(time*2)*.3*heroIdle}
   }
+  hero.rotation.x=ghostIn.rotation.x=0;
   const [pose,frame]=heroAtlasPose(1,moved,walkClock,!room&&heroIdle>.5);
   if(hero.isDenV2){
     hero.rotation.y=0;ghostIn.rotation.y=0;
@@ -3692,6 +3713,12 @@ render=function(){
     hero.rotation.z=pose===9?-1.15:0;
     ghostIn.rotation.copy(hero.rotation);
     copyPose(hero,ghostIn);
+  }
+  const lean=leanAngle();
+  if(lean){
+    // Xoay từ bàn chân theo hướng văng, độc lập với hướng ngắm.
+    hero.rotateOnWorldAxis(v3.set(p.lean.y,0,-p.lean.x),lean);
+    ghostIn.quaternion.copy(hero.quaternion);
   }
   const sitY=p.sitting?11:0;
   if(p.sitting){heroYaw=0;hero.rotation.y=0;ghostIn.rotation.y=0}
@@ -3723,7 +3750,7 @@ render=function(){
   // Bóng mờ là lát phẳng đặt trước mặt khối 3D: chỉ hiện khi bị vật khác che, không bị chính thân mình che.
 
   stepKicks(dt,ox,oz,moved);
-  hero.visible=ghost.visible=mode==="lose"||p.stealthT>0||!!(hero.keeper&&p.dashT>0)||!(p.safe&&Math.floor(time*15)%2);
+  hero.visible=ghost.visible=mode==="lose"||p.stealthT>0||!!(hero.keeper&&p.dashT>0)||!!lean||time<p.barkUntil||time-p.hurtAt<.26||!(p.safe&&Math.floor(time*15)%2);
   if(p.dashT>0&&time-trailAt>.035){
     if(time-trailAt>.2)emitFx(selectedHero,hero.position.x,22,hero.position.z-V.feet,6,10,48,.5);
     trailAt=time;const t=trail[trailNext++%trail.length];
@@ -3758,8 +3785,8 @@ render=function(){
   if(keeperHalo.visible){
     // Dùng lại đèn của người chơi, không thêm nguồn sáng theo từng hạt.
     const fx=skillFx.find(item=>item.kind==="flash");
-    const age=fx?time-fx.at:1;
-    const power=age>=0&&age<.85?Math.min(1,age/.21)*Math.pow(Math.max(0,1-(age-.21)/.64),2):0;
+    const age=fx?time-fx.at:Infinity;
+    const power=age>=0&&age<2.05?Math.min(1,age/.18)*(1-age/2.05)*(.85+.15*Math.cos(age*9)):0;
     const pulse=power*(arena.reduced?.32:1);
     const grip=hero.keeper.joints.lantern;
     grip.localToWorld(keeperHalo.position.set(0,-5.3*keeperScale,0));
@@ -3944,6 +3971,7 @@ render=function(){
       }
       if(wingSwarm)keeperTail(body,f,wingSwarm);
     }
+    if(room&&p.shade&&f.state!=="spent"){s.material.color.set(p.shade);s.scale.multiplyScalar(1.15)}
     if(!wingSwarm&&f.state!=="orbit"&&f.state!=="wait"){if(Math.random()<quality.trail)emitTrail(s.position.x,s.position.y,s.position.z);if(Math.random()<quality.trail*.43)emitFx(selectedHero,s.position.x,s.position.y,s.position.z,1,2,8,.4)}
     if(f.state!=="orbit"&&lit<quality.lights){const l=flyLights[lit++];l.position.copy(s.position);l.color.set(fc[1]);l.intensity=flyIntensity}
   });

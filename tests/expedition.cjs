@@ -113,11 +113,29 @@ for(const [kind,limit] of Object.entries(endings)){
       const army=state.read().enemies;
       const boss=army.find(e=>e.type==="boss");
       assert.equal(!!boss,f.tet||rush||stage%5===0);
+      if(f.street){
+        assert(army.every(e=>e.street===f.street&&e.title));
+        const expected={hanoi:["Xe Trà Đá","Rùa Thành Cổ"],hoian:["Thúng Bão Tố","Hồn Biển"],saigon:["Xe Hủ Tiếu Gõ","Ba Gác Độ"]}[f.street];
+        assert.equal(army[0].title,expected[Number(rush)]);
+        assert.equal(game.createFoe([240,320,"boss"],0,0).title,expected[1]);
+        for(const c of f.cells.filter(c=>c.type==="fight")){
+          for(const pack of c.waves){
+            const group=game.spawn(pack.map(t=>[240,320,t]));
+            assert(group.every(e=>e.street===f.street&&e.title));
+            assert.equal(new Set(group.map(e=>e.role)).size,5);
+            assert(group.filter(e=>e.elite==="mutant").length<=Number(stage>=6));
+          }
+        }
+        if(!rush){
+          assert.equal(army[0].type,"mini");
+          assert.equal(f.cells[f.exit].waves[1][0],"boss");
+        }
+      }
       if(f.tet)assert.equal(boss.variant,"tetRider");
       if(rush){
         assert.equal(army.length,1);
-        const name=v.titles[boss.variant||boss.bossKind];
-        assert.equal(name,f.tet?"Tổ Lái Jét Jét":v.names(f.biome)[(n-1)%3]);seen.add(name);
+        const name=boss.title||v.titles[boss.variant||boss.bossKind];
+        assert.equal(name,f.street?({hanoi:"Rùa Thành Cổ",hoian:"Hồn Biển",saigon:"Ba Gác Độ"})[f.street]:f.tet?"Tổ Lái Jét Jét":v.names(f.biome)[(n-1)%3]);seen.add(name);
       }
       state.clear();state.center();
       assert(game.dungeonStation());
@@ -156,14 +174,14 @@ game.enterRoom=(n,...rest)=>{
   return enter(n,...rest);
 };
 for(const [index,kind] of Object.keys(x.modes).entries()){
-  for(let roll=0;roll<9;roll++){
+  for(let roll=0;roll<12;roll++){
     game.start(0,true);
     assert.equal(game.interactTarget,portal);
     game.setGateMode(index);
     assert.equal(state.read().gateMode,kind);
     assert(getElementById("hero-prompt").textContent.includes(x.modes[kind][0]));
     const before=entries;
-    state.rollOnce((roll+.5)/9);
+    state.rollOnce((roll+.5)/12);
     game.enterRandomDungeon();
     const floor=game.floor;
     assert.equal(entries,before+1);
@@ -171,9 +189,13 @@ for(const [index,kind] of Object.keys(x.modes).entries()){
     assert.equal(state.read().mode,"play");
     assert.equal(state.read().gateMode,"story");
     assert.equal(floor.kind,kind);
-    assert.equal(floor.biome,roll%4+1);
+    assert.equal(floor.biome,[1,3,4][roll-9]??roll%4+1);
     assert.equal(floor.indoor,roll>=4);
     assert.equal(floor.tet,roll===8);
+    if(roll>=9){
+      assert.equal(floor.street,["hanoi","hoian","saigon"][roll-9]);
+      assert.equal(new Set(floor.cells.map(c=>c.block)).size,floor.cells.length);
+    }
     if(floor.tet){
       assert.equal(game.areaName(),"Động Hội Xuân");
       assert.equal(floor.cells[0].motif,"bridge");
@@ -191,7 +213,7 @@ for(const [index,kind] of Object.keys(x.modes).entries()){
     assert.equal(count,1);
     const banner=getElementById("season-banner");
     assert.equal(banner.hidden,false);
-    assert.equal(banner.children[0].index,roll===8?9:roll);
+    assert.equal(banner.children[0].index,roll>=8?roll+1:roll);
     assert.equal(banner.children[1].children[1].textContent,game.areaName());
     game.enterRandomDungeon();
     assert.equal(game.floor,floor);

@@ -37,7 +37,7 @@ const accountRank=(()=>{
     e.xpGiven=true;
     const changed=typeof questLog!=="undefined"&&questLog.advance(["kill",e.type==="boss"?"boss":e.elite?"elite":"normal"]);
     if(!progress().next){if(changed)persist();return}
-    gain(e.type==="boss"?80:e.elite?15:5);
+    gain(e.type==="boss"?80:e.type==="mini"?35:e.elite?15:5);
     persist();
   }
   function gain(amount){

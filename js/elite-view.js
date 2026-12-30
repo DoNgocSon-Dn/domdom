@@ -15,6 +15,7 @@ function drawFoeHealth(e,x,y,color){
 
 function drawEliteMarkers(ctx,project=(x,y)=>[x,y]){
   if(mode==="slide"||warning)return;
+  skillFeedback.marks(ctx,project);
   const labels=[];
   const boss=enemies.find(e=>e.type==="boss"&&e.hp>0);
   if(boss){
@@ -111,10 +112,11 @@ function drawEliteMarkers(ctx,project=(x,y)=>[x,y]){
 }
 
 function drawBossGauge(ctx,boss,width){
+  if(bossIntro.active)return;
   const max=boss.maxHp;
-  const enraged=bossEnraged(boss);
+  const enraged=boss.type==="boss"&&bossEnraged(boss);
   const color=enraged?"#ff855a":boss.variant?bossVariants.accents[boss.variant]:"#ffb0ca";
-  const name=bossVariants.titles[boss.variant||boss.bossKind];
+  const name=boss.title||bossVariants.titles[boss.variant||boss.bossKind];
   const text=name+(enraged?" · Cuồng nộ":"")+"   "+Math.ceil(boss.hp)+"/"+Math.ceil(max);
   const w=Math.min(280,Math.max(140,width-352)),x=Math.round((width-w)/2);
   ctx.save();

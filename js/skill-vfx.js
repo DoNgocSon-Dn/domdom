@@ -185,25 +185,26 @@
     // Chừa khoảng trống ở giữa cho nhân vật. Viền ngoài luôn khớp bán kính gây choáng.
     function lanternFlash(o,r,age){
       const [edge,honey,cream]=colors.flash,mint="#75ffdc";
-      const k=fade(age,.94,.34),pulse=out(age*4.2);
+      const k=fade(age,2.05,.78),pulse=out(age*2.4);
+      const ring=fade(age,1.2,.29);
       if(!k)return;
-      circle(o,r,3.4,edge,.54*k);
-      circle(o,r,1.85,cream,.96*k);
+      circle(o,r,3.4,edge,.54*ring);
+      circle(o,r,1.85,cream,.96*ring);
       glow(o,r*1.09,honey,k*(.08+.25*(1-pulse)));
       if(pulse<1)circle(o,r*(.22+.78*pulse),3.6,mint,.85*k);
       for(let i=0;i<4;i++){
         const angle=i*PI/2+.18,phase=age*.95+i*2.38;
-        const launch=out((age-(i%2)*.04)*2.65);
-        const reach=r*(.29+(.55+.035*sin(phase))*launch);
-        const head=angle+age*1.24+launch*.76;
-        const rise=launch*(18+7*sin(phase+age*6));
+        const launch=out((age-(i%2)*.05)*1.8);
+        const reach=r*(.29+(.55+.035*sin(phase))*launch-.32*out((age-1.25)*1.3));
+        const head=angle+age*1.58+launch*.76;
+        const rise=launch*(24+9*sin(phase+age*6))+52*out((age-1.2)*1.1);
         const trail=(u,offset)=>polar(o,head-1.24*(1-u),reach*(.44+.56*u)+offset,rise*u*u);
         const opacity=launch*k;
-        arc(o,r*.958,1.75,angle-age*.86,1.14,mint,.73*k,true);
+        arc(o,r*.958,1.75,angle-age*.86,1.14,mint,.73*ring,true);
         // Dùng chung mép dải sáng để đường cong liền mạch giữa các đoạn.
         let a=trail(0,0),b=a,c=a;
         for(let j=1;j<=18;j++){
-          const u=j/18,w=3.25*sin(PI*u)*opacity;
+          const u=j/18,w=5.25*sin(PI*u)*opacity;
           const l=trail(u,-w),m=trail(u,w*.33),h=trail(u,w);
           quad(a,b,m,l,honey,.51*opacity);
           quad(b,c,h,m,cream,.97*opacity);
@@ -216,7 +217,14 @@
           }
         }
         const point=trail(1,0);
-        if(opacity>.01)lanternBug(point,age*38+i*2,opacity,opacity);
+        if(opacity>.01)lanternBug(point,age*38+i*2,1.25*opacity,opacity);
+        // Đốm sáng tách khỏi quỹ đạo sau khi hết choáng.
+        for(let j=0;j<6;j++){
+          const t=sat((age-.67-j*.065)/1.04),f=sin(PI*t)*k;
+          if(f<.01)continue;
+          const mote=polar(o,angle+j*.26+t*.45,r*(.63+.36*t),16+t*(34+9*(j%4)));
+          glow(mote,16*f,honey,.55*f);star(mote,4.3*f,j%2?cream:mint,f);
+        }
         const rim=polar(o,head+.46,r,2);
         glow(rim,19,mint,.28*k);
         star(rim,6*k,cream,k);
@@ -414,6 +422,7 @@
       [0,-1],[-.46,-.73],[-.76,-.38],[-.93,.05],[-1,.73],[-.46,.81]];
     function shield(o,now,p,origin){
       const pal=colors.shield,k=sat(p.shieldT/.28),age=p.shieldDuration-p.shieldT;
+      phoenix(o,age,p.shieldT);
       const count=p.shieldCount,span=TAU/count,r=40;
       const launch=sat(age/.44);
       circle(o,r,1.1,pal[2],k*.64);
@@ -484,6 +493,7 @@
       }
       for(const side of [-1,1]){
         const pt=add(o,side*(32+35*rise),-13,31+4*sin(age*7));
+        cog(pt,side*age*2.3,21*rise,k);
         glow(pt,25,pal[1],k*.48);
         for(let i=0;i<3;i++){
           const a=i*TAU/3+age*side*5;
@@ -504,6 +514,7 @@
     }
     function moon(o,now,remaining,radius=60,duration=4){
       const pal=colors.moon,gold="#ffdf90",age=duration-remaining,k=sat(remaining*4);
+      eclipseFlock(o,age,remaining);
       const rise=out(age/.66),burst=sat((age-.4)/.42),release=out(burst);
       const pulse=.5+.5*cos(age*4*PI);
       // The boundary stays at the damage radius while the eclipse forms.
@@ -677,6 +688,7 @@
     function spirit(owner,now,i){
       const o=[owner.x,owner.y,0],pal=colors.summon;
       const k=sat((owner.until-now)*3),s=sat((now-(owner.swingAt??-1))/.24);
+      dragonWake(o,owner,now,i);
       if(hasDrakes){
         if(s<1){
           const pt=add(o,0,0,14),a=PI/2-(owner.yaw??0);
@@ -703,6 +715,165 @@
       if(s<1)blade(add(o,0,0,11),24,s*4,pal,k*(1-s));
     }
 
+    // Những lớp dư sáng này không mở rộng vùng trúng đòn hay tạo thêm sát thương.
+    function snowDrift(o,r,t){
+      const k=out(t*2)*fade(t,2.36,.84);
+      if(t<0||!k)return;
+      for(let i=0;i<16;i++){
+        const u=(t*.59+i*.381)%1,a=i*2.4+u*.44;
+        const pt=polar(o,a,r*(.42+.5*(i%5)/4),12+84*(1-u));
+        const alpha=k*sin(u*PI),s=alpha*(5+i%3);
+        if(i%3)star(pt,s,colors.ice[2],alpha);
+        else for(let j=0;j<6;j++){
+          const b=j*PI/3+t+i,arm=face(pt,s*cos(b),s*sin(b));
+          beam(pt,arm,1.8,white,alpha,.7);
+          for(const sign of [-1,1])beam(mix(pt,arm,.55),face(pt,s*.8*cos(b+.34*sign),s*.8*sin(b+.34*sign)),1,"#7feaff",alpha);
+        }
+        glow(pt,13,"#71dbff",.5*alpha);
+      }
+    }
+    function silkWind(o,dest,t){
+      const k=out((t-.26)*2.4)*fade(t,2.25,.92);
+      if(!k)return;
+      const dir=Math.atan2(dest[1]-o[1],dest[0]-o[0]);
+      for(const sign of [-1,1]){
+        let last;
+        for(let j=0;j<=36;j++){
+          const u=j/36,a=dir+sign*(u*5.6+t*3.3)+(sign<0?PI:0),lift=13+u*61+sin(PI*u)*17;
+          const pt=polar(dest,a,(24+u*53)*k,lift);
+          const w=sin(PI*u)*k;
+          if(last){
+            beam(last,pt,9*w,sign>0?"#37e6aa":"#fc89bf",.58*k);
+            beam(last,pt,2.2*w,white,k);
+          }
+          if(j%4===2)petal(pt,a,11*w,k);
+          last=pt;
+        }
+      }
+      for(let j=0;j<12;j++){
+        const u=(j*.137+t*.38)%1;
+        const pt=polar(mix(o,dest,u),dir+PI/2,22*sin(8*u+j),18+35*u);
+        petal(pt,t*3+j,10*k*sin(PI*u),k);
+      }
+    }
+    function phoenix(o,t,left){
+      const k=out(t*2.7)*sat(left*2.1);
+      if(!k)return;
+      const root=add(o,0,-14,44);
+      for(const sign of [-1,1])for(let i=0;i<6;i++){
+        const h=sin(t*4-.31*i)*8;
+        const base=face(root,sign*(18+3*i),2-i*4);
+        const tip=face(root,sign*(24+(64-i*4)*k),k*(64-i*13+h));
+        const joint=face(mix(base,tip,.57),sign*5,-9);
+        const edge=face(joint,-sign*8,6);
+        tri(base,joint,tip,"#ff5424",k*.84);
+        tri(base,edge,tip,"#ffba31",k*.88);
+        beam(base,tip,2.6,"#fff1a2",k,.3);
+        glow(tip,19,"#ff8720",.42*k);
+        star(face(tip,sign*3,4+10*((t+i*.26)%1)),3*k,white,k);
+      }
+    }
+    function cog(o,angle,r,k){
+      const pt=(a,d)=>face(o,d*cos(a),d*sin(a));
+      for(let i=0;i<12;i++){
+        const a=angle+i*PI/6,b=a+PI/6;
+        quad(pt(a,r*.69),pt(a,r),pt(b,r),pt(b,r*.69),i%2?"#d87824":"#ffc34e",k);
+        quad(pt(a,r*.96),pt(a,r*1.22),pt(a+.25,r*1.22),pt(a+.25,r*.96),"#ffda77",k);
+        beam(pt(a,r*.65),pt(b,r*.65),1.4,"#8affff",k);
+      }
+    }
+    function paw(o,s,k){
+      const pad=(x,y,r)=>{
+        const center=face(o,x*s,y*s);
+        for(let j=0;j<10;j++){
+          const a=j*TAU/10,b=a+TAU/10;
+          const pt=t=>face(center,r*s*cos(t),r*s*1.15*sin(t));
+          tri(center,pt(a),pt(b),j<5?"#ffe3fa":"#ff66bc",k);
+        }
+      };
+      pad(0,-2,4.3);
+      for(const sign of [-1,1]){pad(sign*6,2,1.9);pad(sign*2.3,5.7,2)}
+      glow(o,17*s,"#ff3a9b",.55*k);
+    }
+    function catSteps(o,t,boom,r){
+      for(let i=0;i<5;i++){
+        const u=sat((t-i*.13)/(boom?1.08:1.64)),k=sin(u*PI);
+        if(k<.01)continue;
+        const a=i*TAU/5+t*(boom?-.52:.82);
+        const pt=polar(o,a,boom?r*out(u):r*.75,20+u*(boom?58:30));
+        paw(pt,1.48*k,k);
+        for(let j=0;j<3;j++)petal(polar(pt,j*2.1+t*3,18*k,8*u),a+j,8*k,k);
+      }
+    }
+    function wildGrowth(o,r,t){
+      for(let i=0;i<9;i++){
+        const u=sat((t-.28-i*.075)/1.68),k=sin(PI*u);
+        if(k<.01)continue;
+        const a=i*TAU/9,base=polar(o,a,r*.86,4),h=out(2*u)*(30+9*(i%3));
+        let prev=base;
+        for(let j=1;j<=6;j++){
+          const v=j/6,pt=polar(base,a+1.5,11*sin(v*4+t*3)*v,h*v);
+          beam(prev,pt,2.5,"#9bff78",k);
+          const side=j%2?1:-1;
+          const tip=face(pt,side*18*k,12*k),mid=mix(pt,tip,.5);
+          tri(pt,face(mid,0,6*k),tip,"#b2ff77",k);
+          tri(pt,face(mid,0,-6*k),tip,"#22c592",k);
+          prev=pt;
+        }
+        star(prev,6*k,"#fff37e",k);glow(prev,22,"#97ff60",k*.65);
+      }
+    }
+    function dragonWake(o,owner,now,i){
+      const age=now-(owner.born??now),k=out(age*2)*sat((owner.until-now)*2);
+      if(!k)return;
+      const col=soulColors[i%3],a=owner.yaw==null?now+i*2:PI/2-owner.yaw+PI;
+      let prev=add(o,0,0,26);
+      for(let j=1;j<=16;j++){
+        const t=j/16,spin=now*5+i*2-t*6;
+        const pt=polar(o,a+.46*sin(spin),t*(39+29*out(age)),26+t*13*cos(spin));
+        beam(prev,pt,7*(1-t),col,.54*k);
+        beam(prev,pt,2*(1-t),white,k);
+        if(j%4===0)star(pt,4*(1-t)*k,col,k);
+        prev=pt;
+      }
+      if(age<2.8){
+        const f=k*fade(age,2.8,.75),pearl=polar(o,now*2+i,24,40+9*sin(now*4+i));
+        facet(pearl,6,16,["#503c94",col,white],f);
+        glow(pearl,22,col,f*.6);
+      }
+    }
+    function effervescence(o,z,now){
+      const age=now-z.born;
+      for(let j=0;j<6;j++){
+        const t=(age*.72+j*.39)%1,k=sin(PI*t)*out(age*2)*sat((z.next-now+(z.left-1)*z.every)*3);
+        if(k<.01)continue;
+        const pt=polar(o,z.angle+j*2.4+sin(age*3+j)*.22,z.r*(.33+.1*j),12+67*t);
+        const r=(j%2?8:5)*k,col=j%2?"#dcff61":"#68ffbc";
+        let prev=face(pt,r,0);
+        for(let i=1;i<=12;i++){
+          const a=TAU*i/12,q=face(pt,r*cos(a),r*sin(a));
+          tri(pt,prev,q,col,k*.18);beam(prev,q,1.3,col,k);prev=q;
+        }
+        star(face(pt,-r*.37,r*.5),2.6*k,white,k);glow(pt,15,col,k*.35);
+      }
+    }
+    function eclipseFlock(o,t,left){
+      const k=out(t*1.8)*sat(left*1.8);
+      if(!k)return;
+      for(let i=0;i<5;i++){
+        const a=TAU*i/5-t*1.9,pt=polar(o,a,74*k,42+31*sin(a*2+t*3));
+        const flap=sin(13*t+i),s=k*(.87+.2*sin(a));
+        const at=(x,y)=>face(pt,x*s,y*s);
+        for(const sign of [-1,1]){
+          const tip=at(15*sign,7+9*flap),joint=at(7*sign,5+6*flap);
+          tri(pt,joint,tip,"#ff497f",k);
+          tri(pt,at(6*sign,-4+5*flap),tip,"#94103e",k);
+          beam(joint,tip,1.7,"#ffb080",k,.2);
+        }
+        star(pt,3.6*s,"#ffe698",k);
+        glow(pt,17,"#ff225a",.56*k);
+      }
+    }
     return function paint(now,hero,p,zones,events,minions,clone,blade){
       if(blade?.pearl){
         const {pearl,shot,cast}=blade;
@@ -762,12 +933,19 @@
           case "ice":{
             frostCrest(fx.burst?o:hero,age,fx.charge);
             const sinceBurst=age-fx.charge;
-            if(fx.burst&&sinceBurst>.08)iceNova(o,r,(sinceBurst-.08)/1.4);
+            if(fx.burst&&sinceBurst>.08){
+              iceNova(o,r,(sinceBurst-.08)/1.4);
+              snowDrift(o,r,sinceBurst);
+            }
             break;
           }
-          case "wind":wind(o,[fx.x2,fx.y2,0],age);break;
-          case "stealth":stealth(o,age,false,r);break;
-          case "cloneboom":stealth(o,age,true,r);break;
+          case "wind":{
+            const dest=[fx.x2,fx.y2,0];
+            wind(o,dest,age);silkWind(o,dest,age);break;
+          }
+          case "rain":wildGrowth([fx.x2,fx.y2,0],r,age);break;
+          case "stealth":stealth(o,age,false,r);catSteps(o,age,false,r);break;
+          case "cloneboom":stealth(o,age,true,r);catSteps(o,age,true,r);break;
           case "poison":{
             const cross=add(o,0,0,61+age*64);
             beam(face(cross,-9,0),face(cross,9,0),6,"#aeff65",k);
@@ -809,7 +987,7 @@
         if(z.kind==="rain")rain(o,z.r,phase,now,-z.left,now-z.born);
         if(z.kind==="poison"){
           poison(o,z.r,phase,now);
-          if(z.born!=null)atomizer(o,z,now,phase);
+          if(z.born!=null){atomizer(o,z,now,phase);effervescence(o,z,now)}
         }
       }
       if(p.shieldT>0)shield(hero,now,p,blade?.guard);

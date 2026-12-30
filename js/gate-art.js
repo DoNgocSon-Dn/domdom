@@ -17,7 +17,39 @@ const gateLandscape=(()=>{
   ];
   const both=[-1,1],round=Math.round,abs=Math.abs,PI=Math.PI;
 
+  function streetBanner(i,c){
+    const [sky,wall,roof,road]=[
+      ["#9db3ac","#d49d53","#a04c34","#837865"],
+      ["#774266","#edaa46","#733535","#a45d3c"],
+      ["#242844","#556384","#41455a","#353149"]
+    ][i-10];
+    c.fillStyle=sky;c.fillRect(0,0,W,H);
+    c.fillStyle=road;c.fillRect(0,82,W,62);
+    for(const x of [0,49,142,191]){
+      const y=x===0||x===191?20:36;
+      c.fillStyle=wall;c.fillRect(x,y,48,96-y);
+      c.fillStyle=roof;c.fillRect(x,y,49,9);
+      c.fillStyle="#302735";c.fillRect(x+8,67,32,29);
+      for(const a of [x+6,x+28]){
+        c.fillStyle=i===10?"#205b45":"#ffde86";c.fillRect(a,y+13,14,12);
+      }
+      for(let j=0;j<8;j++){
+        c.fillStyle=j%2?"#fcd790":i===12?"#299283":"#ae3728";
+        c.fillRect(x+j*6,60,6,8);
+      }
+    }
+    for(let x=8;x<W;x+=16){
+      const y=22+Math.round(Math.sin(x/W*Math.PI)*24);
+      c.fillStyle="#342436";c.fillRect(x,y,16,2);
+      c.fillStyle=i===11?"#ff5b25":"#ffdf75";
+      const size=i===11?10:4;c.fillRect(x,y+2,size,size+2);
+    }
+    for(let j=0;j<5;j++){
+      c.fillStyle=i===11?"#c47b45":"#e1ceb1";c.fillRect(90+j*13,108,9,11);
+    }
+  }
   function paint(i,c){
+    if(i>=10)return streetBanner(i,c);
     const [ink,wall,rock,mist,fire,light]=palettes[i];
     let seed=11458+i*366;
     const dice=n=>Math.floor((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296*n);

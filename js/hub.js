@@ -337,6 +337,7 @@ function standUpBench(){
 function interactHub(){
   if(p.sitting){standUpBench();return}
   updateHeroPrompt();
+  if(typeof induction!=="undefined"&&induction.interact())return;
   const t=interactTarget;if(!t)return;
   if(t.kind==="bench"){
     p.sitExit={x:clamp(p.x,1165,1255),y:Math.max(1694,p.y)};

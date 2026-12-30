@@ -14,7 +14,7 @@ function windStep(dt){
   for(const e of enemies.slice()){
     const along=clamp((e.x-x)*p.dx+(e.y-y)*p.dy,0,travel);
     if(e.hp<=0||p.windHits.has(e)||Math.hypot(e.x-x-p.dx*along,e.y-y-p.dy*along)>e.r+C.playerRadius)continue;
-    p.windHits.add(e);
+    p.windHits.add(e);p.qReadout?.hit(e);
     damageEnemy(e,skill.damage);
   }
 }
@@ -31,6 +31,7 @@ function advanceSkillClock(dt){
 }
 
 function step(dt){
+  if(mode==="play"&&typeof bossIntro!=="undefined"&&bossIntro.tick(dt))return;
   updateWorld();
   if(mode==="slide"){
     slide=Math.min(1,slide+dt/C.door.slideTime);
@@ -80,6 +81,7 @@ function step(dt){
     for(const f of flies)hubFlyStep(f,dt);
     return;
   }
+  if(room&&p.recoil)stepRecoil(dt);
   const dashTime=Math.min(dt,p.dashT);
   if(dashTime){
     if(p.windHits){
@@ -104,13 +106,15 @@ function step(dt){
     if(!p.sitting){
       if(len){p.dx=dx/len;p.dy=dy/len}
       const terrain=C.seasons[roomBiome(room)]?.debuff;
-      const speed=C.playerSpeed*(time<p.webUntil?C.spider.slowFactor:1)*(terrain?.walk&&flies.some(f=>f.state!=="orbit")?terrain.walk:1);
+      const speed=time<p.stunnedUntil||time<p.barkUntil?0:C.playerSpeed*(time<p.webUntil?C.spider.slowFactor:1)*(terrain?.walk&&flies.some(f=>f.state!=="orbit")?terrain.walk:1);
       const tx=len?p.dx*speed:0,ty=len?p.dy*speed:0,k=terrain?.ice?1-Math.exp(-C.iceGrip*walkTime):1;
       p.vx=(p.vx||0)+(tx-(p.vx||0))*k;p.vy=(p.vy||0)+(ty-(p.vy||0))*k;
       if(Math.abs(p.vx)+Math.abs(p.vy)>1)(room?move:moveHub)(p,p.vx*walkTime,p.vy*walkTime,C.playerRadius);
     }
   }
-  followPet(dt);collectCoins();
+  followPet(dt);
+  if(room&&typeof battleDrops!=="undefined")battleDrops.tick(dt);
+  collectCoins();
   if(room){relicBag.tick(dt);blessings.tick(dt);coop.tick(dt)}
   tickHeroSkills(dt);if(mode!=="play")return;
   if(p.shieldT>0){
@@ -118,7 +122,7 @@ function step(dt){
     if(!room)hitDummies(p.x,p.y,p.x,p.y,40,1);
     for(const e of enemies.slice()){
       if(warning||e.spawnWarning||dist(e,p)>40+e.r||time<(e.shieldHitAt??0))continue;
-      e.shieldHitAt=time+.5;damageEnemy(e,1);if(mode!=="play")return;
+      e.shieldHitAt=time+.5;p.qReadout?.hit(e);damageEnemy(e,1);if(mode!=="play")return;
     }
   }
   if(!room)tickHub(dt);
@@ -140,6 +144,7 @@ function step(dt){
     doorLift=Math.min(1,doorLift+dt/C.door.liftTime);
     const dir=p.x>=C.width?"e":p.x<=0?"w":p.y<=0?"n":p.y>=C.height?"s":null;
     if(dir&&doorTarget(room,dir)!==null){
+      if(typeof battleDrops!=="undefined")battleDrops.collectRemainder();
       if(doorTarget(room,dir)===0){settleRun(false);start(0,true);return}
       slideDir=dir;slideFrom=room;slideTo=doorTarget(room,dir);
       p.dashT=p.dashCd=0;
@@ -152,7 +157,7 @@ function step(dt){
     }
   }
   orbit();
-  if(triggers.size){
+  if(triggers.size&&!(time<p.stunnedUntil)){
     cooldown-=dt;
     if(cooldown<=0){
       launchFly();
@@ -160,6 +165,8 @@ function step(dt){
     }
   }
   warning=Math.max(0,warning-dt);
+  if(room&&floor.street)streetFoes.tick(dt);
+  if(mode!=="play")return;
   if(room&&!warning&&enemies.length){
     tickEliteTraits(dt);
     planEnemyTactics();
@@ -181,14 +188,15 @@ function step(dt){
     if(mode!=="play")return;
     if(stunned||time<e.holdUntil)continue;
     const enemyDt=(slowed?dt*e.slowFactor:dt)*(festive&&e.beat>0&&!["warn","roll","dive","lunge","burst","slam"].includes(prior)?1.28:1);
-    if(e.type==="boss")bossStep(e,enemyDt);
+    if(e.street)streetFoes.step(e,enemyDt);
+    else if(e.type==="boss")bossStep(e,enemyDt);
     else if(!stepEnemyTactics(e,enemyDt)){
       enemyStep(e,enemyDt);
       if(festive)tetArts.after(e,prior,oldX,oldY);
     }
     if(mode!=="play")return;
     if(e.x!==oldX)e.facing=Math.sign(e.x-oldX);
-    const contact=!e.fall&&(!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge");
+    const contact=!e.fall&&(e.street||!e.state||e.type==="slug"||e.state==="roll"||e.state==="lunge");
     if(contact&&p.dashT>0&&time-(p.perfectDashAt??-9)>.45&&dist(e,p)<e.r+C.playerRadius+24){
       p.perfectDashAt=time;
       setMana(mana+18);
@@ -197,13 +205,18 @@ function step(dt){
       beep(0,false,C.pickup.chime);
       launchFly();
     }
-    if(contact&&dist(e,p)<e.r+C.playerRadius)hurt(enemyPower(e));
+    if(contact&&dist(e,p)<e.r+C.playerRadius){
+      if(!p.safe&&e.street==="saigon"&&e.role===0&&e.run)p.webUntil=time+1;
+      hurt(enemyPower(e),e.street==="saigon"&&e.role===0&&e.run?null:e);
+    }
     if(mode!=="play")return;
   }
+  if(room&&typeof swarmGifts!=="undefined")swarmGifts.tick(dt);
   if(room)rescueParty.tick(dt);
   shots=shots.filter(s=>{
     if(mode!=="play"||!advance(s,(s.speed??C.shooter.shotSpeed)*dt,C.shooter.shotRadius))return false;
     if(p.shieldT>0&&dist(s,p)<=40+C.shooter.shotRadius){
+      if(p.qReadout)p.qReadout.blocks++;
       skillFx.push({kind:"block",x:s.x,y:s.y,at:time,visualLife:.3});
       return false;
     }
@@ -222,7 +235,7 @@ function step(dt){
     }
     if(dist(s,p)>C.playerRadius+C.shooter.shotRadius)return !rescueParty.shot(s);
     if(s.slowOnHit&&!p.safe)p.webUntil=time+C.spider.slowTime;
-    hurt(s.damage);
+    hurt(s.damage,s.slowOnHit?null:s,true);
     return false;
   });
   if(mode!=="play")return;
@@ -248,6 +261,8 @@ function frame(now){
     step(dt);
     elapsed-=dt
   }
+  if(typeof induction!=="undefined")induction.tick();
+  if(p.qReadout)updateSkillHud();
   if(window.view3d&&!window.view3dDungeon&&(room||mode==="slide"))renderDungeon2D();
   else render();
   if(!window.view3d||(!window.view3dDungeon&&(room||mode==="slide")))coop.capture(null);

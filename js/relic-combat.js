@@ -3,7 +3,7 @@
 const relicCombat=(()=>{
   const effects=[],jobs=[];
   function clear(){effects.length=jobs.length=0}
-  function reset(){clear();for(const item of relics){item.ready=0;item.hits=0}}
+  function reset(){clear();for(const item of relics){item.ready=0;item.hits=0;delete item.litAt}}
   const point=o=>({x:o.x,y:o.y});
   const near=(o,r)=>targets().filter(e=>dist(o,e)<=r+e.r).sort((a,b)=>dist(o,a)-dist(o,b));
   function repeat(n,gap,action,delay=0){
@@ -211,6 +211,12 @@ const relicCombat=(()=>{
   function cooldown(item,link){
     return item.cd*(1-(item.rune?.speed||0)-(link?.speed||0));
   }
+  // Q chỉ gọi hiệu ứng trang trí, không kích hoạt thêm sát thương hay hồi chiêu.
+  function lightSkill(lamp){
+    lamp.item.litAt=time;
+    const flash=skill.kind==="flash";
+    fx(lamp.item,"lanternSkill",flash?point(p):p,flash?skill.radius*.8:18,flash?1.8:.82);
+  }
   function cast(item,link){
     if(!room||!item||warning||time<item.ready||mode!=="play"||mana<item.manaCost)return;
     const range=({heal:128,clock:180,crown:212})[item.id]??C.range+55;
@@ -219,6 +225,13 @@ const relicCombat=(()=>{
     item.link=link;
     item.ready=time+cooldown(item,link);
     setMana(mana-item.manaCost);
+    if(item.group==="Lồng đèn"&&typeof relicBag!=="undefined"){
+      const lamp=relicBag.lantern();
+      if(lamp?.item===item){
+        item.litAt=time;
+        fx(item,"lanternShot",lamp,0,.36,point(target));
+      }
+    }
     fx(item,"cast",p,28,item.group==="Sách phép"?.72:.44);
     casts[item.id](item,target);
     item.casts=(item.casts||0)+1;
@@ -240,5 +253,5 @@ const relicCombat=(()=>{
       if(j.action(j.i++)===false||j.i===j.n)jobs.splice(k,1);
     }
   }
-  return {reset,clear,cast,tick,effects,cooldown};
+  return {lightSkill,reset,clear,cast,tick,effects,cooldown};
 })();

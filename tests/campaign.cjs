@@ -51,7 +51,8 @@ for(const indoorStart of [false,true])for(let seed=0;seed<10;seed++)for(let biom
     for(const cell of f.cells)if(!cell.cleared)checkLayout(cell);
   }
   assert.equal(f.cells[f.exit].type,stage%5?"exit":"boss");
-  for(const type of ["shop","event","chest"])assert.equal(f.cells.filter(c=>c.type===type).length,1);
+  assert(f.cells.filter(c=>c.type==="shop").length<=1);
+  for(const type of ["event","chest"])assert.equal(f.cells.filter(c=>c.type===type).length,1);
   for(const cell of f.cells)cell.waves.forEach((pack,i)=>{
     waves++;
     if(cell.type!=="boss")assert(pack.length>=10&&pack.length<=22);
@@ -74,4 +75,12 @@ for(let stage=1;stage<=20;stage++){
   if(f.tet)for(const cell of f.cells)if(!cell.cleared)checkLayout(cell);
 }
 assert.equal(checked.size,20);
-console.log({levels,waves,loops,indoorLayouts:checked.size});
+let shops=0;
+for(let seed=0;seed<1000;seed++){
+  const hasShop=()=>makeFloor(seed,1,1).cells.find(c=>c.type==="shop")?.id;
+  const id=hasShop();
+  assert.equal(id,hasShop());
+  if(id!==undefined)shops++;
+}
+assert(shops>550&&shops<650);
+console.log({shops,levels,waves,loops,indoorLayouts:checked.size});

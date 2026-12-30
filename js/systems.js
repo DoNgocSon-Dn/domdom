@@ -17,6 +17,11 @@ function loadSave(imported){
   try{
     const raw=imported??JSON.parse(localStorage.getItem("hdd_save"));
     if(!raw)return s;
+    if(Number.isInteger(raw.bookmark)&&raw.bookmark>=0&&typeof lanternStory!=="undefined"&&raw.bookmark<lanternStory.pages.length)s.bookmark=raw.bookmark;
+    if(Array.isArray(raw.story)){
+      const valid=new Set(["opening","hallGuide","intro","anMien","party","chapter6a","chapter6b","chapter7","p6","p7","p8","p9","p10","p11",...C.heroes.map(h=>h.id)]);
+      s.story=[...new Set(raw.story.filter(k=>valid.has(k)))];
+    }
     s.legacy=legacy.normalize(raw.legacy);
     if(typeof questLog!=="undefined"){
       s.calendar=questLog.normalize(raw.calendar);
@@ -40,6 +45,8 @@ function loadSave(imported){
         s.jobs[id]=n;
       }
     }
+    if(Number.isInteger(raw.induction)&&raw.induction>=0&&raw.induction<=16)s.induction=raw.induction;
+    if(raw.inductionPaused===true&&s.induction!==16)s.inductionPaused=true;
     s.quest.stage=Math.min(3,count(raw.quest?.stage));
     s.quest.ready=raw.quest?.ready===true;
     if(raw.quest?.accepted===true||raw.tracked==="campaign")s.quest.accepted=true;
@@ -134,6 +141,7 @@ function settleRun(win){
 }
 function recordBossWin(){
     save.inventory.ore++;
+    if(typeof comic!=="undefined")comic.record();
     castleJobs.note("boss");
     const q=save.quest;
     if(!castleJobs.hasCampaign()){persist();return}
@@ -229,7 +237,7 @@ function collectCoins(){
   for(let i=coinDrops.length-1;i>=0;i--){
     const drop=coinDrops[i];
     if(dist(p,drop)<=C.playerRadius+6+legacy.coinRange()||hubState.pet?.kind==="cat"&&dist(hubState.pet,drop)<=120){
-      earnCoins(drop.value);coinDrops.splice(i,1);
+      globalThis.itemVfx?.emit("coin",p,true);earnCoins(drop.value);coinDrops.splice(i,1);
     }
   }
 }

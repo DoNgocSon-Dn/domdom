@@ -150,6 +150,15 @@ function drawChamber(n){
       if(k===4)rect(x+3,y-5,2,6,"#a3c56477");
     }
   }
+  if(floor.street){
+    g.drawImage(streetView.tiles(n),0,0,W,H);
+    for(const [x,y,w,h] of roomData(n).pillars){
+      rect(x,y,w,h,"#493537");
+      rect(x,y-6,w,h,floor.street==="saigon"?"#488b88":"#ad6643");
+      rect(x,y-6,w,5,"#ffce82");
+    }
+    return lights;
+  }
   if(floor.tet){
     g.drawImage(tetCourt.tiles(W/3,Math.ceil(H/3),n),0,0,W,H);
     g.drawImage(gateLandscape(9),180,14,176,90);
@@ -328,6 +337,11 @@ function enemyBody(e){
   }
 }
 function drawEnemyBody(e){
+  if(e.street){
+    circle(e.x,e.y,e.r,e.hitFrame?"#ffffff":({hanoi:"#a8593a",hoian:"#118890",saigon:"#90355e"})[e.street]);
+    g.save();g.textAlign="center";g.font="bold 11px sans-serif";g.fillStyle="#fff6d4";
+    g.fillText(e.title,e.x,e.y+3);g.restore();return;
+  }
   if(floor.tet&&tetFoes.units[e.type]){
     tetArts.draw(e,(x,y,z,X,Y,Z,w,c)=>{
       g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y-z*.55);g.lineTo(X,Y-Z*.55);g.stroke();
@@ -763,7 +777,12 @@ function drawPlayerAndFlies(){
   window.drawSkillVfx2D?.(g,time,p,zones,skillFx,minions,clone);
   g.save();
   g.translate(p.x,p.y);
-  g.globalAlpha=p.safe&&Math.floor(time*15)%2?.48:1;
+  const lean=leanAngle();
+  if(lean){
+    g.translate(0,12);g.rotate(lean*p.lean.x);
+    g.scale(1,1-lean*p.lean.y*.46);g.translate(0,-12);
+  }
+  g.globalAlpha=p.safe&&!lean&&time>=p.barkUntil&&!(time-p.hurtAt<.26)&&Math.floor(time*15)%2?.48:1;
   if(rainRoom(room)){
     g.save();g.globalAlpha=rain.playerOutline;
     if(!spriteOutline("player",0,0,C.pixel.actor,p.dx,rain.glow))ring(0,0,C.playerRadius,rain.glow,rain.outline);
@@ -856,6 +875,7 @@ function render(){
     for(const f of hubState.fish)circle(f.x,f.y,4,"#86c9d7");
     const bob=hubState.fishing;if(bob.state!=="none")circle(bob.x,bob.y,bob.state==="bite"?8:4,"#ffac83");
     for(const d of hubState.dummies)if(time-d.hitAt<.9)g.fillText(String(d.lastDmg),d.x,d.y-22-(time-d.hitAt)*35);
+    if(typeof induction!=="undefined")induction.draw(g,(x,y,h)=>[x,y-h]);
     drawPlayerAndFlies();g.restore();return;
   }
   if(window.hddPrefs?.shake!==false&&!arena.reduced&&flash>0)g.translate(Math.sin(time*135)*3,Math.cos(time*111)*2);
@@ -864,6 +884,8 @@ function render(){
   g.translate(-camera,-cameraY);
   drawRoom(room,doorLift);
   arena.draw(g);
+  swarmGifts.draw(g);
+  if(room&&floor.street)streetFoes.draw(g);
   if(mode==="slide"){
     g.save();g.translate(ox,oy);
     drawRoom(slideTo,roomData(slideTo).cleared||!slideTo?1:0);
@@ -1015,8 +1037,11 @@ function render(){
     g.fillText("x"+combo+"!",p.x,y);
   }
   g.restore();
-  const boss=enemies.find(e=>e.type==="boss");
+  const boss=enemies.find(e=>e.type==="boss"||e.type==="mini");
   if(boss)drawBossGauge(g,boss,C.width);
+  drawPlayerHit(g,C.width,C.height);
+  drawStunStars(g,p.x,p.y-43,.8);
+  bossIntro.draw(g,C.width,C.height);
 
 }
 
@@ -1027,7 +1052,7 @@ function drawDungeonStation(x,y,webgl=false){
   const text=dungeonStation();
   if(!text||mode==="slide")return;
   if(webgl){
-    dropBadge(g,x,y+49,text,nearStation()?"#ffe18e":"#71ecfa",14);
+    dropBadge(g,x,cellOf(room).type==="shop"?y-97:y+49,text,nearStation()?"#ffe18e":"#71ecfa",14);
     return;
   }
   if(cellOf(room).special){specialRooms.draw(g,x,y);return}
@@ -1061,4 +1086,44 @@ function drawDungeonStation(x,y,webgl=false){
   g.shadowBlur=0;g.font='bold 15px "Segoe UI",sans-serif';g.textAlign="center";
   g.strokeStyle="#0a1028";g.lineWidth=5;g.lineJoin="round";g.fillStyle="#fff6da";
   g.strokeText(text,0,-82);g.fillText(text,0,-82);g.restore();
+}
+
+// Một nhịp đỏ duy nhất, giữ vùng giữa đủ trong để đọc đường đạn.
+function drawPlayerHit(ctx,w,h){
+  const age=time-p.hurtAt;
+  if(!room||mode==="slide"||!(age>=0&&age<.26))return;
+  const strength=clamp((globalThis.hddPrefs?.fx??100)/100,0,1);
+  if(!strength)return;
+  ctx.save();
+  ctx.translate(w/2,h/2);ctx.scale(w/2,h/2);
+  const red=ctx.createRadialGradient(0,0,.2,0,0,1.33);
+  red.addColorStop(0,"#ff102324");red.addColorStop(.6,"#ff0a2259");red.addColorStop(1,"#e8001ad9");
+  ctx.globalAlpha=strength*(arena.reduced?.35:1)*(1-Math.max(0,age-.045)/.215);
+  ctx.fillStyle=red;ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+// Sao đi trên quỹ đạo elip. Tia phía sau nhỏ hơn để tạo cảm giác chiều sâu.
+function drawStunStars(ctx,x,y,scale){
+  const remaining=Math.max(p.stunnedUntil||0,p.barkUntil||0)-time;
+  if(!room||mode==="slide"||remaining<=0)return;
+  const phase=arena.reduced?0:time*12;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.globalAlpha=Math.min(1,remaining*30);
+  ctx.lineCap=ctx.lineJoin="round";
+  for(let i=0;i<3;i++){
+    const a=phase+i*tau/3;
+    ctx.beginPath();ctx.ellipse(0,0,26,7,0,a-1.25,a-.26);
+    ctx.strokeStyle="#ffcb4dcc";ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(26*Math.cos(a),7*Math.sin(a));
+    const size=8.5+1.6*Math.sin(a);
+    ctx.rotate(a*.5);ctx.beginPath();
+    for(let j=0;j<10;j++){
+      const r=size*(j%2?.48:1),angle=j*Math.PI/5;
+      ctx.lineTo(r*Math.sin(angle),-r*Math.cos(angle));
+    }
+    ctx.closePath();ctx.strokeStyle="#50243c";ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=i===0?"#ff9f18":"#ffca29";ctx.fill();ctx.strokeStyle="#fff8b4";ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle="#fffde3";ctx.fillRect(-2,-3,3,3);ctx.restore();
+  }
+  ctx.restore();
 }

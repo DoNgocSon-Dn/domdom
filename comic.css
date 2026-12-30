@@ -1,0 +1,92 @@
+#menu-story{position:absolute;bottom:22px;right:22px;display:flex;align-items:center;gap:9px;background:#07182bee;border:1px solid #eac47999;color:#ffeab3;border-radius:7px;box-shadow:0 3px #020e1fbb;padding:0 15px;height:42px;font:700 15px "Segoe UI",sans-serif;z-index:4}
+#menu-story img{width:24px;height:24px}
+#comic{box-sizing:border-box;margin:auto;padding:0;width:min(96vw,980px,max(600px,calc(158dvh - 280px)));max-width:96vw;max-height:96dvh;color:#fff0cb;background:#11182c;border:2px solid #f4c771;box-shadow:0 0 0 5px #100e1c,0 16px 70px #000b;font:600 clamp(14px,1.6vw,18px)/1.4 "Segoe UI",sans-serif;overscroll-behavior:contain;scrollbar-color:#d4a85e #14142a;text-align:left}
+#comic::backdrop{background:#050813ed}
+#comic button{display:flex;align-items:center;justify-content:center;gap:10px;font:700 .9em "Segoe UI",sans-serif;cursor:pointer;color:#ffeabd;background:#1c2b44;border:1px solid #95816a;border-radius:4px;padding:9px 16px;min-height:38px;box-shadow:0 3px #070813}
+#comic button:hover:enabled,#comic button:focus-visible{border-color:#fffac6;outline:2px solid #ffde89;outline-offset:2px}
+#comic button.ink-gold{background:#ffd47c;color:#321c24;border-color:#fff5b9;box-shadow:0 3px #ad512a}
+#comic button:disabled{filter:grayscale(1);opacity:.6;cursor:default}
+.ink-head,.ink-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 22px}
+.ink-head{background:linear-gradient(100deg,#661d38,#141932 80%);border-bottom:2px solid #dda35b}
+.ink-head small{color:#ffda85;font-size:.74em;letter-spacing:.12em;text-transform:uppercase}
+#comic h2{margin:0;font:900 1.55em/1.2 "Segoe UI",sans-serif;color:#fff1c5;text-shadow:2px 3px #420f1f}
+.ink-body{padding:14px 16px 0}
+.ink-foot{font-size:.94em;color:#ffd999;padding:14px 17px}
+.ink-foot button:last-child{margin-left:auto}
+.ink-list,.ink-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;overflow:auto;max-height:60dvh;padding-bottom:8px}
+.ink-list p,.ink-list button:first-child{grid-column:1/-1;margin:4px 0}
+#comic .ink-list button:has(img){justify-content:flex-start}
+.ink-list img{width:38px}
+.ink-note{display:flex;gap:22px;align-items:center;padding:24px}
+.ink-note img{width:24%;image-rendering:pixelated}
+.ink-choices{grid-template-columns:1fr;padding-top:min(26vh,260px);background:linear-gradient(transparent 25%,#11182c 66%),url(assets/pixel/comic-2.png) right top/202% auto no-repeat}
+
+@media(max-width:680px),(max-height:535px){
+  #menu-story{height:32px;bottom:12px;right:12px;font-size:13px}
+  .ink-head,.ink-foot,.ink-body{padding:8px 11px}
+  #comic h2{font-size:1.2em}
+  #comic button{padding:6px 10px;min-height:32px}
+  .ink-list{max-height:48dvh}
+}
+@media(max-height:535px) and (orientation:landscape){
+  #comic{width:min(95vw,880px)}
+}
+@media(max-width:480px){.ink-list{grid-template-columns:1fr}.ink-note{flex-direction:column}}
+
+.ink-pages{display:grid;gap:10px;cursor:pointer}
+.ink-panel{display:grid;grid-template-columns:1.85fr 1fr;align-items:center;background:radial-gradient(#64312422 .9px,transparent 1px) 0 0/5px 5px,#ffedc7;border:2px solid #110f1c;box-shadow:0 0 0 1px #deb46a;overflow:hidden;color:#231929}
+.ink-art{width:100%;aspect-ratio:2.27;background-size:201% 302%;background-repeat:no-repeat;box-shadow:0 0 0 3px #180f20}
+.ink-panel:nth-child(even){grid-template-columns:1fr 1.85fr}
+.ink-panel:nth-child(even) .ink-art{order:2}
+.ink-speech{position:relative;isolation:isolate;font-size:clamp(15px,1.3vw,18px);line-height:1.38;padding:24px 15px 15px;margin:24px 14px 14px;background:#fffdf2;border:2px solid #231724;border-radius:18px;box-shadow:2px 3px #231724}
+.ink-speech b{position:absolute;top:-15px;left:10px;transform:rotate(-2deg);background:#921e36;color:#fff2c7;padding:3px 12px;border:2px solid #210e1b;box-shadow:1px 1px #210e1b;font-weight:900}
+.ink-panel:not(.narrated) .ink-speech:before{content:"";position:absolute;top:50%;left:-14px;width:21px;height:16px;background:#fffdf2;border:solid #231724;border-width:0 0 2px 2px;transform:skewX(-35deg) rotate(26deg);z-index:-1}
+.ink-panel:nth-child(even) .ink-speech:before{left:auto;right:-14px;transform:scaleX(-1) skewX(-35deg) rotate(26deg)}
+.narrated .ink-speech{border:0;box-shadow:none;background:none;padding:8px 6px;margin:12px;font-family:"Segoe UI",sans-serif;font-size:clamp(16px,1.4vw,19px);font-weight:600}
+.narrated b{display:none}
+.ink-foot span{position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+@media(max-width:850px),(max-height:660px){
+  .ink-panel,.ink-panel:nth-child(even){grid-template-columns:1.45fr 1fr}
+  .ink-panel:nth-child(even){grid-template-columns:1fr 1.45fr}
+  .ink-speech,.narrated .ink-speech{font-size:14px;line-height:1.28}
+  .ink-speech{padding:16px 9px 9px;margin:19px 10px 8px}
+  .narrated .ink-speech{margin:5px}
+}
+@media(max-width:620px) and (orientation:portrait){
+  .ink-panel,.ink-panel:nth-child(even){grid-template-columns:1fr}
+  .ink-panel:nth-child(even) .ink-art{order:0}
+  .ink-panel .ink-speech:before{display:none}
+  .ink-speech{margin:5px 9px 8px;border-radius:8px}
+  .ink-foot span{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:535px){
+  .ink-pages{grid-template-columns:1fr 1fr;align-items:stretch}
+  .ink-panel,.ink-panel:nth-child(even){display:flex;flex-direction:column}
+  .ink-panel:nth-child(even) .ink-art{order:0}
+  .ink-panel .ink-speech:before{display:none}
+  .ink-speech,.narrated .ink-speech{font-size:13px}
+  .ink-speech{margin-top:6px;border-radius:8px}
+  #comic:has(.ink-pages){width:min(93vw,180dvh)}
+}
+@media(prefers-reduced-motion:no-preference){.ink-pages{animation:inkIn .2s ease-out}@keyframes inkIn{from{opacity:.3;transform:translateX(8px)}}}
+
+#comic.prologue{width:min(94vw,980px,max(440px,calc(208dvh - 460px)))}
+.prologue .ink-art{cursor:pointer;outline:1px solid #cc9d5a}
+.prologue p{margin:0;padding:12px 4%;min-height:2.8em;box-sizing:content-box;text-align:center;color:#fff4d7;font-size:1.08em}
+.prologue progress{display:block;width:100%;height:4px;accent-color:#ffcf67}
+#comic.prologue button{white-space:nowrap}
+#comic .ink-list button:nth-child(2){grid-column:1/-1}
+#hall-lesson{position:absolute;z-index:4;bottom:11%;left:50%;transform:translateX(-50%);width:min(590px,92%);padding:12px 16px;box-sizing:border-box;background:linear-gradient(110deg,#15233afc,#100e23fa);border:2px solid #e4b163;border-radius:7px;box-shadow:0 3px 0 2px #0a0719;color:#fff6dc;font:600 clamp(14px,1.2vw,18px)/1.35 "Segoe UI",sans-serif;text-align:left;gap:12px;align-items:center}
+#hall-lesson:not([hidden]){display:flex}
+#hall-lesson div{flex:1}
+#hall-lesson b{color:#ffdb82;font-weight:900}
+#hall-lesson p{margin:4px 0 0}
+#hall-lesson button{cursor:pointer;background:#263450;color:#fff3d8;border:1px solid #ba9b64;border-radius:4px;padding:9px 12px;font:inherit;white-space:nowrap}
+#hall-lesson .ink-gold{background:#ffd16c;color:#321526}
+@media(max-width:600px),(max-height:500px){
+  #hall-lesson{bottom:12%;padding:7px 10px;gap:6px;flex-wrap:wrap}
+  #hall-lesson div{min-width:60%}
+  #hall-lesson button,#comic.prologue button{padding:5px 8px;font-size:13px}
+  #comic.prologue .ink-body{padding:6px 10px}
+  #comic.prologue p{font-size:14px;padding:6px}
+}

@@ -89,9 +89,10 @@ function waypoint(e,target=tacticalGoal(e)){
   return goal;
 }
 
-function damageEnemy(e,damage,isCrit=false,support=false){
+function damageEnemy(e,damage,isCrit=false,support=false,rolled=false){
   if(e.hp<=0||e.spawnWarning)return;
-  const crit=!support&&(isCrit||Math.random()<.22);
+  if(e.guardUntil>time&&Math.cos(Math.atan2(p.y-e.y,p.x-e.x)-e.guardAngle)>.4)damage*=.25;
+  const crit=!support&&(isCrit||(!rolled&&Math.random()<.22));
   const raw=support?damage:moonDamage(damage)*(crit?1.75:1)*(typeof blessings==="undefined"?1:blessings.power(e,crit));
   const shown=Math.max(1,Math.round(raw*2));
   const absorbed=Math.min(raw,e.armor);
@@ -101,10 +102,11 @@ function damageEnemy(e,damage,isCrit=false,support=false){
   if(!support&&typeof blessings!=="undefined")blessings.hit(e,crit);
   if(typeof dmgPopups!=="undefined")dmgPopups.push({x:e.x+(Math.random()-.5)*14,y:e.y-10,val:shown,crit,at:time});
   if(e.hp<=0&&typeof accountRank!=="undefined")accountRank.award(e);
+  if(e.hp<=0&&typeof battleDrops!=="undefined")battleDrops.roll(e);
   if(e.hp<=0&&e.hazard)hazards=hazards.filter(h=>h!==e.hazard);
   if(e.hp<=0&&e.traits.includes("split"))splitElite(e);
-  if(e.hp<=0&&e.type!=="boss"&&!e.isClone)coinDrops.push({x:e.x,y:e.y,value:e.elite==="mutant"?8:e.elite?5:1});
-  if(e.hp<=0&&!e.isClone)manaOrbs.push({type:"mana",x:e.x,y:e.y,value:e.elite||e.type==="golem"||e.type==="boss"?C.mana.big:C.mana.orb});
+  if(e.hp<=0&&e.type!=="boss"&&!e.isClone)coinDrops.push({x:e.x,y:e.y,value:e.type==="mini"?15:e.elite==="mutant"?8:e.elite?5:1});
+  if(e.hp<=0&&!e.isClone)manaOrbs.push({type:"mana",x:e.x,y:e.y,value:e.elite||e.type==="mini"||e.type==="golem"||e.type==="boss"?C.mana.big:C.mana.orb});
   if(e.hp<=0&&!e.isClone&&C.seasons[roomBiome(room)]?.buff.extraOrb)manaOrbs.push({type:"mana",x:e.x+3,y:e.y,value:C.mana.orb});
   if(e.hp<=0&&e.type==="boss"&&cellOf(room)?.type==="boss"){
     earnCoins(45);
@@ -116,7 +118,7 @@ function damageEnemy(e,damage,isCrit=false,support=false){
   e.lit=.12;
   e.hitFrame=true;
   e.hitAt=time;
-  if(e.type==="boss"&&!e.summoned&&e.hp<=e.maxHp*C.boss.reinforceAt){
+  if(!e.street&&e.type==="boss"&&!e.summoned&&e.hp<=e.maxHp*C.boss.reinforceAt){
     e.summoned=true;
     const tier=Math.floor(floor.stage/5),ringCount=8+tier*2;
     for(let j=0;j<ringCount;j++){
@@ -129,8 +131,48 @@ function damageEnemy(e,damage,isCrit=false,support=false){
   }
 }
 
-function hurt(damage=1){
+// Chỉ áp dụng cho đòn từ quái chưa có khống chế riêng.
+function reactToFoe(source,projectile,heavy){
+  if(!source||!p.hp||p.dashT>0||time<p.controlReady||time<p.barkUntil)return;
+  const roll=Math.random(),stun=heavy?.10:.05,push=heavy?.22:.12;
+  if(roll>=stun+push)return;
+  p.controlReady=time+3.5;
+  if(roll<stun){
+    p.stunnedUntil=time+.25;
+    p.vx=p.vy=0;
+    return;
+  }
+  let x=projectile?source.dx:p.x-source.x,y=projectile?source.dy:p.y-source.y;
+  if(!Math.hypot(x,y)){x=-p.dx;y=-p.dy}
+  const scale=(heavy?36:22)/(Math.hypot(x,y)||1);
+  p.recoil={x:x*scale,y:y*scale,left:.16};
+  beginLean(p.recoil.x,p.recoil.y);
+}
+// Hướng phản lực trong mặt phẳng bản đồ. Thân người hồi về sau khi chân dừng trượt.
+function beginLean(dx,dy){
+  const distance=Math.hypot(dx,dy);
+  if(!distance)return;
+  p.lean={at:time,x:dx/distance,y:dy/distance,peak:Math.min(.5,.28+distance*.005)};
+}
+function leanAngle(){
+  if(!p.lean||!room||mode==="slide"||mode==="lose")return 0;
+  const t=time-p.lean.at;
+  if(t<0||t>=.38||p.dashT>0){p.lean=null;return 0}
+  const weight=t<.09?Math.sin(t/.09*Math.PI/2):.5+.5*Math.cos((t-.09)/.29*Math.PI);
+  return p.lean.peak*weight*(arena.reduced?.35:1);
+}
+function stepRecoil(dt){
+  const r=p.recoil;
+  if(!r)return;
+  if(p.dashT>0){p.recoil=null;return}
+  const left=Math.max(0,r.left-dt),f=(r.left*r.left-left*left)/(.16*.16);
+  move(p,r.x*f,r.y*f,C.playerRadius);
+  r.left=left;
+  if(!left)p.recoil=null;
+}
+function hurt(damage=1,source=null,projectile=false){
   if(p.safe)return;
+  if(typeof swarmGifts!=="undefined"&&swarmGifts.block())return;
   if(cellOf(room)?.type==="boss")bossHit=true;
   p.safe=C.immunity;
   p.hurtAt=time;
@@ -139,8 +181,8 @@ function hurt(damage=1){
   const blocked=Math.min(p.armor||0,damage);
   p.armor-=blocked;
   p.hp=Math.max(0,p.hp-(damage-blocked));
+  reactToFoe(source,projectile,damage>=2||(blocked>0&&p.armor===0));
   if(typeof blessings!=="undefined")blessings.hurt(blocked);
-  if(blocked)dmgPopups.push({x:p.x,y:p.y-16,val:"-"+blocked+" 🛡️",crit:false,shield:true,at:time});
   syncSkBars();
   if(!p.hp)finish(false);
 }
@@ -178,7 +220,7 @@ function golemStep(e,dt){
   }else if(e.phase==="slam"){
     const previous=e.slamR,d=dist(e,p);
     e.slamR=g.slamRadius*(1-e.timer/g.slamTime);
-    if(d+C.playerRadius>=previous&&d-C.playerRadius<=e.slamR)hurt(enemyPower(e));
+    if(d+C.playerRadius>=previous&&d-C.playerRadius<=e.slamR)hurt(enemyPower(e),e);
     if(!e.timer){
       e.phase=e.repeatSlam?"warn":"walk";
       e.timer=e.repeatSlam?g.warning:g.period*e.periodScale;
@@ -203,7 +245,7 @@ function biomeEnemyStep(e,dt){
     if(e.timer)return;
     if(frog){
       e.hazard.active=true;
-      if(inHazard(e.hazard,p))hurt(enemyPower(e));
+      if(inHazard(e.hazard,p))hurt(enemyPower(e),e.hazard);
       e.state="blast";e.timer=.18;
     }else if(spider){
       shots.push({damage:enemyPower(e),x:e.x,y:e.y,dx:e.dx,dy:e.dy,speed:c.shotSpeed,slowOnHit:true});
@@ -352,7 +394,7 @@ function specialStep(e,dt){
       }
       e.waveIdx=(e.waveIdx||0)+1;
     }else{
-      if(inHazard(h,p))hurt(enemyPower(e));
+      if(inHazard(h,p))hurt(enemyPower(e),h);
       if(mode!=="play")return;
       if(e.bossKind==="scarecrow"){
         const fan=enr?[-.54,-.36,-.18,0,.18,.36,.54]:[-.4,-.2,0,.2,.4];

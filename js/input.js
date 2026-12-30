@@ -7,7 +7,7 @@ function heroPortraitSource(id=selectedHero){
 
 function press(id){
   if(mode!=="play"||triggers.has(id))return;
-  if(!triggers.size){
+  if(!triggers.size&&!(time<p.stunnedUntil)){
     launchFly();
     if(room)relicBag.attack();
     cooldown=C.interval
@@ -28,26 +28,30 @@ function faceMovement(){
 }
 
 function dash(){
-  if(mode!=="play"||p.dashCd>0||p.windHits)return;
+  if(mode!=="play"||time<p.stunnedUntil||p.dashCd>0||p.windHits)return;
   faceMovement();
   p.dashT=C.dash.duration;
   p.dashCd=C.dash.cooldown;
+  if(room&&runBuffs.includes(runPerks[4]))globalThis.itemVfx?.emit("haste");
   p.dashAt=time;
   p.safe=Math.max(p.safe,p.dashT+C.dash.grace);
   p.vx=p.vy=0;
 }
 
 function useSkill(){
-  if(mode!=="play"||skillCd>0||mana<skillCost())return;
+  if(mode!=="play"||time<p.stunnedUntil||skillCd>0||mana<skillCost())return;
   skillCd=skillMax;
+  if(room&&p.flyGifts?.nova)p.novaArmed=true;
   questLog.note("cast");
   setMana(mana-skillCost());
-  if(room)blessings.cast();else castleJobs.note("skill");
+  if(room){blessings.cast();relicBag.lightSkill()}else castleJobs.note("skill");
   const fx={kind:skill.kind,x:p.x,y:p.y,x2:p.x,y2:p.y,r:skill.radius??C.playerRadius,at:time};
+  fx.visualLife=({flash:2.05,wind:2.25,stealth:2.16,rain:2.56})[skill.kind]??1;
   skillFx.push(fx);
+  skillFeedback.start();
   if(skill.kind==="ice"){
     fx.charge=1.06;
-    fx.visualLife=fx.charge+1.48;
+    fx.visualLife=fx.charge+2.36;
     return;
   }
   if(skill.kind==="shield"){
@@ -76,11 +80,13 @@ function applyRadialSkill(){
     if(skill.kind==="flash"){
       e.stun=e.type==="boss"?skill.bossDuration:skill.duration;
       if(e.type!=="boss"){const d=dist(p,e)||1;move(e,(e.x-p.x)/d*28,(e.y-p.y)/d*28,e.r)}
+      p.qReadout?.hit(e,e.stun);
       damageEnemy(e,1);
     }else{
       e.slow=skill.duration;
       e.slowFactor=skill.slowFactor;
       if(skill.kind==="ice")e.frostUntil=time+skill.duration;
+      p.qReadout?.hit(e,e.slow);
       damageEnemy(e,skill.damage);
     }
   }
@@ -151,11 +157,23 @@ function togglePause(force){
     const slots=el("sk-buffs");
     if(slots){
       const list=typeof runBuffs!=="undefined"?runBuffs:[];
+      const count=typeof perkLimit==="undefined"?6:perkLimit;
+      const pairs=typeof swarmGifts==="undefined"?[]:swarmGifts.active();
+      let info=el("gift-pairs");
+      if(!info){info=document.createElement("div");info.id="gift-pairs";slots.after(info)}
+      info.hidden=!room;info.style.color="#ffe49e";
+      info.textContent="Nâng cấp "+list.length+"/"+count+"  "+pairs.map(pair=>"✦ "+pair[2]).join("   ");
+      info.title=pairs.map(pair=>pair[2]+" · "+pair[4]).join("\n");
+      while(slots.children.length<count)slots.append(slots.firstElementChild.cloneNode(false));
+      while(slots.children.length>count)slots.lastElementChild.remove();
       Array.from(slots.children).forEach((s,i)=>{
         const b=list[i];
         s.className="sk-slot"+(b?" filled":"");
-        s.textContent=b?b.icon:"+";
-        s.title=b?b.name:"Ô buff trống";
+        s.replaceChildren(b?perkSprite(b).cloneNode():"+");
+        s.style.setProperty("--glow",b?relicColors[b.rank]:"transparent");
+        s.style.borderColor=b?relicColors[b.rank]:"";
+        s.title=b?[relicRanks[b.rank],b.name,b.desc].filter(Boolean).join(" · "):"Ô nâng cấp trống";
+        s.setAttribute("aria-label",s.title);
       });
     }
     box.hidden=false;el("sk-resume")?.focus();
@@ -170,7 +188,8 @@ if(el("sk-home"))el("sk-home").onclick=()=>{togglePause(false);if(room){settleRu
 el("sk-mute").onclick=toggleSound;
 el("play").onclick=()=>showMenu(true);
 el("back").onclick=()=>showMenu(false);
-el("offline").onclick=begin;
+el("offline").onclick=()=>comic.start(begin);
+el("menu-story").onclick=comic.library;
 if(el("online"))el("online").onclick=()=>coop.open();
 window.addEventListener("keydown",e=>{
   if(el("prefs").open||coop.busy()||el("guide").open)return;
@@ -182,6 +201,11 @@ window.addEventListener("keydown",e=>{
   }
   if(mode==="play"&&(e.code==="Escape"||e.code==="KeyP")){
     e.preventDefault();if(!e.repeat)togglePause(true);return;
+  }
+  if(mode==="play"&&bossIntro.active){
+    e.preventDefault();
+    if(!e.repeat&&(e.code==="Space"||e.code==="Enter"))bossIntro.clear();
+    return;
   }
   if(!room&&e.code==="KeyJ"&&preferences.code(e.code)==="KeyJ"&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
     if(!e.repeat){
@@ -215,7 +239,7 @@ window.addEventListener("keydown",e=>{
   }
   if(e.target.matches?.("#full,#hud-more,#hud-tools button")&&["Space","Enter"].includes(e.code))return;
   if(mode==="intro"){
-    const buttons=(el("modes").hidden?[el("play")]:["offline","online","back"].map(el)).concat(el("menu-guide"),el("menu-settings"),el("menu-sound"),el("full")).filter(b=>b.offsetWidth);
+    const buttons=(el("modes").hidden?[el("play")]:["offline","online","back"].map(el)).concat(el("menu-story"),el("menu-guide"),el("menu-settings"),el("menu-sound"),el("full")).filter(b=>b.offsetWidth);
     const index=buttons.indexOf(document.activeElement);
     if(e.code==="Escape"){e.preventDefault();showMenu(false)}
     else if(e.code==="Tab"||e.code.startsWith("Arrow")){
@@ -271,6 +295,7 @@ window.addEventListener("keyup",e=>{
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("pointerdown",e=>{
+  if(mode==="play"&&bossIntro.active){e.preventDefault();bossIntro.clear();return}
   if(e.button===2)dash();
   if(e.button===0&&mode==="play"){
     canvas.setPointerCapture(e.pointerId);

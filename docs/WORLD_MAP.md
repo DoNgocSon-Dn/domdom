@@ -22,7 +22,21 @@ Người chơi bắt đầu tại (960, 820). Ở ban công, phím 1–4 đổi 
 
 ### Hầm và sân hội
 
-Cổng rút ngẫu nhiên một trong chín cảnh với xác suất như nhau. Động Hội Xuân có bốn bố cục riêng trong `js/floor.js`, giữ hiệu ứng mùa và phần thưởng hệ Thu. Tầng hội có năm mẫu quái riêng, trùm Tổ Lái Jét Jét luôn giữ phòng Trống đồng Ngọc Lũ. Trận này nằm trong số màn hiện có. Ở Boss Rush, trùm hội thay trùm của lượt đó. Khi chưa gặp ở cổng, sân hội xuất hiện ở màn thứ tư của vùng hệ Thu, hoặc trận thứ ba của vùng đó trong Boss Rush. Hành trình thường có mười phòng, Boss Rush chỉ giữ lối vào và phòng trùm.
+Cổng rút ngẫu nhiên một trong 12 cảnh với xác suất như nhau. Ba vùng phố gồm Phố Cổ Hà Nội (hệ Thu), Phố Cổ Hội An (hệ Bướm Đêm) và Hẻm Sài Gòn (hệ Nấm). Trong mỗi vùng hệ tương ứng, màn thứ hai đưa người chơi đến phố nếu màn đầu chưa vào phố đó. Mỗi tầng phố thường xáo trộn 10 mẫu phòng theo seed. Boss Rush giữ hai phòng như các vùng khác.
+
+Mỗi đợt thường có đủ năm vai trò của khu phố. Quái phân thân và viện binh cũng dùng đội hình của khu phố đó. Phòng cuối có hai đợt, trùm phụ rồi trùm chính. Boss Rush chỉ giữ trùm chính. Trùm đổi chiêu khi còn nửa máu.
+
+| Khu phố | Trùm phụ | Trùm chính |
+| --- | --- | --- |
+| Hà Nội | Xe Trà Đá | Rùa Thành Cổ |
+| Hội An | Thúng Bão Tố | Hồn Biển |
+| Sài Gòn | Xe Hủ Tiếu Gõ | Ba Gác Độ |
+
+Thứ tự trong `streetRoles` và `streetRoster` khớp với bảy mẫu mỗi miền trong `js/street-meshes.js`. `js/street-models.js` phát chuyển động Blender. `js/street-foes.js` xử lý đòn đánh và dấu hiệu cảnh báo.
+
+Trong `js/floor.js`, `cell.block` chọn bố cục và tên khu phố. `cell.frontage` là phần va chạm của hai dãy hàng, được ghép vào `cell.pillars` trước khi tính vị trí quái. `js/street-view.js` dựng nhà, đường, bờ kè và vật cản. `js/cavern.js` nối các cửa bằng cầu gỗ hoặc đường nhựa.
+
+ Động Hội Xuân có bốn bố cục riêng trong `js/floor.js`, giữ hiệu ứng mùa và phần thưởng hệ Thu. Tầng hội có năm mẫu quái riêng, trùm Tổ Lái Jét Jét luôn giữ phòng Trống đồng Ngọc Lũ. Trận này nằm trong số màn hiện có. Ở Boss Rush, trùm hội thay trùm của lượt đó. Khi chưa gặp ở cổng, sân hội xuất hiện ở màn thứ tư của vùng hệ Thu, hoặc trận thứ ba của vùng đó trong Boss Rush. Hành trình thường có mười phòng, Boss Rush chỉ giữ lối vào và phòng trùm.
 
 - `js/tet-court.js` dựng sân, di vật, cây và đèn. `js/tet-landmarks.js` dựng Chùa Cầu và Khuê Văn Các. Xem nguồn trong `VIET_MOTIFS.md`.
 - `js/cavern-details.js` đặt các cụm trang trí lên đỉnh đá còn trống trong tám cảnh cũ. `js/chamber-props.js` dựng bẫy theo trạng thái mô phỏng của `js/arena.js`.

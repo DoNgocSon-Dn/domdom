@@ -84,3 +84,19 @@ function beep(n,blocked=false,hz){
   osc.start(t);
   osc.stop(t+duration);
 }
+
+// Tiếng dội ngắn, tách hai nhịp để bỏ qua giới thiệu không phát cú va thứ hai.
+function bossImpact(reveal,mini){
+  if(audio?.state!=="running"||skMuted)return;
+  const t=audio.currentTime;
+  for(const [high,low,level,life] of (reveal?[[200,44,.15,.52],[910,100,.047,.13]]:[[128,53,.11,.26]])){
+    const osc=audio.createOscillator(),gain=audio.createGain();
+    osc.type=high>300?"triangle":"sine";
+    osc.frequency.setValueAtTime(high,t);
+    osc.frequency.exponentialRampToValueAtTime(low,t+life*.68);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(level*(mini?.68:1),t+.009);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+life);
+    osc.connect(gain);gain.connect(soundBus);osc.start(t);osc.stop(t+life);
+  }
+}

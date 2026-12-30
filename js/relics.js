@@ -103,4 +103,25 @@ function relicArt(item){
   }));
   return cv;
 }
-for(const item of relics)item.art=relicArt(item);
+// Ảnh tĩnh kết xuất từ lootSculpt bằng tools/item-icons.cjs.
+const itemSprites=new Map();
+function itemSprite(id){
+  if(!itemSprites.has(id)){
+    const image=new Image();
+    image.src="assets/pixel/items/"+id+".png?v=1";
+    image.alt="";image.className="item-sprite";
+    itemSprites.set(id,image);
+  }
+  return itemSprites.get(id);
+}
+function perkSprite(perk){
+  return itemSprite("perk"+runPerks.indexOf(perk));
+}
+for(const item of relics){
+  item.art=relicArt(item);
+  if(typeof Image!=="undefined"){
+    const image=itemSprite(item.id);
+    item.url=image.src;
+    image.onload=()=>item.art=image;
+  }
+}

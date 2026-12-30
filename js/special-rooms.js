@@ -140,21 +140,33 @@ const specialRooms=(()=>{
         lock(0);break;
       }
       case "vendor":{
-        const item=c.vendorStock??=relicBag.randomItem();
+        const {item,price}=relicBag.shopItem(c),refill=shopPrice(0,"mana");
         prompt("Đoàn buôn chỉ dừng lại một lần. Lấy "+item.name+" ("+item.manaCost+" mana mỗi lần dùng) hoặc mua bình mana.",[
-          choose(item.name+" · 10 xu",()=>{relicBag.drop(c,item);return "Đã giao "+item.name},10),
-          choose("Hồi 60 mana · 4 xu",takeMana(60),4,0,mana<C.mana.max)
+          choose(item.name+" · "+price+" xu",()=>{relicBag.drop(c,item);return "Đã giao "+item.name},price),
+          choose("Hồi 60 mana · "+refill+" xu",takeMana(60),refill,0,mana<C.mana.max)
         ],coinsNow());break;
       }
       case "trial":
         prompt("Cửa sẽ đóng trong một đợt quái nữa. Dọn sạch đấu trường để nhận thêm 20 xu và một trang bị.",[
           choose("Nhận thử thách",()=>trial(c))
         ],c.waves.at(-1).length+" quái · Có tinh anh");break;
-      case "altar":
-        prompt("Dâng một tim hiện tại để nhận một phước lành ngẫu nhiên. Phải còn ít nhất một tim sau khi dâng.",[
-          choose("Dâng 1 tim",()=>{p.hp--;return blessings.grantRandom()},0,0,p.hp>1),
+      case "altar":{
+        // Luôn giữ một tim gốc, kể cả khi thay nâng cấp cộng tim sau đó.
+        const minimum=1+Number(runBuffs.some(v=>v.extraHeart));
+        const available=blessings.owned().length<blessings.items.length;
+        const allowed=C.hearts>minimum&&available;
+        const message=!available?"Bạn đã có đủ phước lành.":C.hearts<=minimum?
+          "Phải giữ lại ít nhất 1 tim gốc. Tim từ nâng cấp không thể hiến.":
+          "Đổi 1 tim tối đa lấy một phước lành ngẫu nhiên. Hồi máu và qua màn không lấy lại được tim đã hiến.";
+        prompt(message,[
+          choose("Hiến 1 tim tối đa",()=>{
+            const gift=blessings.grantRandom();
+            C.hearts--;p.hp=Math.min(p.hp,C.hearts);
+            return gift+" · −1 tim tối đa";
+          },0,0,allowed),
           choose("Thắp nến · Hồi 25 mana",takeMana(25),0,0,mana<C.mana.max)
-        ],"Đang có "+p.hp+"/"+C.hearts+" tim");break;
+        ],allowed?"Tim tối đa · "+C.hearts+" → "+(C.hearts-1)+" đến hết lượt chơi":"Đang có "+p.hp+"/"+C.hearts+" tim");break;
+      }
       case "toss":{
         const toss=even=>()=>{
           const face=1+Math.floor(Math.random()*6);

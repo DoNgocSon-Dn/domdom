@@ -80,8 +80,55 @@ function relicSurfaces(d,age,emit,glow,still=false){
     for(let side of [0,PI])rim(o,sz,1.9,c,.82,angle+side,2.5);
     box(o,2,2,2,gold);
   }
+  if(kind==="lanternShot"){
+    const origin=[source.x,source.y,source.h],tip=Math.min(1,u*5);
+    const trail=t=>{
+      const v=tip*(u*t+(1-u)*t*t);
+      return add(lerp(origin,dest,v),0,0,Math.sin(v*PI)*24);
+    };
+    band(trail,3.6*k+.6,c,.82);band(trail,1.1*k+.35,white);
+    flare(origin,72*k,c,.7);sparks(dest,5,17*out,12*beat);
+    return;
+  }
+  if(kind==="lanternSkill"){
+    if(r===18){
+      const lamp=add(center,source.x>C.width-72?-44:44,-10,35);
+      for(let j=0;j<4;j++){
+        const angle=a+j*PI/2,pt=around(lamp,angle,r*beat,14*u);
+        shard(pt,2.2,5*beat,c,.44,angle);
+        flare(pt,14,c,.38);
+      }
+      return;
+    }
+    const rad=30+out*(r-30),spin=a*.17;
+    for(let j=0;j<6;j++){
+      const angle=spin+j*full/6;
+      const o=around(center,angle,rad,8+12*beat);
+      rim(center,rad,1.25,c,.78,angle-.39,.78);
+      if(id==="fire"){
+        const plume=t=>around(center,angle+t*.37,rad-6*t,8+beat*49*t);
+        band(plume,4.2,"#ff532b");band(plume,1.7,"#ffeb7c");
+      }else if(id==="ice"){
+        shard(o,3.8*beat,14*beat,c,.65,angle);
+        if(j%2===0)flake(add(o,0,0,19),12*beat);
+      }else if(id==="bolt"){
+        const pts=[o,add(o,9,0,16),add(o,-4,0,18),add(o,6,0,38)];
+        for(let n=0;n<3;n++){
+          const segment=t=>lerp(pts[n],pts[n+1],t);
+          band(segment,2.6,"#ffa437",1,1,false,false);
+          band(segment,.9,white,1,1,false,false);
+        }
+      }else{
+        const bubble=add(o,0,0,32*u);
+        rim(bubble,(6+j%3*2)*beat,1.15,c);
+        shard(add(bubble,3,0,2),1.6,2,white);
+      }
+      flare(o,34,c,.55*beat);
+    }
+    return;
+  }
   if(kind==="cast"){
-    // Four-point crest over the casting shoulder. The HUD supplies the item itself.
+    // Vòng sáng nhỏ tại vị trí thi triển.
     for(let j=0;j<4;j++)rim(center,18+22*out,1.7,c,.8,a*.35+j*PI/2,1.17);
     return;
   }
@@ -153,8 +200,9 @@ function relicSurfaces(d,age,emit,glow,still=false){
   }else if(id==="void"){
     const size=14+12*u;
     for(let j=0;j<4;j++){
-      const path=t=>around(center,j*PI/2-a*.85+t*4.57,r*(1-t*.9),t*24);
-      band(path,7,b,.66,28);band(path,2.3,"#d698ff",.98,28);
+      const path=t=>around(center,j*PI/2-a*.85+t*5.4,r*(1-t*.94)*(1-.14*sin(t*PI)),t*t*38);
+      band(path,10,b,.56,28);band(path,2.8,"#d698ff",.98,28);
+      band(t=>path(.1+.76*t),1.2,white,.9,20,true);
     }
     rim(top,size*.5,size*.4,"#130d28",1);rim(top,size,2.4,"#ffe1ff");
     for(let j=0;j<12;j++){
@@ -224,7 +272,7 @@ function relicSurfaces(d,age,emit,glow,still=false){
       for(const sign of [-1,1])beam(t=>around(dest,sign*(t*2.5+.2),15+15*k,7*t),3);
       sparks(dest,5,25*out,14);flare(dest,52);
     }else{
-      const o=add(top,0,0,18+5*sin(a));
+      const o=add(top,0,0,42+8*sin(a));
       for(let j=0;j<3;j++){
         const path=t=>add(o,14*sin(a*.8+4*t+j)-19*t,j*4-6,-38*t);
         band(path,6,c,.74,14,true);
@@ -276,11 +324,12 @@ function relicSurfaces(d,age,emit,glow,still=false){
       rim(add(center,0,0,42*rise),22,1.5,white,1,angle+a,.94);
     }
     const o=add(center,0,0,54*rise+3*sin(a*2));
+    for(let j=0;j<3;j++)band(t=>around(center,a+j*full/3+t*2,26-15*t,t*52*rise),2.3,c,.88,15,true);
     shard(o,11,18,c,0,a*.48);flare(o,60);
   }else if(id==="straw"){
     if(kind==="heart"){
-      const o=add(center,0,0,41+2*sin(a*2));
-      box(add(center,0,0,17),3,3,20,"#763328");box(add(o,0,0,-10),26,3,3,"#995431");
+      const o=add(center,0,0,63+4*sin(a*2));
+      box(add(center,0,0,24),3,3,28,"#763328");box(add(o,0,0,-10),26,3,3,"#995431");
       box(o,14,11,13,"#e89237");box(add(o,0,0,13),21,17,2,"#ae4822");
       box(add(o,0,0,19),12,10,5,"#ffc461");
       for(const sign of [-1,1]){
@@ -306,6 +355,7 @@ function relicSurfaces(d,age,emit,glow,still=false){
     for(let j=0;j<5;j++)shard(around(center,j*2.4,20+6*j,6+3*j),1.9,3,c);
     for(const side of [-1,1]){
       const flap=sin(a*3);
+      band(t=>add(o,side*30*t,7+22*t,9*sin(PI*t)-12*t),2.7,c,.75,14,true);
       for(let j=0;j<2;j++){
         const tip=t=>add(o,side*(j?27:42)*sin(PI*t),sin(full*t)*(j?10:14)+(j?12:-13)*sin(PI*t),
           sin(PI*t)*((j?7:19)+12*flap));

@@ -16,11 +16,12 @@ function setGateMode(index){
 function enterRandomDungeon(){
   if(room||mode!=="play"||interactTarget?.kind!=="portal")return;
   clearInput();
-  // 4 hang tự nhiên, 4 phế tích và Động Hội Xuân có xác suất bằng nhau.
-  const roll=Math.floor(Math.random()*9);
+  const streets=Object.keys(streetMaps);
+  const roll=Math.floor(Math.random()*(9+streets.length));
+  const street=streets[roll-9];
   const kind=gateMode;
   gateMode="story";
-  start(0,false,undefined,roll%4+1,roll>=4,kind,roll===8);
+  start(0,false,undefined,streetMaps[street]?.biome??roll%4+1,roll>=4,kind,roll===8,street);
   enterRoom(floor.entry+1);
 }
 
@@ -37,5 +38,5 @@ function showAreaBanner(season){
   up.textContent=benefit.trim();
   down.textContent=risk?"▼ "+risk.trim():"";
   desc.append(stage,title,up,down);
-  banner.replaceChildren(gateLandscape(floor.tet?9:floor.biome-1+(floor.indoor?4:0)),desc);
+  banner.replaceChildren(gateLandscape(floor.street?10+Object.keys(streetMaps).indexOf(floor.street):floor.tet?9:floor.biome-1+(floor.indoor?4:0)),desc);
 }

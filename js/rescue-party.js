@@ -215,7 +215,7 @@ const rescueParty=(()=>{
       a.walking=dist(a,before)>.01;
       if(!warning){
         for(const e of enemies)if(live(e)&&!e.fall&&!e.stun&&dist(e,a)<e.r+a.r)hurt(a,enemyPower(e));
-        for(const h of hazards)if(h.active&&inHazard(h,a))hurt(a);
+        for(const h of hazards)if(h.active&&!h.harmless&&!h.wall&&!h.dash&&inHazard(h,a))hurt(a);
       }
     }
     for(let i=team.length-1;i>=0;i--)if(team[i].hp<=0)team.splice(i,1);
