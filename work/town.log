@@ -1,0 +1,37 @@
+D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\domdom\tools\town-preview.py:43: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\domdom\tools\town-preview.py:51: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True
+00:03.953  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Lau-Dai.png'
+00:04.031  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\00.png'
+00:04.093  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\01.png'
+00:04.156  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\02.png'
+00:04.218  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\03.png'
+00:04.296  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\04.png'
+00:04.359  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\05.png'
+00:04.421  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\06.png'
+00:04.484  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\07.png'
+00:04.562  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\08.png'
+00:04.625  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\09.png'
+00:04.687  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\10.png'
+00:04.765  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\11.png'
+00:04.843  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\12.png'
+00:04.906  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\13.png'
+00:04.984  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\14.png'
+00:05.046  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\15.png'
+00:05.125  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\16.png'
+00:05.203  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\17.png'
+00:05.265  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\18.png'
+00:05.343  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\19.png'
+00:05.421  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\20.png'
+00:05.484  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\21.png'
+00:05.562  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\22.png'
+00:05.625  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\23.png'
+00:05.703  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\24.png'
+00:05.765  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\25.png'
+00:05.843  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\26.png'
+00:05.906  render           | Saved: 'C:\Users\ROGSTR~1\AppData\Local\Temp\tmpedtlma3v\27.png'
+Info: Saved as "Lau-Dai.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

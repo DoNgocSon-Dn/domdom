@@ -1,0 +1,27 @@
+00:00.422  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Long-Nhan.blend"
+BlenderMCP addon registered
+1 (-9.82, -5.64, 12.54) (9.17, -3.82, 10.74) (13.97, -1.43, 16.24)
+29 (-6.61, -6.22, 14.93) (5.79, -5.85, 15.76) (18.92, 0.46, 15.0)
+72 (-4.14, -8.78, 11.4) (10.92, -2.49, 11.56) (19.91, 3.81, 15.07)
+88 (-12.65, -3.66, 10.76) (7.46, -7.82, 12.98) (19.91, 3.81, 15.07)
+118 (-12.19, -2.39, 19.03) (8.73, -5.35, 15.84) (16.17, -4.16, 14.78)
+206 (-10.32, -4.63, 13.33) (5.13, -6.2, 14.32) (18.85, 1.52, 15.17)
+RIG 28 {'legR': (-6.67572021484375e-06, 52), 'legL': (-6.67572021484375e-06, 64), 'cape': (3.4771738052368164, 229), 'lantern': (8.516757011413574, 176), 'dragonTail': (2.3398666381835938, 64)} 2.707914517307412e-06
+00:03.109  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-1.png'
+00:03.203  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-29.png'
+00:03.297  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-52.png'
+00:03.391  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-69.png'
+00:03.484  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-73.png'
+00:03.578  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-85.png'
+00:03.672  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-89.png'
+00:03.766  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-118.png'
+00:03.859  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-126.png'
+00:03.953  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-135.png'
+00:04.047  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-145.png'
+00:04.141  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-156.png'
+00:04.219  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-175.png'
+00:04.297  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\hon-206.png'
+BlenderMCP addon unregistered
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

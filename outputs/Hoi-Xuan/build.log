@@ -1,0 +1,11 @@
+D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Hoi-Xuan\make.py:24: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world.use_nodes=True
+D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Hoi-Xuan\make.py:45: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True;m.diffuse_color=c
+00:08.172  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Hoi-Xuan\Hoi-Xuan.png'
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+Info: Saved as "Hoi-Xuan.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

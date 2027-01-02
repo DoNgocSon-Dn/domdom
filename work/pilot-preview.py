@@ -1,0 +1,39 @@
+import bpy
+from pathlib import Path
+from mathutils import Vector
+s=bpy.context.scene
+rig=next(o for o in s.objects if o.type=='ARMATURE')
+low={};err=0
+for f in range(1,241):
+    s.frame_set(f)
+    deps=bpy.context.evaluated_depsgraph_get()
+    b=rig.evaluated_get(deps).pose.bones
+    suit=105<=f<=204
+    assert s.objects['armor'].hide_render!=suit and not s.objects['lantern'].hide_render
+    assert (b['lantern'].tail-b['hand.L'].tail).length<.00005
+    for name in ('legR','legL','armor','lantern'):
+        ob=s.objects[name].evaluated_get(deps)
+        z=min((ob.matrix_world@v.co).z for v in ob.data.vertices)
+        low[name]=min(low.get(name,(200,0)),(z,f))
+        if name=='lantern':
+            center=sum((ob.matrix_world@ob.data.vertices[i].co for i in range(4)),Vector())*.25
+            err=max(err,(center-b['hand.R'].tail).length)
+print('RIG',len(b),low,err,flush=True)
+s.render.engine='BLENDER_EEVEE'
+s.eevee.taa_render_samples=10
+s.view_settings.exposure=.32
+s.render.resolution_x,s.render.resolution_y=824,740
+s.render.image_settings.file_format='PNG'
+s.render.filepath=str(Path(__file__).parent/'pilot-preview'/'frame-')
+s.render.fps=24
+cam=s.camera
+import math
+for frame,angle in [(1,.24),(34,-.2),(72,.46),(93,1.26),(108,.38),(125,-.33),(145,.38),(157,.08),(178,-.45),(198,.25),(223,.09),(241,.24)]:
+    cam.location=(-110*math.sin(angle),-110*math.cos(angle),44)
+    cam.rotation_euler=(Vector((0,0,17))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.keyframe_insert(data_path='location',frame=frame)
+    cam.keyframe_insert(data_path='rotation_euler',frame=frame)
+    cam.data.ortho_scale=59 if 105<=frame<=205 or frame==72 else 50
+    cam.data.keyframe_insert(data_path='ortho_scale',frame=frame)
+bpy.ops.render.render(animation=True)
+

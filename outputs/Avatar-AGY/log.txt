@@ -1,0 +1,25 @@
+00:00.422  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Nguoi-Gac-Den.blend"
+00:01.125  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\den.png'
+00:01.125  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Phu-Thuy-Suong.blend"
+00:01.718  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\suong.png'
+00:01.718  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Kiem-Khach-Gio.blend"
+00:02.297  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\gio.png'
+00:02.297  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Hiep-Si-Anh-Lua.blend"
+00:02.890  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\lua.png'
+00:02.890  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Ninja-Bong-Dem.blend"
+00:03.484  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\ninja.png'
+00:03.500  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Nu-Hoang-Huyet-Nguyet.blend"
+00:04.125  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\nguyet.png'
+00:04.125  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Ky-Su-Co-Giap.blend"
+00:04.734  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\kysu.png'
+00:04.734  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Cung-Thu-Rung-Xanh.blend"
+00:05.297  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\cung.png'
+00:05.297  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Viet-Phuc\Nha-Gia-Kim.blend"
+00:06.015  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\kim.png'
+00:06.015  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Viet-Phuc\Long-Nhan.blend"
+00:06.718  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Avatar-AGY\hon.png'
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

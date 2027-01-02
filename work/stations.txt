@@ -1,0 +1,77 @@
+function stageName(n=floor.stage){return Math.ceil(n/5)+"-"+(1+(n-1)%5)}
+const roomTitles={entry:"Lối vào",fight:"Giao chiến",chest:"Kho báu",shop:"Cửa hàng",event:"Kỳ ngộ",exit:"Cổng chuyển màn",boss:"Phòng trùm"};
+function dungeonHud(){
+  const c=cellOf(room);
+  if(!c)return hubZone();
+  const info=doorOpen?(c.id===floor.exit?"Cổng đã mở":c.type==="fight"?"Đã dọn phòng":roomTitles[c.type]):
+    (c.type==="boss"?"Trùm":"Đợt "+(wave+1)+"/"+c.waves.length)+" · "+enemies.length+" địch";
+  return "Màn "+stageName()+" · "+info;
+}
+
+const runPerks=[
+  {icon:"✨",name:names[0],apply(){addFlies(C.extraFlies)}},
+  {icon:"💥",name:names[1],apply(){returnScale=C.returnScale}},
+  {icon:"🛡️",name:"+2 giáp tối đa",apply(){p.maxArmor+=2;p.armor+=2}},
+  {icon:"❤️",name:"+1 tim tối đa",apply(){C.hearts++;p.hp++}},
+  {icon:"⚡",name:"Hồi lướt nhanh 20%",apply(){C.dash.cooldown*=.8}},
+  {icon:"🌠",name:"+20% tầm phóng",apply(){C.range*=1.2}}
+];
+function grantPerk(perk){
+  perk.apply();runBuffs.push(perk);syncSkBars();
+}
+function dungeonStation(){
+  const c=cellOf(room);
+  if(!c?.cleared)return null;
+  if(c.id===floor.exit)return floor.stage===20?"Hoàn thành hành trình":"Sang màn "+stageName(floor.stage+1);
+  if(c.type==="shop"||c.type==="event"&&!c.claimed)return roomTitles[c.type];
+  return null;
+}
+function nearStation(){return Math.hypot(p.x-C.width/2,p.y-midY)<86}
+
+function advanceDungeon(){
+  if(floor.stage===20){finish(true);return}
+  const biome=floor.stage%5===0?floor.biome%4+1:floor.biome;
+  floor=makeFloor(undefined,biome,floor.stage+1);
+  caveDecor=floor.cells.map(decorateCell);
+  terrains.clear();roomChests=[];
+  bossHit=false;clearInput();
+  // Giữ room khác 0 để không khởi tạo lại nhân vật và túi đồ giữa các màn.
+  enterRoom(floor.entry+1);
+  beep(0,false,C.pickup.chime);
+}
+function useDungeonStation(){
+  if(!dungeonStation()||!nearStation())return;
+  const c=cellOf(room);
+  if(c.id===floor.exit){advanceDungeon();return}
+  function take(name,apply){
+    apply();c.claimed=true;closePanel();syncSkBars();
+    reward={name,at:time};beep(0,false,C.pickup.chime);
+  }
+  if(c.type==="shop"){
+    const rows=[];
+    function offer(label,price,apply){
+      rows.push([label+" · "+price+" xu",coins>=price?()=>{
+        spentCoins+=price;coins-=price;take(label,apply);
+      }:null]);
+    }
+    if(p.hp<C.hearts)offer("Hồi đầy máu",8,()=>p.hp=C.hearts);
+    for(const perk of runPerks.filter(v=>!runBuffs.includes(v)).slice(-2)){
+      offer(perk.name,25,()=>grantPerk(perk));
+    }
+    panel("Cửa hàng",rows.length?"Bạn có "+coins+" xu trong lượt này.":"Bạn đã đầy máu và có đủ 6 buff.",rows,{icon:"🪙"});
+    return;
+  }
+  const events={
+    spring:["Suối ánh trăng","Hồi đầy máu",()=>p.hp=C.hearts],
+    cache:["Kho xu thất lạc","Nhận 35 xu",()=>earnCoins(35)],
+    shrine:["Đền đom đóm","Nhận một buff ngẫu nhiên",()=>{
+      const pool=runPerks.filter(v=>!runBuffs.includes(v));
+      grantPerk(pool[Math.floor(Math.random()*pool.length)]);
+      reward={name:runBuffs.at(-1).name,at:time};
+    }]
+  };
+  const [title,label,act]=events[c.event==="shrine"&&runBuffs.length===6?"cache":c.event];
+  panel(title,"Chọn một món quà cho hành trình tiếp theo.",[
+    [label,()=>take(label,act)],["Nhận 15 xu và hồi 1 tim",()=>take("+15 xu · +1 tim",()=>{earnCoins(15);p.hp=Math.min(C.hearts,p.hp+1)})]
+  ],{icon:"✦"});
+}

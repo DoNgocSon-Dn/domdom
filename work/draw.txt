@@ -1,0 +1,35 @@
+// Dùng chung dấu tương tác cho Canvas và lớp HUD của Three.js.
+function drawDungeonStation(x,y){
+  const text=dungeonStation();
+  if(!text||mode==="slide")return;
+  const type=cellOf(room).type,shop=type==="shop",event=type==="event";
+  const color=shop?"#ffcc57":event?"#ec9eff":"#77ffea";
+  g.save();g.translate(Math.round(x),Math.round(y));
+  g.fillStyle="#070a24aa";g.beginPath();g.ellipse(0,0,39,14,0,0,tau);g.fill();
+  g.strokeStyle=color;g.lineWidth=2;g.stroke();
+  g.translate(0,-6+Math.sin(time*3)*3);
+  if(shop){
+    g.fillStyle="#4f2830";g.fillRect(-24,-44,48,44);
+    g.fillStyle="#ba703e";g.fillRect(-20,-16,40,14);
+    g.fillStyle="#ffd778";g.fillRect(-24,-21,48,5);
+    for(let i=0;i<7;i++){
+      g.fillStyle=i%2?"#ffefb2":"#dc4252";g.fillRect(i*8-28,-52,8,18);
+    }
+    g.fillStyle=color;g.fillRect(-6,-31,12,10);
+  }else{
+    g.shadowColor=color;g.shadowBlur=13;
+    g.fillStyle="#111946e6";g.strokeStyle=color;g.lineWidth=4;g.beginPath();
+    if(event){g.moveTo(0,-59);g.lineTo(19,-32);g.lineTo(0,-5);g.lineTo(-19,-32);g.closePath()}
+    else g.ellipse(0,-32,25,35,0,0,tau);
+    g.fill();g.stroke();
+    g.fillStyle="#fffacc";
+    for(let i=0;i<8;i++){
+      const a=time*2+i*tau/8;
+      g.fillRect(Math.cos(a)*14-2,Math.sin(a)*21-34,4,4);
+    }
+    g.textAlign="center";g.font="bold 21px sans-serif";g.fillText(event?"✦":"➜",0,-25);
+  }
+  g.shadowBlur=0;g.font='bold 15px "Segoe UI",sans-serif';g.textAlign="center";
+  g.strokeStyle="#0a1028";g.lineWidth=5;g.lineJoin="round";g.fillStyle="#fff6da";
+  g.strokeText(text,0,-82);g.fillText(text,0,-82);g.restore();
+}

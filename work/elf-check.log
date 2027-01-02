@@ -1,0 +1,21 @@
+00:00.390  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Cung-Thu-Rung-Xanh.blend"
+BlenderMCP addon registered
+1 15.5708 (-8.68, -6.52, 12.59) (7.94, -3.23, 10.32) (16.0, -2.0, 25.76)
+29 15.599 (-9.9, -3.51, 13.42) (6.06, -7.3, 16.48) (12.15, -10.34, 27.29)
+72 0.0 (5.67, -10.98, 13.48) (5.96, 5.43, 11.65) (15.76, 1.62, 26.04)
+88 0.0 (5.67, -10.98, 13.48) (5.96, 5.43, 11.65) (15.76, 1.62, 26.04)
+118 0.0 (6.04, -6.4, 21.27) (5.4, 5.52, 8.07) (16.05, 10.2, 22.48)
+206 11.7625 (-8.68, -6.52, 12.59) (3.57, -5.79, 15.66) (17.05, -0.94, 23.45)
+RIG 23 {'legR': (-7.62939453125e-06, 108), 'legL': (-6.67572021484375e-06, 64), 'cape': (3.4730701446533203, 128), 'lantern': (7.723081588745117, 117)} 3.015782985847835e-06
+00:03.265  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-1.png'
+00:03.375  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-70.png'
+00:03.468  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-72.png'
+00:03.562  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-74.png'
+00:03.640  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-88.png'
+00:03.734  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-118.png'
+00:03.828  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-121.png'
+00:03.937  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\elf-134.png'
+BlenderMCP addon unregistered
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

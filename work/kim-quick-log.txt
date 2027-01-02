@@ -1,0 +1,18 @@
+00:02.797  blend            | Read blend: "D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Nha-Gia-Kim.blend"
+00:25.375  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\00.png'
+00:26.203  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\01.png'
+00:26.781  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\02.png'
+00:27.281  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\03.png'
+00:27.844  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\04.png'
+00:28.438  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\05.png'
+00:28.953  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\06.png'
+00:29.594  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\07.png'
+00:30.297  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\08.png'
+00:30.844  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\09.png'
+00:31.438  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\10.png'
+00:32.172  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\kim-quick\11.png'
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

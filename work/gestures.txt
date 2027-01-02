@@ -1,0 +1,84 @@
+// Đạo cụ pixel của NPC. Mỗi nhân vật dùng lại một sprite, không tạo thêm đèn hay hạt.
+const lifeProps={
+  den:["#ffab29","#fff7a0","...xxx.../..x...x../.xxxxxxx./..xooox../..xooox../..xooox../.xxxxxxx./....x..../...xxx..."],
+  suong:["#70caff","#edffff","....o..../.x.xox.x./..x.o.x../.x.xox.x./oooopoooo/.x.xox.x./..x.o.x../.x.xox.x./....o...."],
+  lua:["#ff6526","#ffe873","....x..../....xx.../...xxx.../.x.xxox../.xxxoo.x./.xxoooox./.xooooox./..xooox../...xxx..."],
+  kysu:["#ffab44","#79ffff","....o..../....x..../.xxxxxxx./.xpppppx./.xpopopx./.xxxxxxx./x.xxxxx.x/o..xxx..o/...o.o..."],
+  hon:["#b288ff","#faefff","...xxx.../..xooox../.xooooox./.xopopox./.xooooox./.xooooox./.xoooxx../..xox..../...xx...."],
+  nguyet:["#fb3868","#ffa2a2","...xxxx../..xoo..../.xoo...../.xo....../.xo....../.xoo....x/..xoo..ox/...xooox./....xxx.."],
+  gio:["#42bfa3","#cdffbd",".......oo/....oooxo/..oooxxxo/.ooxxoxo./.xxxoxxo./.xxoxxo../..oxxo.../.o......./o........"],
+  ninja:["#fa77c2","#ffe7fd","....x..../...xox.../..x.o.x../.o.xox.o./xooxxo oox/.o.xox.o./..x.o.x../...xox.../....x....".replace(" ","")],
+  cung:["#5fcba7","#fff3aa",".....ooo./....oxpxo/....oxxxx/..o.oxxo./.oxoxxx../oxxxxxo../.oooox.../....x.x../...o..o.."],
+  kim:["#57e69a","#ecfff9","...ooo.../...o.o.../...o.o.../..o...o../.o..xxxo./.oxxxoxo./.oxoxxxo./.oxxxxxo./..ooooo.."]
+};
+function makeLifeProp(m,id){
+  const [base,light,pattern]=lifeProps[id],cv=document.createElement("canvas");
+  cv.width=cv.height=11;
+  const ctx=cv.getContext("2d"),rows=pattern.split("/");
+  const colors={x:base,o:light,p:"#231a36"};
+  for(const outline of [true,false])rows.forEach((row,y)=>{
+    for(let x=0;x<row.length;x++){
+      if(row[x]===".")continue;
+      ctx.fillStyle=outline?"#13122c":colors[row[x]];
+      if(outline)ctx.fillRect(x,y,3,3);
+      else ctx.fillRect(x+1,y+1,1,1);
+    }
+  });
+  const sp=new T.Sprite(new T.SpriteMaterial({map:texOf(cv),transparent:true,depthWrite:false}));
+  sp.renderOrder=10;
+  m.parent.add(sp);
+  return sp;
+}
+
+// Nhịp động tác dựa trên đồng hồ hoạt động để tạm dừng và tiếp tục cùng NPC.
+function lifeGesture(m,h){
+  if(m.userData.prop)m.userData.prop.visible=false;
+  if(h.hidden||!(h.state==="Work"||h.state==="Practice")||!lifeProps[h.id])return;
+  const elapsed=h.duration-h.timer;
+  const t=elapsed<3.2?elapsed/3.2:1-h.timer/3.2;
+  if(!(t>0&&t<1))return;
+  const sp=m.userData.prop??=makeLifeProp(m,h.id);
+  const a=t*tau,rise=Math.sin(t*Math.PI),blend=Math.min(1,rise*3);
+  let x=23,y=28,z=18,rot=0,size=23,left=0,right=0,tilt=0,turn=0;
+  switch(h.id){
+    case "den": // Nâng đèn, dẫn đàn đóm vẽ vòng cung.
+      x=26*Math.cos(a);y+=37*rise;z+=10*Math.sin(a);
+      left=1.1+rise;right=left;turn=.45*Math.sin(a);break;
+    case "suong": // Kết tinh một bông tuyết giữa hai tay.
+      x=-23;y+=30*rise;rot=a;size=12+18*rise;
+      left=1.9*rise;right=1.5*rise;tilt=-.18*rise;break;
+    case "lua": // Tung và đón đốm lửa bằng hai tay.
+      x=27*Math.cos(Math.PI*t);y+=65*4*t*(1-t);rot=.18*Math.sin(3*a);
+      right=1.6*(1-t);left=1.6*t;tilt=-.4*rise;break;
+    case "kysu": // Thả robot bay thử rồi đón về.
+      x=24+18*rise;y+=32*rise+3*Math.sin(4*a);rot=.2*Math.sin(2*a);
+      right=1.4;left=.9+.5*Math.sin(4*a);turn=.55;break;
+    case "hon": // Gọi hồn nhỏ bay một vòng quanh vai.
+      x=34*Math.cos(a);z=30*Math.sin(a);y=44+9*Math.sin(2*a);
+      left=1+Math.sin(a)*.7;right=2-left;turn=.7*Math.cos(a);break;
+    case "nguyet": // Vẽ trăng đỏ bằng một vòng tay.
+      x=28*Math.cos(a);y=51+28*Math.sin(a);rot=a+.6;size=27;
+      right=1.3+Math.sin(a);left=1.3-Math.sin(a);break;
+    case "gio": // Xoay người cuốn lá thành lốc.
+      x=36*Math.cos(2*a);z=30*Math.sin(2*a);y=12+56*t;rot=2*a;
+      right=1.6;left=.6;turn=.8*Math.sin(2*a);break;
+    case "ninja": // Lộn qua làn cánh hoa.
+      x=32*Math.cos(a);y=23+48*rise;rot=-2*a;
+      right=left=1.8*rise;turn=-.6*Math.cos(a);break;
+    case "cung": // Đưa tay đón chim rừng.
+      x=28+28*(1-rise);y=37+36*(1-rise)+2*Math.sin(5*a);rot=.15*Math.sin(5*a);
+      right=1.55;turn=.6;tilt=.18*rise;break;
+    case "kim": // Lắc bình thuốc rồi nghiêng đầu quan sát.
+      {const shake=Math.sin(6*a)*Math.max(0,1-t*1.5);
+      x=24+5*shake;y=37+9*shake;rot=.7*shake-.25*t;
+      right=1.5+.6*shake;turn=.45;tilt=.3*t;break}
+  }
+  sp.visible=true;sp.position.set(m.position.x+x,m.position.y+y,m.position.z+z);
+  sp.scale.setScalar(size*blend);sp.material.rotation=rot;
+  if(!m.isDenV2)for(const part of m.parts){
+    const r=part.rotation,key=part.userData.anim;
+    if(key==="armL"||key==="armR")r.x+=(-(key==="armL"?left:right)-r.x)*blend;
+    if(key==="head"){r.y+=turn*blend;r.x+=tilt*blend}
+  }
+  return sp;
+}

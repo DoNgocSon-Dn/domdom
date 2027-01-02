@@ -1,0 +1,7 @@
+Hãy tạo một ảnh nền menu ngang 16:9, 2560 × 1440 cho game Việt “Hầm Đom Đóm”. Chỉ xuất tranh nền, tuyệt đối không chữ, logo, nút bấm, khung hay watermark.
+
+Vẽ pixel art HD-2D như một cảnh chơi được, trên lưới gốc 640 × 360, nét pixel sắc, mảng màu có chủ đích. Bên phải, một cô bé gác đèn chibi tóc tím bạc búi cao, nơ đỏ, áo choàng đỏ sẫm viền vàng, đang ngồi nghiêng trên bậc đá rêu trước cửa hầm. Cô khẽ nâng chiếc đèn đồng soi một con đom đóm đậu trên đầu gối. Thấy rõ mặt nghiêng và ánh mắt tò mò. Nhân vật cao khoảng 35% khung, đặt ở 70% chiều ngang.
+
+Trong hang đá vôi có dòng nước ngầm, rễ cây, dương xỉ và một vòm đá cổ chạm họa tiết chim Lạc đã mòn. Ánh trăng xanh ngọc lọt qua khe đá phía trên bên phải. Ánh đèn mật ong hắt lên má, tay, mép áo và mặt nước. Chỉ vài đốm sáng nhỏ. Không khí yên tĩnh, bí ẩn, gần gũi.
+
+Giữ 42% bên trái tối xanh chàm, ít tương phản, chỉ có bóng vách hang để đặt giao diện sau. Chừa góc trên phải cho cài đặt. Không chia đôi ảnh. Tránh tranh anime bóng bẩy, chân dung cận mặt, nền gradient trơn, hiệu ứng neon, hạt sáng dày đặc, nét giả pixel, trăng tròn khổng lồ và cổng chùa.

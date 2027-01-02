@@ -1,0 +1,14 @@
+D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\work\domdom\tools\keeper.py:134: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:05.063  render           | Saved: 'D:\Download\dowload\2026-12-13\b-n-ang-ti-p-qu\outputs\Long-Nhan.png'
+Keeper 1 feet [0.0, 0.0] grip error 1e-06 lamp (-9.506, -4.15, 5.328)
+Keeper 17 feet [0.0, 0.0] grip error 1e-06 lamp (-9.836, -4.897, 7.18)
+Keeper 33 feet [0.0, 0.0] grip error 1e-06 lamp (-10.386, -5.101, 11.152)
+Keeper 49 feet [0.0, 0.0] grip error 1e-06 lamp (-9.905, -5.583, 9.815)
+Keeper 65 feet [0.0, 0.0] grip error 0.0 lamp (-9.524, -5.109, 6.1)
+Keeper 81 feet [0.0, 0.0] grip error 1e-06 lamp (-9.48, -4.61, 5.236)
+Keeper 96 feet [0.0, 0.0] grip error 0.0 lamp (-9.506, -4.155, 5.326)
+Info: Saved as "Long-Nhan.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
